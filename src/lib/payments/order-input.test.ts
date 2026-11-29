@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkOrder } from "./order-input";
+import { checkOrder, spanishPath } from "./order-input";
 import { formatPrice, checkoutEnabled, REPORT } from "./catalog";
 
 function form(o: Record<string, string>) {
@@ -132,4 +132,14 @@ test("the buyer's answers about the house are optional, checked and kept as null
   }
   const nextYear = checkOrder(form({ ...base, year_built: "2027" }), today); // a new build finishing next year
   assert.ok(nextYear.ok);
+});
+
+test("the report is English unless the buyer asks for English and Spanish (migration 0021)", () => {
+  const base = { address: "1 Main St, Town, ST", agree: "yes" };
+  const none = checkOrder(form(base));
+  assert.ok(none.ok && none.value.reportLanguage === "en");
+  const es = checkOrder(form({ ...base, language: "es" }));
+  assert.ok(es.ok && es.value.reportLanguage === "es");
+  assert.deepEqual(checkOrder(form({ ...base, language: "fr" })), { ok: false, error: "language" });
+  assert.equal(spanishPath("u1/o1.pdf"), "u1/o1.es.pdf");
 });

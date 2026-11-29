@@ -9,7 +9,7 @@
  *   npx tsx scripts/report-order.ts list [status]        # default: everything waiting on us
  *   npx tsx scripts/report-order.ts show <order-id>
  *   npx tsx scripts/report-order.ts start <order-id> ["note the buyer sees"]
- *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"]
+ *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
  *   npx tsx scripts/report-order.ts cannot-model <order-id> "why, in words the buyer reads"
  *   npx tsx scripts/report-order.ts cancel <order-id> ["note"]
  *   npx tsx scripts/report-order.ts feedback <order-id>     # 7+ days after delivery: the honest feedback ask
@@ -28,6 +28,9 @@
  * cannot-model and cancel charge nothing and remove the saved card.
  *
  * The report PDF comes from Climate Home Inspection (tools/report/build_report.py).
+ * When the buyer asked for Spanish (report_language "es", migration 0021),
+ * deliver needs --es=<report.es.pdf> too (build_report.py --lang=en,es) and
+ * refuses without it, so no Spanish buyer is charged for half an order.
  * It goes into the private "reports" bucket at <user_id>/<order_id>.pdf; the
  * buyer downloads it through /api/reports/<id>/download once it is paid.
  *
@@ -63,6 +66,7 @@ import { noticeFor } from "../src/lib/payments/webhook";
 import { sendEmail } from "../src/lib/email";
 import { feedbackDue } from "../src/lib/payments/feedback";
 import { packagePath, looksLikeZip, hasStartHere, PACKAGE_MAX_BYTES } from "../src/lib/payments/package";
+import { spanishPath } from "../src/lib/payments/order-input";
 import { STEP_KEYS } from "../src/lib/house/progress";
 import { isHouseBundle } from "../src/lib/house/types";
 import { housePath, whatifModelPath, whatifEnginePath } from "../src/lib/house/paths";
@@ -89,7 +93,7 @@ function quit(code: number): never {
 const USAGE = `npx tsx scripts/report-order.ts list [status]
 npx tsx scripts/report-order.ts show <order-id>
 npx tsx scripts/report-order.ts start <order-id> ["note"]
-npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"]
+npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
 npx tsx scripts/report-order.ts cannot-model <order-id> "reason"
 npx tsx scripts/report-order.ts cancel <order-id> ["note"]
 npx tsx scripts/report-order.ts feedback <order-id>
@@ -116,6 +120,7 @@ type Row = Record<string, unknown> & {
   provider_customer_id: string | null;
   provider_setup_id: string | null;
   charge_attempts: number;
+  report_language?: string | null;
 };
 
 async function getOrder(db: SupabaseClient, id: string): Promise<Row> {
@@ -172,6 +177,9 @@ async function forget(o: Row) {
 }
 
 async function main() {
+  // --es=<file> may sit anywhere; take it out so the positional arguments stay where they were.
+  const esAt = process.argv.findIndex((x) => x.startsWith("--es="));
+  const spanishPdf = esAt >= 0 ? process.argv.splice(esAt, 1)[0].slice(5) : null;
   const [cmd, a, b, c] = process.argv.slice(2);
   const db = admin();
 
@@ -230,6 +238,15 @@ async function main() {
       console.error(`Order is ${o.status} with no saved card; nothing to charge.`);
       quit(1);
     }
+    const wantsSpanish = o.report_language === "es";
+    if (wantsSpanish && !spanishPdf) {
+      console.error("The buyer asked for the report in English and Spanish. Add --es=<report.es.pdf> (build_report.py --lang=en,es). Nothing was charged.");
+      quit(1);
+    }
+    if (spanishPdf && !spanishPdf.toLowerCase().endsWith(".pdf")) {
+      console.error("The Spanish report must be a PDF.");
+      quit(1);
+    }
     const provider = paymentProvider();
     if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_PRICE_REPORT) {
       console.error("Set STRIPE_SECRET_KEY and STRIPE_PRICE_REPORT first: delivering charges the saved card.");
@@ -237,6 +254,14 @@ async function main() {
     }
     const bytes = readFileSync(b);
     const path = `${o.user_id}/${o.id}.pdf`;
+    if (spanishPdf) {
+      // Up first, so a charge never goes through with only the English copy stored.
+      const es = readFileSync(spanishPdf);
+      const esPath = spanishPath(path);
+      const upEs = await db.storage.from("reports").upload(esPath, es, { contentType: "application/pdf", upsert: true });
+      if (upEs.error) throw upEs.error;
+      console.log(`Uploaded ${basename(spanishPdf)} (${es.length} bytes) to reports/${esPath}.`);
+    }
     const up = await db.storage.from("reports").upload(path, bytes, { contentType: "application/pdf", upsert: true });
     if (up.error) throw up.error;
     console.log(`Uploaded ${basename(b)} (${bytes.length} bytes) to reports/${path}. It stays locked until paid.`);

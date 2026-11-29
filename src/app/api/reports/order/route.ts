@@ -78,6 +78,8 @@ export async function POST(req: NextRequest) {
       // The buyer's answers about the house (migrations 0010, 0011), in place of the
       // City assessor's record, which is not cleared for commercial use.
       house_facts: input.houseFacts,
+      // English, or English plus Spanish (migration 0021, CHI D74).
+      report_language: input.reportLanguage,
     })
     .select("id")
     .single<{ id: string }>();

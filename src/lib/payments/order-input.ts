@@ -73,6 +73,15 @@ export function checkHouseFacts(form: FormData, thisYear: number = new Date().ge
   };
 }
 
+/** The report's language (migration 0021): "es" is the English report plus its Spanish translation. */
+export const REPORT_LANGUAGES = ["en", "es"] as const;
+export type ReportLanguage = (typeof REPORT_LANGUAGES)[number];
+
+/** Where the Spanish PDF sits: beside the English one, "<user>/<order>.pdf" -> "<user>/<order>.es.pdf". */
+export function spanishPath(englishPath: string): string {
+  return englishPath.replace(/\.pdf$/i, "") + ".es.pdf";
+}
+
 export interface OrderInput {
   address: string;
   note: string | null;
@@ -84,6 +93,8 @@ export interface OrderInput {
   deadlineAcknowledged: boolean;
   /** The buyer's answers about the house, each null when left blank. */
   houseFacts: HouseFacts;
+  /** English, or English plus Spanish. English when the form leaves it out. */
+  reportLanguage: ReportLanguage;
 }
 
 export type OrderCheck = { ok: true; value: OrderInput } | { ok: false; error: string };
@@ -97,12 +108,14 @@ export function checkOrder(form: FormData, today: Day = todayEastern()): OrderCh
   const agreed = form.get("agree") === "yes";
   const deadline = clean(form.get("deadline"));
   const deadlineAck = form.get("deadline_ack") === "yes";
+  const language = clean(form.get("language")) || "en";
 
   if (address.length < 5) return { ok: false, error: "address" };
   if (address.length > 300) return { ok: false, error: "address" };
   if (!/\d/.test(address)) return { ok: false, error: "address" }; // a street address has a number
   if (note.length > 2000) return { ok: false, error: "note" };
   if (!agreed) return { ok: false, error: "agree" };
+  if (!(REPORT_LANGUAGES as readonly string[]).includes(language)) return { ok: false, error: "language" };
 
   // The inspection deadline is optional. When it comes before the promise,
   // the buyer must say they understand before a card is saved: we would
@@ -126,6 +139,7 @@ export function checkOrder(form: FormData, today: Day = todayEastern()): OrderCh
       inspectionDeadline: d.kind === "none" ? null : deadline,
       deadlineAcknowledged: d.kind === "tight" && deadlineAck,
       houseFacts: facts,
+      reportLanguage: language as ReportLanguage,
     },
   };
 }
@@ -139,6 +153,7 @@ export const ORDER_ERRORS: Record<string, string> = {
   deadline_invalid: "That inspection deadline is not a date we can read. Leave it blank if you are not sure. Nothing was charged.",
   house_facts:
     "One of the answers about the house is not one we can read. Leave any you are not sure of blank. Nothing was charged.",
+  language: "Please pick English, or English and Spanish, for the report. Nothing was charged.",
   deadline_past: "That inspection deadline has already passed. Leave it blank if your inspection period is over. Nothing was charged.",
   full: "This week filled up while you were filling in the form, so we did not take the order. Nothing was charged. Join the waitlist below and we will invite you in turn.",
   attempts:

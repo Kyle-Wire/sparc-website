@@ -28,6 +28,8 @@ interface Order {
   delivered_at: string | null;
   inspection_deadline: string | null;
   card_saved_at: string | null;
+  /** "es": the Spanish translation was ordered too (migration 0021). */
+  report_language?: "en" | "es" | null;
 }
 
 // The card is charged when the report is ready (Kyle, 22 November 2026), so
@@ -105,7 +107,7 @@ export default async function ReportsPage({
   try {
     const { data, error } = await supabase
       .from("report_orders")
-      .select("id,status,address,place_slug,price_cents,amount_paid_cents,currency,receipt_url,test_mode,status_note,charge_error,created_at,paid_at,delivered_at,inspection_deadline,card_saved_at")
+      .select("id,status,address,place_slug,price_cents,amount_paid_cents,currency,receipt_url,test_mode,status_note,charge_error,created_at,paid_at,delivered_at,inspection_deadline,card_saved_at,report_language")
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw error;
@@ -259,6 +261,11 @@ export default async function ReportsPage({
                   </a>
                 );
               })()}
+              {o.status === "delivered" && o.report_language === "es" && (
+                <a className="btn btn-sm" href={`/api/reports/${o.id}/download?lang=es`} lang="es" hrefLang="es">
+                  Descargar el informe en español
+                </a>
+              )}
               {o.status === "delivered" && withPackage.has(o.id) && (
                 <a className="btn btn-sm" href={`/api/reports/${o.id}/download?file=package`}>
                   Download the offline atlas, prints and data (zip)

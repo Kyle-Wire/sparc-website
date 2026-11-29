@@ -21,6 +21,8 @@ export const HERO = {
     "El agua, el calor, el movimiento del suelo y el viento no se detienen en el límite de la propiedad. Consulte gratis lo que " +
     "las agencias públicas tienen registrado sobre cualquier cuadra de EE. UU. Luego, si lo desea, obtenga la lectura de nuestros modelos sobre una casa.",
   searchHelp: "Gratis. Sin cuenta. Usamos la dirección para encontrar la cuadra y luego la descartamos.",
+  // /check is in English for now; the link says so.
+  check: { lead: "¿Va a comprar o ya tiene una casa?", link: "Vea gratis si podemos hacer un informe para ella (en inglés)" },
 };
 
 export const REMEMBERS = {

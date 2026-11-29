@@ -2,7 +2,7 @@
 
 import { parsePlaceSlug, placeSlug } from "../place/coords";
 
-/** The words beside the one optional box. Stored with the row (migration 0016),
+/** The words beside the one optional box. Stored with the row (migration 0020),
  *  so what someone agreed to is kept as they saw it. */
 export const UPDATES_CONSENT =
   "Also send me one note when reports open to me, or when you can cover this place. Nothing else.";

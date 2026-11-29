@@ -1,6 +1,6 @@
 // POST /api/coverage/lead  { email, slug, updates }  ->  { ok } | { error }
 //
-// The address check's email opt-in (migration 0016). The check is run again
+// The address check's email opt-in (migration 0020). The check is run again
 // here on the rounded block, so the email says what the site would say, not
 // what a browser claims. One row per email: asking again updates it. The
 // result goes out once; a later note goes only to someone who ticked the box.

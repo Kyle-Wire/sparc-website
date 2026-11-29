@@ -6,7 +6,7 @@ import { color } from "./_components/tokens";
 import { COMPANY } from "@/lib/brand";
 
 // Sent once, when someone asks for their free address check by email
-// (/check, migration 0016). It repeats what the page said, no more, and says
+// (/check, migration 0020). It repeats what the page said, no more, and says
 // exactly what else we will send: nothing, or one note if they asked for it.
 
 export interface CoverageCheckProps {

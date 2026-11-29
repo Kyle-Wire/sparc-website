@@ -1,5 +1,5 @@
 // POST from /check/forget: deletes what the address check kept for one email
-// (migration 0016): the row is deleted, email, block and result together.
+// (migration 0020): the row is deleted, email, block and result together.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";

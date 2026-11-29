@@ -21,7 +21,7 @@
 --
 -- Nothing here is readable from the browser: row level security is on with
 -- no policies, so only the service role (the server) reads or writes.
--- If another migration took 0015 first, renumber this one; it depends only
+-- Numbered 0019 in the merge order 93, 94, 96, 97, 99, 100, 101; it depends only
 -- on 0007 (report_orders).
 
 create table if not exists public.funnel_events (

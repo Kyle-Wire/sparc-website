@@ -35,7 +35,7 @@ Opening `/hq` also deletes event rows older than 400 days (`prune_funnel_events`
 
 ## To switch on (Kyle)
 
-1. Run `supabase/migrations/0015_funnel_and_survey.sql` in Supabase (renumber if another 0015 landed first; it only depends on 0007).
+1. Run `supabase/migrations/0019_funnel_and_survey.sql` in Supabase, after 0018 (merge order 93, 94, 96, 97, 99, 100, 101). It depends only on 0007.
 2. In Vercel, set `HQ_EMAILS` to your sign-in email. Optional: `FUNNEL_HASH_SECRET` and `SURVEY_LINK_SECRET` (any long random strings); without them the service-role key is used.
 3. Merge. Open https://sparclabs.co/hq on your phone and sign in.
 

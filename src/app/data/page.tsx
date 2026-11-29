@@ -177,7 +177,7 @@ export default function DataPage() {
           </div>
 
           <div className="prose" style={{ marginTop: 32 }}>
-            <h3>Our copy, and asked live</h3>
+            <h2 className="h3">Our copy, and asked live</h2>
             <p>
               <strong>Our copy</strong> means the whole public table is copied into the site and read from
               there. It is quick and it does not fail when an agency&apos;s server is busy. It can be up to a

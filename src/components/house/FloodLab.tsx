@@ -175,7 +175,7 @@ function Lab({ source, planKey, sample }: { source: LabSource; planKey: string; 
 
       <div className="hx-about">
         <div>
-          <h4>What the fixes are</h4>
+          <h3 className="hx-h4">What the fixes are</h3>
           <p>
             A French drain: a gravel trench
             {S.features.french_drain ? ` of about ${Math.round(S.features.french_drain * 10.764)} sq ft` : ""} along the back wall, piped to the
@@ -185,14 +185,14 @@ function Lab({ source, planKey, sample }: { source: LabSource; planKey: string; 
           </p>
         </div>
         <div>
-          <h4>How it works</h4>
+          <h3 className="hx-h4">How it works</h3>
           <p>
             We ran the full flood model of the streets around {your} house {S.runs} times on our GPU, across every slider, and trained a
             small model of {your} yard on those runs. It answers in under a millisecond, and it says when it isn’t sure.
           </p>
         </div>
         <div>
-          <h4>What it does not tell you</h4>
+          <h3 className="hx-h4">What it does not tell you</h3>
           <p>
             Cost, permits, and whether the soil drains well enough are for a contractor to check on site. The storms are one-hour
             cloudbursts; rivers and long soaking rains are in the report itself.
@@ -310,7 +310,9 @@ function Compare({ answer, smallest, without }: { answer: LabAnswer; smallest: L
   );
 }
 
-const WATER = ["#e3f0f4", "#b9dce7", "#7fbcd2", "#3d93b3", "#16779a", "#0a4a61"];
+// Colour-vision safe (a11y audit 29 Nov 2026, CHI tools/report/colour_vision.py): neighbours stay apart for protan,
+// deutan and tritan readers.
+const WATER = ["#e3f4f8", "#a2d4e4", "#60b0ca", "#1f8cac", "#006787", "#00445f"];
 const BANDS = [0.005, 0.02, 0.05, 0.1, 0.15, 0.3, Infinity];
 const BLAB = ["¼–¾", "¾–2", "2–4", "4–6", "6–12", "12+"];
 

@@ -70,7 +70,7 @@
 .hx-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font: 11px var(--font-mono); color: var(--muted); }
 .hx-legend i { display: inline-block; width: 22px; height: 12px; vertical-align: -1px; margin-right: 4px; }
 .hx-about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
-.hx-about h4 { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.hx-about h4, .hx-about h3.hx-h4 { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
 .hx-about p { margin: 0; }
 
 /* profile */

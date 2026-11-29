@@ -141,7 +141,8 @@
 .mp-next { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .mp-next a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--rule); text-decoration: none; color: var(--ink); border-top: 4px solid var(--c); background: var(--bg-elevated); }
 .mp-next a small { color: var(--muted); }
-.mp-next a[aria-current="page"] { opacity: .5; pointer-events: none; }
+.mp-next a[aria-current="page"] { pointer-events: none; background: var(--paper-2); box-shadow: inset 0 0 0 2px var(--ink); }  /* "you are here" by a frame, not by fading the text below AA (a11y audit 29 Nov 2026) */
+.mp-next a[aria-current="page"] small::after { content: " · this page"; }
 
 /* Bristlecone's page: dark wood and pale rings */
 .mp-dark { background: #17150f; color: #f3e7c4; }

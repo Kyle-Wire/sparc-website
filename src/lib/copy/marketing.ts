@@ -179,6 +179,13 @@ export const NEVER = {
   ],
 };
 
+/** Words the landing page's layout prints outside the blocks above. */
+export const LANDING_UI = {
+  sources: "Every source, with its date",
+  pricing: "Pricing",
+  map: "Or explore the map",
+};
+
 export const CLOSER = {
   title: "Go on. Look up the place you've been wondering about.",
   lead: "Your street, the house you're about to offer on, the place you grew up. No account, no card, no catch.",

@@ -3,7 +3,7 @@ import { REPORT_LANGUAGES } from "@/lib/payments/order-input";
 /**
  * The report's language on /report/buy (migration 0021). Spanish comes with the
  * English report, never instead of it: the English copy governs if the two
- * differ (Climate Home Inspection D74). The server checks the same choices.
+ * differ (Climate Home Inspection D78). The server checks the same choices.
  */
 const LABEL: Record<(typeof REPORT_LANGUAGES)[number], { t: string; es?: string }> = {
   en: { t: "English" },

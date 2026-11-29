@@ -1,6 +1,6 @@
 -- The language of a report (29 November 2026).
 --
--- Climate Home Inspection D74 builds a Spanish copy of each report from the
+-- Climate Home Inspection D78 builds a Spanish copy of each report from the
 -- English one with every number unchanged (tools/report/i18n.py there). The
 -- buyer picks on /report/buy: 'en' is the English report, 'es' is the English
 -- report plus its Spanish translation. The English copy always goes out,
@@ -18,4 +18,4 @@ alter table public.report_orders
   add constraint report_orders_report_language_check check (report_language in ('en', 'es'));
 
 comment on column public.report_orders.report_language is
-  'en: English report. es: English report plus its Spanish translation (CHI D74).';
+  'en: English report. es: English report plus its Spanish translation (CHI D78).';

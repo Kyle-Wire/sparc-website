@@ -49,7 +49,7 @@ npx tsx scripts/lifecycle.ts storm <order> watching flood "Flash Flood Watch unt
 npx tsx scripts/render-lifecycle.ts [out-dir]          # every email with sample content, to HTML and text
 ```
 
-**Storm alerts are automatic but closed** (CHI D72). Storm Ahead's watcher, run with `--dispatch`, hands every rise for a modelled place to `lifecycle.ts storm-place <w,s,e,n> ...`, which alerts each delivered order whose house lies in that box. They send only when `LIFECYCLE_SEND=true` **and** `STORM_ALERTS_SEND=true`. CHI D59 keeps `STORM_ALERTS_SEND` off until a season of the silent log is read, the lawyer has answered the Storm Ahead questions, and Kyle says so. The email opens with the official line and keeps Storm Ahead's word rules (`storm-words.test.ts`).
+**Storm alerts are automatic but closed** (CHI D77). Storm Ahead's watcher, run with `--dispatch`, hands every rise for a modelled place to `lifecycle.ts storm-place <w,s,e,n> ...`, which alerts each delivered order whose house lies in that box. They send only when `LIFECYCLE_SEND=true` **and** `STORM_ALERTS_SEND=true`. CHI D59 keeps `STORM_ALERTS_SEND` off until a season of the silent log is read, the lawyer has answered the Storm Ahead questions, and Kyle says so. The email opens with the official line and keeps Storm Ahead's word rules (`storm-words.test.ts`).
 
 The daily cron (`vercel.json`, 14:00 UTC = 9 AM Eastern) calls `/api/cron/lifecycle` with `Authorization: Bearer $CRON_SECRET`. It is a dry run until `LIFECYCLE_SEND=true`, and mails the inbox (`WAITLIST_NOTIFY_EMAIL`) a summary of what was due.
 

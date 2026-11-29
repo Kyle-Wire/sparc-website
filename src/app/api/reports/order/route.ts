@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
       rush: input.rush,
       partner_id: partner?.id ?? null,
       share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
-      // English, or English plus Spanish (migration 0021, CHI D74).
+      // English, or English plus Spanish (migration 0021, CHI D78).
       report_language: input.reportLanguage,
     })
     .select("id")

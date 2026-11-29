@@ -7,6 +7,7 @@ import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSIO
 import { capacity, openInvite } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
+import { trackServerEvent } from "@/lib/funnel/track";
 
 export const runtime = "nodejs";
 
@@ -105,6 +106,9 @@ export async function POST(req: NextRequest) {
       successUrl: `${SITE_URL}/account/reports?ordered=${order.id}`,
       cancelUrl: `${SITE_URL}/report/buy${input.placeSlug ? `?place=${input.placeSlug}` : ""}`,
     });
+    // Counted for the funnel: the buyer reached the card page. Whether they
+    // saved a card is read from report_orders, not from here.
+    trackServerEvent("checkout_start", { invited: Boolean(invite) }, req);
     return NextResponse.redirect(url, { status: 303 });
   } catch (err) {
     console.error("[reports/order] checkout failed:", err);

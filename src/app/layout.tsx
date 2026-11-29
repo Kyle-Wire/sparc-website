@@ -8,6 +8,7 @@ import "../styles/brand.css";
 import "../styles/models.css";
 import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, OFFICE_CITY, OFFICE_STATE, SITE_TITLE, TAGLINE_LONG, SITE_URL } from "@/lib/brand";
 import { CookieNotice } from "@/components/shell/CookieNotice";
+import { FunnelBeacon } from "@/components/shell/FunnelBeacon";
 import { Mist } from "@/components/system/Mist";
 
 export const viewport: Viewport = {
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Mist />
         {children}
         <CookieNotice />
+        <FunnelBeacon />
         <Analytics />
         <SpeedInsights />
       </body>

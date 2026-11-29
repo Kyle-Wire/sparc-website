@@ -7,6 +7,7 @@ import { versionsByOrder, type Version } from "@/lib/payments/versions";
 import { formatPrice, REPORT, checkoutEnabled } from "@/lib/payments";
 import { mayCancel, orderDates } from "@/lib/payments/self-serve";
 import { formatDay } from "@/lib/payments/turnaround";
+import { surveyUrl } from "@/lib/survey/link";
 import "@/components/commerce/commerce.css";
 
 export const dynamic = "force-dynamic";
@@ -264,6 +265,14 @@ export default async function ReportsPage({
                   Download the offline atlas, prints and data (zip)
                 </a>
               )}
+              {o.status === "delivered" && (() => {
+                const href = surveyUrl(o.id);
+                return href ? (
+                  <a className="btn btn-sm btn-ghost" href={href}>
+                    Tell us how it went
+                  </a>
+                ) : null;
+              })()}
               {mayCancel(o.status) && (
                 <details className="order-cancel">
                   <summary>Cancel this order</summary>

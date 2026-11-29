@@ -62,6 +62,7 @@ import { notifyReportEvent } from "../src/lib/payments/notify";
 import { noticeFor } from "../src/lib/payments/webhook";
 import { sendEmail } from "../src/lib/email";
 import { feedbackDue } from "../src/lib/payments/feedback";
+import { surveyUrl } from "../src/lib/survey/link";
 import { packagePath, looksLikeZip, hasStartHere, PACKAGE_MAX_BYTES } from "../src/lib/payments/package";
 import { STEP_KEYS } from "../src/lib/house/progress";
 import { isHouseBundle } from "../src/lib/house/types";
@@ -276,7 +277,7 @@ async function main() {
       to: email,
       replyTo: process.env.WAITLIST_NOTIFY_EMAIL ?? "hello@sparclabs.co",
       template: "report-feedback",
-      props: { firstName: full.split(/\s+/)[0] || undefined, deliveredOn: due.deliveredOn },
+      props: { firstName: full.split(/\s+/)[0] || undefined, deliveredOn: due.deliveredOn, surveyUrl: surveyUrl(o.id, SITE) ?? undefined },
       refId: `report-feedback-${o.id}`,
     });
     console.log(r.ok ? `Sent the feedback ask to ${email} (${r.id}). Note it in the order time log.` : `Not sent: ${r.error}`);

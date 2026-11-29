@@ -30,6 +30,8 @@ before(async () => {
     values ('00000000-0000-0000-0000-000000000007', '${BUYER}', 14900, '7 Old St, Philadelphia, PA', 'awaiting_payment')`);
   await db.exec(sql("0008_charge_on_delivery.sql"));
   await db.exec(sql("0009_order_agreement_and_deadline.sql"));
+  await db.exec(sql("0014_keep_paid_orders.sql"));
+  await db.exec(sql("0014_keep_paid_orders.sql")); // safe to run twice
 });
 
 async function newOrder(price = 14900): Promise<string> {
@@ -291,4 +293,13 @@ test("0009: an order keeps what the buyer agreed to, when, and their inspection 
     "select deadline_acknowledged from public.report_orders where id = '00000000-0000-0000-0000-000000000007'",
   );
   assert.equal(old.rows[0].deadline_acknowledged, false);
+});
+
+test("0014: deleting a buyer who has orders is refused, so paid records survive", async () => {
+  await assert.rejects(db.query("delete from auth.users where id = $1", [BUYER]), /foreign key|violates/);
+  const n = await db.query<{ n: number }>("select count(*)::int as n from public.report_orders where user_id = $1", [BUYER]);
+  assert.ok(n.rows[0].n > 0);
+  const rule = await db.query<{ t: string }>(
+    "select confdeltype::text as t from pg_constraint where conrelid = 'public.report_orders'::regclass and contype = 'f'");
+  assert.deepEqual(rule.rows.map((r) => r.t), ["r"]);
 });

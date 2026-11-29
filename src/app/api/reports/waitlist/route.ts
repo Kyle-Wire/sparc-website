@@ -54,6 +54,15 @@ export async function POST(req: NextRequest) {
       .in("status", ["waiting", "invited"])
       .maybeSingle<{ id: string; created_at: string; status: string; leave_token: string }>();
 
+    // Anyone can type any address here, and leaving then rejoining makes a
+    // new row. Send the welcome email at most once a day per address, so the
+    // form can't be used to flood someone's inbox (rate-limit.ts is a no-op
+    // until Upstash is set up).
+    const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { count: recent } = live
+      ? { count: 1 }
+      : await admin.from("report_waitlist").select("id", { count: "exact", head: true }).eq("email", w.email).gte("created_at", dayAgo);
+
     let row: { id: string; created_at: string; status: string; leave_token: string };
     if (live) {
       const { error } = await admin.from("report_waitlist").update(details).eq("id", live.id);
@@ -77,7 +86,7 @@ export async function POST(req: NextRequest) {
     const warn = waitMissesDeadline(w.inspectionDeadline, position, cap);
     const leaveUrl = `${SITE_URL}/report/waitlist/leave?token=${row.leave_token}`;
 
-    if (!live) {
+    if (!live && !recent) {
       trackServerEvent("waitlist_join", { tight: warn }, req);
       void sendEmail({
         to: w.email,

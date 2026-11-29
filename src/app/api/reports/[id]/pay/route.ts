@@ -29,9 +29,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // Read through the buyer's own session: row level security returns only their rows.
   const { data: o } = await supabase
     .from("report_orders")
-    .select("id,user_id,status,provider_customer_id,charge_attempts")
+    .select("id,user_id,status,provider_customer_id,charge_attempts,rush_fee_cents")
     .eq("id", id)
-    .maybeSingle<{ id: string; user_id: string; status: string; provider_customer_id: string | null; charge_attempts: number }>();
+    .maybeSingle<{ id: string; user_id: string; status: string; provider_customer_id: string | null; charge_attempts: number; rush_fee_cents: number | null }>();
   if (!o || o.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (o.status !== "payment_failed" || !o.provider_customer_id) return back();
 
@@ -43,6 +43,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       userId: user.id,
       customerId: o.provider_customer_id,
       attempt: o.charge_attempts,
+      // Set at delivery: the rush fee when the rush was on time, 0 when we were late.
+      rushFeeCents: o.rush_fee_cents ?? 0,
       successUrl: `${SITE_URL}/account/reports?paying=${o.id}`,
       cancelUrl: `${SITE_URL}/account/reports`,
     });

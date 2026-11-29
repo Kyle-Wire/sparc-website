@@ -47,6 +47,8 @@ export function cleanPath(raw: unknown): string | null {
   // Folded: anything that looks like an id.
   p = p.replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/gi, "/:id");
   p = p.replace(/^\/r\/[^/]+/, "/r/:code");
+  // A share link's token is its key (src/lib/share/): never kept.
+  p = p.replace(/^\/s\/[^/]+/, "/s/:link");
   if (/[^\x20-\x7e]/.test(p)) return null;
   return p.slice(0, 200);
 }

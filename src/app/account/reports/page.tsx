@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { ordersWithPackage } from "@/lib/payments/package";
 import { versionsByOrder, type Version } from "@/lib/payments/versions";
-import { formatPrice, REPORT, checkoutEnabled } from "@/lib/payments";
+import { formatPrice, REPORT, RUSH, checkoutEnabled, promiseDays } from "@/lib/payments";
 import { mayCancel, orderDates } from "@/lib/payments/self-serve";
 import { formatDay } from "@/lib/payments/turnaround";
 import { surveyUrl } from "@/lib/survey/link";
@@ -29,6 +29,7 @@ interface Order {
   delivered_at: string | null;
   inspection_deadline: string | null;
   card_saved_at: string | null;
+  rush: boolean | null;
 }
 
 // The card is charged when the report is ready (Kyle, 22 November 2026), so
@@ -66,7 +67,9 @@ function words(o: Order, justOrdered: boolean, justPaid: boolean): string {
         ? "Your card is being confirmed. This usually takes a few seconds: refresh the page."
         : "Not ordered: the card was not saved. Nothing was charged. You can order again any time.";
     case "card_saved":
-      return `Ordered. Nothing has been charged. A person checks what can be modelled at this place next. When the report is ready, within ${REPORT.deliveryDays} working days, we charge your card ${price} plus any sales tax and the report opens here. If we cannot make it, we charge nothing.`;
+      return o.rush
+        ? `Ordered, rush. Nothing has been charged. A person checks what can be modelled at this place next. When the report is ready, within ${RUSH.workingDays} working days, we charge your card ${price} and the ${formatPrice(RUSH.priceCents, o.currency)} rush fee plus any sales tax, and the report opens here. If we miss the rush date, we drop the rush fee. If we cannot make it, we charge nothing.`
+        : `Ordered. Nothing has been charged. A person checks what can be modelled at this place next. When the report is ready, within ${REPORT.deliveryDays} working days, we charge your card ${price} plus any sales tax and the report opens here. If we cannot make it, we charge nothing.`;
     case "in_progress":
       return `We are running the models for this place. Nothing has been charged yet.`;
     case "charging":
@@ -106,7 +109,7 @@ export default async function ReportsPage({
   try {
     const { data, error } = await supabase
       .from("report_orders")
-      .select("id,status,address,place_slug,price_cents,amount_paid_cents,currency,receipt_url,test_mode,status_note,charge_error,created_at,paid_at,delivered_at,inspection_deadline,card_saved_at")
+      .select("id,status,address,place_slug,price_cents,amount_paid_cents,currency,receipt_url,test_mode,status_note,charge_error,created_at,paid_at,delivered_at,inspection_deadline,card_saved_at,rush")
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw error;
@@ -209,10 +212,10 @@ export default async function ReportsPage({
             <p className="order-note">{words(o, o.id === ordered, o.id === paying)}</p>
             {(o.status === "card_saved" || o.status === "in_progress") && (() => {
               // The promise counts from when the card was saved, as in scripts/report-order.ts list.
-              const d = orderDates(o.card_saved_at ?? o.created_at, o.inspection_deadline, REPORT.deliveryDays);
+              const d = orderDates(o.card_saved_at ?? o.created_at, o.inspection_deadline, promiseDays(o.rush));
               return (
                 <p className="order-note">
-                  <strong>Ready by {formatDay(d.promised)}</strong> at the latest.
+                  <strong>{o.rush ? "Rush: ready" : "Ready"} by {formatDay(d.promised)}</strong> at the latest.
                   {d.deadline && !d.tight && <> Your inspection period ends {formatDay(d.deadline)}.</>}
                   {d.tight && (
                     <> Your inspection period ends {formatDay(d.deadline!)}, before that. We put orders with the nearest
@@ -273,6 +276,11 @@ export default async function ReportsPage({
                   </a>
                 ) : null;
               })()}
+              {o.status === "delivered" && (
+                <Link className="btn btn-sm" href={`/account/house/${o.id}/share` as Route}>
+                  Share
+                </Link>
+              )}
               {mayCancel(o.status) && (
                 <details className="order-cancel">
                   <summary>Cancel this order</summary>

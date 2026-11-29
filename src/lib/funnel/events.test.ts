@@ -8,6 +8,7 @@ test("paths lose queries and ids, keep blocks", () => {
   assert.equal(cleanPath("/account/reports/"), "/account/reports");
   assert.equal(cleanPath("/report/survey/0b8f4a6e-1c2d-4e5f-8a9b-0c1d2e3f4a5b?t=abc"), "/report/survey/:id");
   assert.equal(cleanPath("/r/philly-agent-12"), "/r/:code");
+  assert.equal(cleanPath("/s/AbC123secretToken/summary"), "/s/:link/summary");
   assert.equal(cleanPath("https://evil.example/x"), null);
   assert.equal(cleanPath(42), null);
   assert.equal(cleanPath("/" + "a".repeat(400))!.length, 200);

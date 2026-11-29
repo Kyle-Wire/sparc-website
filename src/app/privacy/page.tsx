@@ -208,11 +208,22 @@ export default function PrivacyPage() {
             <li>FEMA, US Geological Survey, NOAA, the USDA soil survey (NRCS) and the national land cover server (MRLC): the sources of the records and map layers, as described above. A spot you click is sent to them, rounded to about a metre, and not stored.</li>
           </ul>
 
+          <h2 id="partners" style={{ ...h2, scrollMarginTop: 96 }}>Partners and partner links</h2>
+          <p>
+            Agents, inspectors, lenders and insurance agents who apply on the partner page give us their name, work
+            email and what they do, and anything else they choose to add. We use it only to run their partnership.
+            We pay partners nothing. When you order through a partner&apos;s link, the order records which partner it
+            came from. The partner learns nothing about you unless you tick the box on the order page; then they see
+            your first name and the day your report is ready, never your address, your report or any finding.
+          </p>
+
           <h2 id="cookies" style={{ ...h2, scrollMarginTop: 96 }}>Cookies and browser storage</h2>
           <p>
             The site sets no advertising or tracking cookies. If you sign in to an account, Supabase sets a
             session cookie (<code>sb-*-auth-token</code>) to keep you signed in; without an account there is
-            no such cookie.
+            no such cookie. If you open a partner&apos;s link (<code>sparclabs.co/r/…</code>), the site sets one
+            first-party cookie, <code>sparc_ref</code>, holding only that partner&apos;s code for 60 days, so an
+            order you place later can say who suggested us. It is not used for advertising and is not shared.
           </p>
           <p>
             Your browser&apos;s own storage holds three things, none of which leaves it: whether you have

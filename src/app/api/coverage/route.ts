@@ -9,6 +9,7 @@ import { parsePlaceSlug } from "@/lib/place/coords";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkCoverage } from "@/lib/coverage/check";
+import { trackServerEvent } from "@/lib/funnel/track";
 
 export const runtime = "nodejs";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -32,5 +33,7 @@ export async function POST(req: NextRequest) {
   const p = parsePlaceSlug(slug);
   if (!p) return NextResponse.json({ error: "Find the address first." }, { status: 400, headers: NO_STORE });
   const result = await checkCoverage(p);
+  // Counted for the funnel (docs/analytics.md): the verdict only, never the block.
+  trackServerEvent("coverage_check", { covered: result.verdict === "yes" || result.verdict === "new_place", verdict: result.verdict }, req);
   return NextResponse.json({ slug, ...result }, { headers: NO_STORE });
 }

@@ -5,7 +5,8 @@
  */
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { EMPTY_PROFILE, type Profile } from "./profile";
-import { housePath, whatifEnginePath, whatifModelPath } from "./paths";
+import { housePath, playgroundPath, whatifEnginePath, whatifModelPath } from "./paths";
+import { isPlayground, type Playground } from "@/lib/playground/types";
 import { isHouseBundle, type HouseBundle } from "./types";
 
 export interface HouseOrder {
@@ -71,3 +72,18 @@ export async function hasFloodLab(userId: string, orderId: string): Promise<bool
     return false;
   }
 }
+
+/** The house's playground file, or null if it isn't there or isn't valid. */
+export async function playgroundFile(userId: string, orderId: string): Promise<Playground | null> {
+  try {
+    const { data, error } = await createSupabaseAdminClient().storage.from("reports").download(playgroundPath(userId, orderId));
+    if (error || !data) return null;
+    const json: unknown = JSON.parse(await data.text());
+    return isPlayground(json) ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Run requests a buyer may make each calendar month (plan: five overnight checks a month). */
+export const REQUESTS_PER_MONTH = 5;

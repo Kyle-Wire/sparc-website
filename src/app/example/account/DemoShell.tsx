@@ -5,7 +5,7 @@ import "@/components/house/house.css";
 
 const TABS: { key: string; href: string; label: string }[] = [
   { key: "house", href: "/example/account", label: "Your house" },
-  { key: "lab", href: "/example/account/lab", label: "What-if lab" },
+  { key: "playground", href: "/example/account/playground", label: "Playground" },
   { key: "building", href: "/example/account?view=building", label: "While it’s built" },
   { key: "profile", href: "/example/account?view=profile", label: "Profile" },
 ];

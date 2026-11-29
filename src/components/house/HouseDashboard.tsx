@@ -43,6 +43,7 @@ export function HouseDashboard({
   storm,
   updates,
   planKey,
+  playgroundHref = null,
 }: {
   house: HouseBundle;
   hello: string;
@@ -52,6 +53,7 @@ export function HouseDashboard({
   storm: StormCard;
   updates: string[];
   planKey: string;
+  playgroundHref?: string | null;
 }) {
   const byKey = new Map(house.hazards.map((h) => [h.key, h]));
   const hazards = HAZARD_ORDER.map((k) => byKey.get(k)).filter((h): h is HazardFinding => !!h);
@@ -87,6 +89,17 @@ export function HouseDashboard({
           <HazardCard key={h.key} h={h} labHref={labHref} />
         ))}
       </div>
+
+      {playgroundHref && (
+        <Link href={playgroundHref as Route} className="hx-card hx-play">
+          <div>
+            <div className="kicker">Your home playground</div>
+            <h3>What if you change the house?</h3>
+            <p>Turn on a French drain, a shade tree or a fence and see what every model says, storm by storm and hour by hour. Keep a copy that works offline.</p>
+          </div>
+          <span className="btn btn-accent btn-sm">Open the playground →</span>
+        </Link>
+      )}
 
       <div className="hx-row3">
         <PlanCard storageKey={planKey} labHref={labHref} />

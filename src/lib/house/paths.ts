@@ -6,6 +6,7 @@
  *   <user_id>/<order_id>-house.json          the dashboard (HouseBundle)
  *   <user_id>/<order_id>-whatif-model.json   the house's flood emulator (CHI validate.mjs --export)
  *   <user_id>/<order_id>-whatif-engine.js    FloodSim's emulator + cascade code (CHI page.mjs engineScript)
+ *   <user_id>/<order_id>-playground.json     the home playground (src/lib/playground/types.ts)
  *
  * The engine is a private file, not part of this public repo: FloodSim's code
  * reaches only the browser of a buyer who owns the house.
@@ -17,3 +18,5 @@ export const WHATIF_ENGINE_SUFFIX = "-whatif-engine.js";
 export const housePath = (userId: string, orderId: string) => `${userId}/${orderId}${HOUSE_SUFFIX}`;
 export const whatifModelPath = (userId: string, orderId: string) => `${userId}/${orderId}${WHATIF_MODEL_SUFFIX}`;
 export const whatifEnginePath = (userId: string, orderId: string) => `${userId}/${orderId}${WHATIF_ENGINE_SUFFIX}`;
+export const PLAYGROUND_SUFFIX = "-playground.json";
+export const playgroundPath = (userId: string, orderId: string) => `${userId}/${orderId}${PLAYGROUND_SUFFIX}`;

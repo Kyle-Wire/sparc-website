@@ -12,6 +12,9 @@ import { COMPANY } from "@/lib/brand";
 // for that stage (profiles.alert_watching / alert_preparing, migration 0013),
 // once per product (src/lib/lifecycle/schedule.ts stormKey). It never says
 // more than the NWS product and the report: it is a pointer to both.
+// Storm Ahead's voice rules (CHI tools/stormahead/messages.py BANNED) hold for
+// our own words: the NWS product's name appears only in the official line and
+// the subject. storm-words.test.ts checks every hazard and stage.
 
 export type StormStage = "watching" | "preparing";
 export type StormHazard = "flood" | "wind" | "heat" | "winter";
@@ -56,6 +59,10 @@ export default function ReportStormAlert(pr: ReportStormAlertProps) {
   const { address, stage, hazard, headline, issuedBy, officialUrl, reportLine, sectionUrl, preferencesUrl, testMode } = pr;
   return (
     <Layout preview={`${headline}. What your report shows for ${address}.`}>
+      {/* Official first, always (CHI D59 item 3): the NWS product opens the message. */}
+      <Callout kicker={`Official · ${issuedBy}`} tone="accent">
+        {headline}
+      </Callout>
       <Text style={{ margin: "0 0 6px", fontFamily: "monospace", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: TONE[hazard] }}>
         Storm Ahead · {stage === "preparing" ? "prepare now" : "watching"}
       </Text>
@@ -63,9 +70,6 @@ export default function ReportStormAlert(pr: ReportStormAlertProps) {
         {HEAD[stage](WORD[hazard])}
       </Heading>
       {testMode ? <Text style={p}>Test alert. Nothing has been issued.</Text> : null}
-      <Callout kicker={issuedBy} tone="accent">
-        {headline}
-      </Callout>
       {reportLine ? (
         <Text style={p}>
           <strong>What your report shows for {address}:</strong> {reportLine}
@@ -76,7 +80,7 @@ export default function ReportStormAlert(pr: ReportStormAlertProps) {
       </Text>
       <BrandButton href={sectionUrl}>Open that page of your report</BrandButton>
       <Text style={small}>
-        The National Weather Service and your local officials make the warnings; follow them first.{" "}
+        Follow the National Weather Service and your local officials first.{" "}
         <Link href={officialUrl}>The full {issuedBy} notice</Link>. We send this only because you asked for{" "}
         {stage === "preparing" ? "prepare-now" : "watching"} alerts; <Link href={preferencesUrl}>change or stop them</Link>.
       </Text>

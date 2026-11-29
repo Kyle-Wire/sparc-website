@@ -18,6 +18,7 @@ import { logEmail } from "@/lib/payments/notify";
 import { dueFor, keyFor, longDate, promiseFor, shortDate, stormAllowed, stormKey, type AlertStage, type LifecycleOrder, type TimedKind } from "./schedule";
 import { oneClickUrl, referralShareUrl, unsubscribeUrl } from "./links";
 import type { StormHazard } from "@/emails/report-storm-alert";
+import { parsePlaceSlug } from "@/lib/place/coords";
 
 export interface RunOpts {
   now?: Date;
@@ -57,6 +58,17 @@ const TEMPLATE: Record<TimedKind, EmailTemplate["template"]> = {
   referral: "report-referral",
   updates_ending: "report-updates-ending",
 };
+
+/**
+ * Storm alerts have a second switch. CHI D59 (Kyle, 24 Nov 2026): nothing from
+ * Storm Ahead goes to a buyer until a season of the silent log has been read,
+ * the lawyer has answered the Storm Ahead questions, and Kyle says so. So the
+ * buyer emails (LIFECYCLE_SEND) can go live without storm alerts going live.
+ */
+export function stormSendingOn(opts: RunOpts): boolean {
+  const env = opts.env ?? process.env;
+  return sendingOn(opts) && env.STORM_ALERTS_SEND === "true";
+}
 
 export function sendingOn(opts: RunOpts): boolean {
   const env = opts.env ?? process.env;
@@ -243,7 +255,35 @@ export async function sendStorm(db: SupabaseClient, s: StormInput, opts: RunOpts
       testMode: o.test_mode === true,
     },
   };
-  return deliverOne(db, o, "storm", key, b.email, email, undefined, sendingOn(opts));
+  return deliverOne(db, o, "storm", key, b.email, email, undefined, stormSendingOn(opts));
+}
+
+/** [west, south, east, north], as in CHI configs/places/<block>.json "box". */
+export type Box = [number, number, number, number];
+
+/** Whether an order's place ("lat,lon", src/lib/place/coords.ts) lies in a box. */
+export function inBox(placeSlug: string | null, box: Box): boolean {
+  const p = placeSlug ? parsePlaceSlug(placeSlug) : null;
+  if (!p) return false;
+  const [w, s, e, n] = box;
+  return p.lon >= w && p.lon <= e && p.lat >= s && p.lat <= n;
+}
+
+/**
+ * Storm Ahead, automatic: a stage rose for a modelled place (CHI
+ * tools/stormahead/watch.py once --dispatch). Alert every delivered order
+ * whose house lies in that place's box, each once per product and stage, each
+ * only if their profile allows that stage.
+ */
+export async function sendStormForPlace(db: SupabaseClient, box: Box, s: Omit<StormInput, "orderId">, opts: RunOpts = {}): Promise<(Planned | { orderId: string; skipped: string })[]> {
+  const { data, error } = await db.from("report_orders").select("id,place_slug").eq("status", "delivered").not("place_slug", "is", null).returns<{ id: string; place_slug: string | null }[]>();
+  if (error) throw error;
+  const out: (Planned | { orderId: string; skipped: string })[] = [];
+  for (const o of (data ?? []).filter((r) => inBox(r.place_slug, box))) {
+    const r = await sendStorm(db, { ...s, orderId: o.id }, opts);
+    out.push("skipped" in r ? { orderId: o.id, skipped: r.skipped } : r);
+  }
+  return out;
 }
 
 /** One plain-text summary for the inbox after a run that sent something. */

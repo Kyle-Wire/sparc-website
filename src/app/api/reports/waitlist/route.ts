@@ -5,6 +5,7 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { sendEmail } from "@/lib/email";
 import { withinLimit } from "@/lib/request-count";
+import { trackServerEvent } from "@/lib/funnel/track";
 import { checkoutEnabled } from "@/lib/payments";
 import { capacity, queuePosition } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, checkWaitlist, waitMissesDeadline, waitNote } from "@/lib/payments/waitlist";
@@ -94,6 +95,7 @@ export async function POST(req: NextRequest) {
     const leaveUrl = `${SITE_URL}/report/waitlist/leave?token=${row.leave_token}`;
 
     if (!live && !recent) {
+      trackServerEvent("waitlist_join", { tight: warn }, req);
       void sendEmail({
         to: w.email,
         template: "report-waitlist-joined",

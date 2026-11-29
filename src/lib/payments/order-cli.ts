@@ -23,7 +23,9 @@ export type Command =
   | { cmd: "progress"; order: string; step: string; state: string }
   | { cmd: "house"; order: string; bundle: string; model: string | null; engine: string | null }
   | { cmd: "reconcile"; minutes: number }
-  | { cmd: "refund"; order: string; amountCents: number | null; reason: string };
+  | { cmd: "refund"; order: string; amountCents: number | null; reason: string }
+  | { cmd: "playground"; order: string; file: string }
+  | { cmd: "runs"; request: string | null; status: string | null; note: string | null };
 
 export type Parsed = { ok: true; command: Command } | { ok: false; error: string };
 
@@ -44,7 +46,7 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
   const bad = (error: string): Parsed => ({ ok: false, error });
   const need = (n: number) => rest.length >= n;
   const order = rest[0];
-  const withOrder = cmd !== "list" && cmd !== "reconcile";
+  const withOrder = cmd !== "list" && cmd !== "reconcile" && cmd !== "runs";
   if (!cmd) return bad("Give a command.");
   if (withOrder && !isOrderId(order)) return bad(`${cmd}: the first argument is an order id (a uuid), got ${order ? JSON.stringify(order) : "nothing"}.`);
 
@@ -103,6 +105,14 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
       const reason = args.join(" ").trim();
       if (!reason) return bad('refund: say why, in quotes (it goes on the refund in Stripe and in the order log).');
       return { ok: true, command: { cmd, order: order!, amountCents, reason } };
+    }
+    case "playground":
+      if (!rest[1]?.endsWith(".json")) return bad("playground: give the order and the playground file (.json).");
+      return { ok: true, command: { cmd, order: order!, file: rest[1] } };
+    case "runs": {
+      if (!rest[0]) return { ok: true, command: { cmd, request: null, status: null, note: null } };
+      if (!isOrderId(rest[0]) || !["running", "done", "declined"].includes(rest[1] ?? "")) return bad("runs <request id> <running|done|declined> [note]");
+      return { ok: true, command: { cmd, request: rest[0], status: rest[1], note: rest[2] ?? null } };
     }
     default:
       return bad(`Unknown command ${JSON.stringify(cmd)}.`);

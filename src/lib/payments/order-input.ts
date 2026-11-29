@@ -4,7 +4,7 @@
  */
 
 import { parsePlaceSlug, placeSlug } from "../place/coords";
-import { REPORT } from "./catalog";
+import { promiseDays } from "./catalog";
 import { checkDeadline, todayEastern, type Day } from "./turnaround";
 
 /**
@@ -73,6 +73,15 @@ export function checkHouseFacts(form: FormData, thisYear: number = new Date().ge
   };
 }
 
+/** The report's language (migration 0021): "es" is the English report plus its Spanish translation. */
+export const REPORT_LANGUAGES = ["en", "es"] as const;
+export type ReportLanguage = (typeof REPORT_LANGUAGES)[number];
+
+/** Where the Spanish PDF sits: beside the English one, "<user>/<order>.pdf" -> "<user>/<order>.es.pdf". */
+export function spanishPath(englishPath: string): string {
+  return englishPath.replace(/\.pdf$/i, "") + ".es.pdf";
+}
+
 export interface OrderInput {
   address: string;
   note: string | null;
@@ -84,30 +93,44 @@ export interface OrderInput {
   deadlineAcknowledged: boolean;
   /** The buyer's answers about the house, each null when left blank. */
   houseFacts: HouseFacts;
+  /** English, or English plus Spanish. English when the form leaves it out. */
+  reportLanguage: ReportLanguage;
+  /** The buyer asked for rush (RUSH in catalog.ts). */
+  rush: boolean;
 }
 
 export type OrderCheck = { ok: true; value: OrderInput } | { ok: false; error: string };
 
 const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim() : "");
 
-export function checkOrder(form: FormData, today: Day = todayEastern()): OrderCheck {
+/**
+ * `rushOffered` is whether rush can be chosen right now (switched on and a
+ * rush place free this week). A rush asked for when it is not offered is
+ * refused rather than quietly turned into a standard order, so the buyer
+ * never saves a card under a promise they did not choose.
+ */
+export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffered = false): OrderCheck {
   const address = clean(form.get("address")).replace(/\s+/g, " ");
   const note = clean(form.get("note"));
   const place = clean(form.get("place"));
   const agreed = form.get("agree") === "yes";
   const deadline = clean(form.get("deadline"));
   const deadlineAck = form.get("deadline_ack") === "yes";
+  const language = clean(form.get("language")) || "en";
+  const rush = form.get("speed") === "rush";
 
   if (address.length < 5) return { ok: false, error: "address" };
   if (address.length > 300) return { ok: false, error: "address" };
   if (!/\d/.test(address)) return { ok: false, error: "address" }; // a street address has a number
   if (note.length > 2000) return { ok: false, error: "note" };
   if (!agreed) return { ok: false, error: "agree" };
+  if (!(REPORT_LANGUAGES as readonly string[]).includes(language)) return { ok: false, error: "language" };
+  if (rush && !rushOffered) return { ok: false, error: "rush_unavailable" };
 
   // The inspection deadline is optional. When it comes before the promise,
   // the buyer must say they understand before a card is saved: we would
   // rather lose the order than have it arrive after the moment it was for.
-  const d = checkDeadline(deadline, today, REPORT.deliveryDays);
+  const d = checkDeadline(deadline, today, promiseDays(rush));
   if (d.kind === "invalid") return { ok: false, error: "deadline_invalid" };
   if (d.kind === "past") return { ok: false, error: "deadline_past" };
   if (d.kind === "tight" && !deadlineAck) return { ok: false, error: "deadline" };
@@ -126,6 +149,8 @@ export function checkOrder(form: FormData, today: Day = todayEastern()): OrderCh
       inspectionDeadline: d.kind === "none" ? null : deadline,
       deadlineAcknowledged: d.kind === "tight" && deadlineAck,
       houseFacts: facts,
+      reportLanguage: language as ReportLanguage,
+      rush,
     },
   };
 }
@@ -139,10 +164,15 @@ export const ORDER_ERRORS: Record<string, string> = {
   deadline_invalid: "That inspection deadline is not a date we can read. Leave it blank if you are not sure. Nothing was charged.",
   house_facts:
     "One of the answers about the house is not one we can read. Leave any you are not sure of blank. Nothing was charged.",
+  language: "Please pick English, or English and Spanish, for the report. Nothing was charged.",
   deadline_past: "That inspection deadline has already passed. Leave it blank if your inspection period is over. Nothing was charged.",
+  rush_unavailable:
+    "Rush is not available right now: this week's rush places are taken. Nothing was charged. You can order with the standard promise instead, or write to us.",
   full: "This week filled up while you were filling in the form, so we did not take the order. Nothing was charged. Join the waitlist below and we will invite you in turn.",
   attempts:
     "This account has started several orders today without saving a card, so to protect against card fraud we pause new ones for a day. Nothing was charged. If that was you having trouble with the card page, write to us and we will help.",
+  not_covered:
+    "We cannot make a good report for that address yet, so we did not take the order. Nothing was charged. The free address check says why.",
   checkout: "We could not open the checkout. Nothing was charged. Please try again in a minute.",
   unavailable: "Reports are not on sale yet. Nothing was charged.",
   unconfigured: "Checkout is not set up yet. Nothing was charged.",

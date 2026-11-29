@@ -9,7 +9,7 @@
  *   npx tsx scripts/report-order.ts list [status]        # default: everything waiting on us
  *   npx tsx scripts/report-order.ts show <order-id>
  *   npx tsx scripts/report-order.ts start <order-id> ["note the buyer sees"]
- *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"]
+ *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
  *   npx tsx scripts/report-order.ts cannot-model <order-id> "why, in words the buyer reads"
  *   npx tsx scripts/report-order.ts cancel <order-id> ["note"]
  *   npx tsx scripts/report-order.ts feedback <order-id>     # 7+ days after delivery: the honest feedback ask
@@ -21,6 +21,8 @@
  *   npx tsx scripts/report-order.ts stop-updates <order-id>  # the buyer replied "no more updates"
  *   npx tsx scripts/report-order.ts progress <order-id> <step> <running|done|skipped>   # the buyer's tracker
  *   npx tsx scripts/report-order.ts house <order-id> <house.json> [<whatif-model.json> <whatif-engine.js>]
+ *   npx tsx scripts/report-order.ts playground <order-id> <playground.json>   # the home playground's runs and series
+ *   npx tsx scripts/report-order.ts runs [<request-id> <running|done|declined> [note]]   # what buyers asked the models to run
  *
  * The buyer is charged when the report is ready (Kyle, 22 November 2026).
  * deliver uploads the PDF, charges the card saved at order (with sales tax
@@ -31,6 +33,9 @@
  * cannot-model and cancel charge nothing and remove the saved card.
  *
  * The report PDF comes from Climate Home Inspection (tools/report/build_report.py).
+ * When the buyer asked for Spanish (report_language "es", migration 0021),
+ * deliver needs --es=<report.es.pdf> too (build_report.py --lang=en,es) and
+ * refuses without it, so no Spanish buyer is charged for half an order.
  * It goes into the private "reports" bucket at <user_id>/<order_id>.pdf; the
  * buyer downloads it through /api/reports/<id>/download once it is paid.
  *
@@ -58,19 +63,23 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { REPORT, formatPrice } from "../src/lib/payments/catalog";
+import { RUSH, formatPrice, promiseDays, rushFeeCents } from "../src/lib/payments/catalog";
 import { promisedBy, todayEastern } from "../src/lib/payments/turnaround";
 import { paymentProvider } from "../src/lib/payments/index";
-import { notifyReportEvent } from "../src/lib/payments/notify";
+import { logEmail, notifyReportEvent, notifyStarted } from "../src/lib/payments/notify";
+import { keyFor } from "../src/lib/lifecycle/schedule";
 import { noticeFor } from "../src/lib/payments/webhook";
 import { sendEmail } from "../src/lib/email";
 import { feedbackDue } from "../src/lib/payments/feedback";
+import { surveyUrl } from "../src/lib/survey/link";
 import { packagePath, looksLikeZip, hasStartHere, PACKAGE_MAX_BYTES } from "../src/lib/payments/package";
+import { spanishPath } from "../src/lib/payments/order-input";
 import { STEP_KEYS } from "../src/lib/house/progress";
 import { isHouseBundle } from "../src/lib/house/types";
-import { housePath, whatifModelPath, whatifEnginePath } from "../src/lib/house/paths";
+import { housePath, whatifModelPath, whatifEnginePath, playgroundPath } from "../src/lib/house/paths";
 import { parseCommand, planRefund, reconcileAction } from "../src/lib/payments/order-cli";
 import { opsAlert } from "../src/lib/ops/alert";
+import { isPlayground } from "../src/lib/playground/types";
 import { versionsByOrder, nextVersion, versionPath, updateAllowed, UPDATE_KINDS, UPDATE_WINDOW_DAYS, type UpdateKind } from "../src/lib/payments/versions";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sparclabs.co";
@@ -94,7 +103,7 @@ function quit(code: number): never {
 const USAGE = `npx tsx scripts/report-order.ts list [status]
 npx tsx scripts/report-order.ts show <order-id>
 npx tsx scripts/report-order.ts start <order-id> ["note"]
-npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"]
+npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
 npx tsx scripts/report-order.ts cannot-model <order-id> "reason"
 npx tsx scripts/report-order.ts cancel <order-id> ["note"]
 npx tsx scripts/report-order.ts feedback <order-id>
@@ -124,6 +133,7 @@ type Row = Record<string, unknown> & {
   provider_customer_id: string | null;
   provider_setup_id: string | null;
   charge_attempts: number;
+  report_language?: string | null;
 };
 
 async function getOrder(db: SupabaseClient, id: string): Promise<Row> {
@@ -180,6 +190,9 @@ async function forget(o: Row) {
 }
 
 async function main() {
+  // --es=<file> may sit anywhere; take it out so the positional arguments stay where they were.
+  const esAt = process.argv.findIndex((x) => x.startsWith("--es="));
+  const spanishPdf = esAt >= 0 ? process.argv.splice(esAt, 1)[0].slice(5) : null;
   const parsed = parseCommand(process.argv.slice(2), STEP_KEYS);
   if (!parsed.ok) {
     console.error(`${parsed.error}\n\n${USAGE}`);
@@ -192,7 +205,7 @@ async function main() {
     const statuses = k.status ? [k.status] : WAITING;
     const { data, error } = await db
       .from("report_orders")
-      .select("id,status,address,place_slug,test_mode,needs_review,card_saved_at,charge_error,inspection_deadline,deadline_acknowledged")
+      .select("id,status,address,place_slug,test_mode,needs_review,card_saved_at,charge_error,inspection_deadline,deadline_acknowledged,rush")
       .in("status", statuses)
       .order("card_saved_at", { ascending: true });
     if (error) throw error;
@@ -200,7 +213,7 @@ async function main() {
     // the order to work on next (blind-spots review, 23 November 2026).
     const rows = (data ?? []).map((o) => {
       const ordered = o.card_saved_at ? todayEastern(new Date(o.card_saved_at)) : null;
-      const due = ordered ? promisedBy(ordered, REPORT.deliveryDays) : null;
+      const due = ordered ? promisedBy(ordered, promiseDays(o.rush as boolean | null)) : null;
       const deadline = (o.inspection_deadline as string | null) ?? null;
       const first = [due, deadline].filter((x): x is string => !!x).sort()[0] ?? "9999-12-31";
       return { o, ordered, due, deadline, first };
@@ -208,7 +221,7 @@ async function main() {
     rows.sort((a, b) => a.first.localeCompare(b.first));
     for (const { o, ordered, due, deadline } of rows) {
       console.log(
-        [o.id, o.status, o.test_mode ? "TEST" : "live", `ordered ${ordered ?? "?"}`, `promised by ${due ?? "?"}`,
+        [o.id, o.status, o.test_mode ? "TEST" : "live", o.rush ? "RUSH" : "", `ordered ${ordered ?? "?"}`, `promised by ${due ?? "?"}`,
           deadline ? `INSPECTION DEADLINE ${deadline}${o.deadline_acknowledged ? " (before our promise; buyer said they understand)" : ""}` : "",
           o.address, o.charge_error ? `CARD: ${o.charge_error}` : "", o.needs_review ? `REVIEW: ${o.needs_review}` : ""]
           .filter(Boolean)
@@ -226,6 +239,8 @@ async function main() {
 
   if (k.cmd === "start") {
     await advance(db, k.order, "in_progress", null, k.note);
+    // "We have started on your house": once per order (email_log), with the tracker's steps and the ready-by date.
+    await notifyStarted(db, k.order, { site: SITE, note: k.note }).catch((e) => console.warn(`Email not sent (${(e as Error).message}).`));
     return;
   }
 
@@ -237,6 +252,15 @@ async function main() {
     }
     if (!o.provider_customer_id || !o.provider_setup_id) {
       console.error(`Order is ${o.status} with no saved card; nothing to charge.`);
+      quit(1);
+    }
+    const wantsSpanish = o.report_language === "es";
+    if (wantsSpanish && !spanishPdf) {
+      console.error("The buyer asked for the report in English and Spanish. Add --es=<report.es.pdf> (build_report.py --lang=en,es). Nothing was charged.");
+      quit(1);
+    }
+    if (spanishPdf && !spanishPdf.toLowerCase().endsWith(".pdf")) {
+      console.error("The Spanish report must be a PDF.");
       quit(1);
     }
     const provider = paymentProvider();
@@ -254,14 +278,35 @@ async function main() {
     }
     const bytes = readFileSync(k.pdf);
     const path = `${o.user_id}/${o.id}.pdf`;
+    if (spanishPdf) {
+      // Up first, so a charge never goes through with only the English copy stored.
+      const es = readFileSync(spanishPdf);
+      const esPath = spanishPath(path);
+      const upEs = await db.storage.from("reports").upload(esPath, es, { contentType: "application/pdf", upsert: true });
+      if (upEs.error) throw upEs.error;
+      console.log(`Uploaded ${basename(spanishPdf)} (${es.length} bytes) to reports/${esPath}.`);
+    }
     const up = await db.storage.from("reports").upload(path, bytes, { contentType: "application/pdf", upsert: true });
     if (up.error) throw up.error;
     console.log(`Uploaded ${basename(k.pdf)} (${bytes.length} bytes) to reports/${path}. It stays locked until paid.`);
+    // Rush (migration 0018): the fee is owed only when the report is ready on or
+    // before the rush date. Late, it is dropped, without the buyer asking.
+    // Decided once, at the first deliver, and kept for retries and the pay link.
+    let rushFee = 0;
+    if (o.rush === true) {
+      const promised = promisedBy(todayEastern(new Date(String(o.card_saved_at ?? o.created_at))), promiseDays(true));
+      rushFee = typeof o.rush_fee_cents === "number" ? o.rush_fee_cents : rushFeeCents(true, promised, todayEastern());
+      const { error: feeError } = await db.from("report_orders").update({ rush_fee_cents: rushFee }).eq("id", o.id);
+      if (feeError) throw feeError;
+      console.log(rushFee > 0
+        ? `Rush on time (promised ${promised}): adding the ${formatPrice(RUSH.priceCents)} rush fee.`
+        : `Rush was promised by ${promised} and is late: the rush fee is dropped.`);
+    }
     await advance(db, k.order, "charging", path, k.note);
 
     // chargeSavedCard first asks Stripe whether this order is already paid
     // (W5) and returns that payment, marked alreadyPaid, instead of charging.
-    const r = await provider.chargeSavedCard({ orderId: o.id, userId: o.user_id, customerId: o.provider_customer_id, setupId: o.provider_setup_id, attempt: o.charge_attempts });
+    const r = await provider.chargeSavedCard({ orderId: o.id, userId: o.user_id, customerId: o.provider_customer_id, setupId: o.provider_setup_id, attempt: o.charge_attempts, rushFeeCents: rushFee });
     const outcome = r.ok
       ? await record(db, o, "order_paid", { paymentId: r.paymentId, amountCents: r.amountCents, currency: r.currency, receiptUrl: r.receiptUrl, testMode: r.testMode })
       : await record(db, o, "charge_failed", { paymentId: r.paymentId, error: r.error, testMode: r.testMode });
@@ -342,14 +387,22 @@ async function main() {
       quit(1);
     }
     const full = String((u?.user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? "").trim();
+    // The lifecycle sender also sends this ask at day 7; the shared key keeps it to one.
+    const key = keyFor("feedback", o.id);
+    const { data: seen } = await db.from("email_log").select("key").eq("key", key).maybeSingle();
+    if (seen) {
+      console.error("Not sent: the feedback ask already went to this buyer.");
+      quit(1);
+    }
     const r = await sendEmail({
       to: email,
       replyTo: process.env.WAITLIST_NOTIFY_EMAIL ?? "hello@sparclabs.co",
       template: "report-feedback",
-      props: { firstName: full.split(/\s+/)[0] || undefined, deliveredOn: due.deliveredOn },
+      props: { firstName: full.split(/\s+/)[0] || undefined, deliveredOn: due.deliveredOn, surveyUrl: surveyUrl(o.id, SITE) ?? undefined },
       refId: `report-feedback-${o.id}`,
     });
-    console.log(r.ok ? `Sent the feedback ask to ${email} (${r.id}). Note it in the order time log.` : `Not sent: ${r.error}`);
+    if (r.ok) await logEmail(db, key, "feedback", { id: o.id, user_id: o.user_id, test_mode: o.test_mode as boolean | null }, r.id);
+    console.log(r.ok ? `Sent the feedback ask to ${email} (${r.id}).` : `Not sent: ${r.error}`);
     return;
   }
 
@@ -467,6 +520,36 @@ async function main() {
       await put(whatifModelPath(o.user_id, o.id), readFileSync(model), "application/json");
       await put(whatifEnginePath(o.user_id, o.id), readFileSync(engine), "text/javascript");
     }
+    return;
+  }
+
+  // The house's playground file (src/lib/playground/types.ts): projects, runs and series.
+  if (k.cmd === "playground") {
+    const o = await getOrder(db, k.order);
+    const pg: unknown = JSON.parse(readFileSync(k.file, "utf8"));
+    if (!isPlayground(pg)) {
+      console.error("That file is not a playground file (src/lib/playground/types.ts): kind sparc-playground, version 1, projects and hazards.");
+      quit(1);
+    }
+    const up = await db.storage.from("reports").upload(playgroundPath(o.user_id, o.id), Buffer.from(JSON.stringify(pg)), { contentType: "application/json", upsert: true });
+    if (up.error) throw up.error;
+    console.log(`Uploaded reports/${playgroundPath(o.user_id, o.id)}`);
+    return;
+  }
+
+  // Playground run requests: list what buyers asked for, or mark one.
+  if (k.cmd === "runs") {
+    if (k.request && k.status) {
+      const patch = { status: k.status, status_note: k.note, ...(k.status === "running" ? {} : { done_at: new Date().toISOString() }) };
+      const { error } = await db.from("playground_requests").update(patch).eq("id", k.request);
+      if (error) throw error;
+      console.log(`Request ${k.request}: ${k.status}`);
+      return;
+    }
+    const { data, error } = await db.from("playground_requests").select("id,order_id,projects,status,created_at").in("status", ["asked", "running"]).order("created_at");
+    if (error) throw error;
+    for (const r of data ?? []) console.log(`${r.id}  order ${r.order_id}  ${r.status.padEnd(8)} ${r.created_at.slice(0, 10)}  ${r.projects.join(", ")}`);
+    if (!data?.length) console.log("No open playground requests.");
     return;
   }
 

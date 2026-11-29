@@ -91,3 +91,13 @@ test("reconcile: a payment Stripe holds is recorded; two are flagged; none waits
   assert.deepEqual(reconcileAction({ status: "payment_failed", charge_attempted_at: "2026-11-01T00:00:00Z" }, null, now, 15), { act: "wait" });
   assert.deepEqual(reconcileAction({ status: "payment_failed", charge_attempted_at: null }, { paymentId: "pi_9", count: 1 }, now, 15), { act: "record_paid", paymentId: "pi_9" });
 });
+
+test("playground and runs parse, and runs needs a request id and a known status to mark one", () => {
+  const id = "123e4567-e89b-42d3-a456-426614174000";
+  assert.deepEqual(parseCommand(["playground", id, "pg.json"]), { ok: true, command: { cmd: "playground", order: id, file: "pg.json" } });
+  assert.equal(parseCommand(["playground", id, "pg.txt"]).ok, false);
+  assert.deepEqual(parseCommand(["runs"]), { ok: true, command: { cmd: "runs", request: null, status: null, note: null } });
+  assert.deepEqual(parseCommand(["runs", id, "done", "sent"]), { ok: true, command: { cmd: "runs", request: id, status: "done", note: "sent" } });
+  assert.equal(parseCommand(["runs", id, "finished"]).ok, false);
+  assert.equal(parseCommand(["runs", "nope", "done"]).ok, false);
+});

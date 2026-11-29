@@ -14,6 +14,9 @@
 .hx-hazard .kicker { color: var(--c); }
 .hx-hazard .hx-foot { margin-top: auto; padding-top: 14px; display: grid; gap: 8px; justify-items: start; }
 .hx-hazard .mono { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.hx-play { display: flex; justify-content: space-between; align-items: center; gap: 18px; text-decoration: none; color: inherit; border-left: 5px solid var(--accent); }
+.hx-play p { max-width: 70ch; }
+@media (max-width: 860px) { .hx-play { flex-direction: column; align-items: flex-start; } }
 .hx-row3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
 .hx-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .hx-list a { color: var(--ink); }
@@ -70,7 +73,7 @@
 .hx-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font: 11px var(--font-mono); color: var(--muted); }
 .hx-legend i { display: inline-block; width: 22px; height: 12px; vertical-align: -1px; margin-right: 4px; }
 .hx-about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
-.hx-about h4 { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.hx-about h4, .hx-about h3.hx-h4 { font: 500 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
 .hx-about p { margin: 0; }
 
 /* profile */

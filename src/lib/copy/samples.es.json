@@ -1,0 +1,256 @@
+{
+ "source": "climate-home-inspection reports/samples (tools/report/build_sample.py)",
+ "samples": [
+  {
+   "id": "a-es",
+   "property": "PHL-POC-001",
+   "name": "Muestra A",
+   "pages": [
+    {
+     "section": "Muestra",
+     "title": "Lo que recibe: un informe de muestra"
+    },
+    {
+     "section": "Portada",
+     "title": "Cómo funciona su terreno"
+    },
+    {
+     "section": "Hallazgos principales",
+     "title": "Hallazgos principales"
+    },
+    {
+     "section": "Inundación · tormentas de diseño",
+     "title": "¿Llega el agua de lluvia a la casa?"
+    },
+    {
+     "section": "Inundación · pruebas más exigentes y el registro",
+     "title": "Pruebas más exigentes y lo que muestra el registro público"
+    },
+    {
+     "section": "Calor · medido desde arriba",
+     "title": "¿Qué tan calientes se ponen las superficies de la cuadra?"
+    },
+    {
+     "section": "Calor · modelado",
+     "title": "¿Qué tan cálido es el aire y cómo se siente al aire libre?"
+    },
+    {
+     "section": "Suelo · medido desde el espacio",
+     "title": "¿Se está moviendo el suelo bajo la casa?"
+    },
+    {
+     "section": "Suelo · en detalle",
+     "title": "¿Se mueve por sí solo y ha cambiado?"
+    },
+    {
+     "section": "Viento · tormentas pasadas",
+     "title": "¿Qué tormentas tropicales han pasado cerca de aquí?"
+    },
+    {
+     "section": "Viento · ráfagas de tormenta en la casa",
+     "title": "¿Qué tan fuertes son las ráfagas de tormenta en la casa?"
+    },
+    {
+     "section": "Viento · alrededor de la casa",
+     "title": "¿Qué le hacen a ese viento los edificios de alrededor?"
+    },
+    {
+     "section": "Invierno · el frío aquí",
+     "title": "¿Qué tan duros son los inviernos aquí?"
+    },
+    {
+     "section": "Invierno · hielo",
+     "title": "¿Dónde se queda el hielo?"
+    },
+    {
+     "section": "Invierno · paredes",
+     "title": "¿Qué paredes reciben el viento frío?"
+    },
+    {
+     "section": "Invierno · nieve después de una tormenta",
+     "title": "¿Dónde se acumula la nieve?"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Qué revisar en la casa y qué tan seguros son los hallazgos"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Límites y puntos a tener en cuenta"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Límites y puntos a tener en cuenta (continuación)"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Límites y puntos a tener en cuenta (continuación)"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "De dónde viene cada hallazgo (continuación)"
+    }
+   ],
+   "answers": [
+    {
+     "kick": "01 · El aire · Viento",
+     "say": "Las ráfagas de tormenta llegan a unas 67 mph."
+    },
+    {
+     "kick": "02 · La superficie · Calor",
+     "say": "La sombra se siente 20 °F más fresca."
+    },
+    {
+     "kick": "03 · La calle · Inundación",
+     "say": "El agua se queda en el bordillo."
+    },
+    {
+     "kick": "04 · El suelo · Suelo",
+     "say": "El suelo aquí se mantiene quieto."
+    }
+   ],
+   "engines": [
+    {
+     "engine": "FloodSim",
+     "version": "0070c6c",
+     "run": "terreno de 2015, edificios de 2022, corrida del 23 de noviembre de 2026"
+    },
+    {
+     "engine": "HeatSim",
+     "version": "4e8cd38",
+     "run": "clima del 2025-07-01 al 2025-07-31; HeatSim 0.7.0, corrida del 23 de noviembre de 2026"
+    },
+    {
+     "engine": "WindSim Capa 1",
+     "version": "b9c1532",
+     "run": "tormentas del registro de la estación hasta 2020; WindSim b9c1532"
+    },
+    {
+     "engine": "Biblioteca de la casa WindSim LBM-LES",
+     "version": "b9c1532",
+     "run": "biblioteca de la casa, WindSim b9c1532"
+    },
+    {
+     "engine": "Sol sobre la cuadra de 1 m (NREL SPA)",
+     "version": "pvlib 0.16.1",
+     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
+    },
+    {
+     "engine": "Casa WindSim LBM-LES",
+     "version": "32c77ab",
+     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
+    }
+   ],
+   "pdf": "/samples/sample-report-a.es.pdf",
+   "dir": "/samples/pages/2026-11-29"
+  },
+  {
+   "id": "b-es",
+   "property": "PHL-POC-002",
+   "name": "Muestra B",
+   "pages": [
+    {
+     "section": "Muestra",
+     "title": "Lo que recibe: un informe de muestra"
+    },
+    {
+     "section": "Portada",
+     "title": "Cómo funciona su terreno"
+    },
+    {
+     "section": "Hallazgos principales",
+     "title": "Hallazgos principales"
+    },
+    {
+     "section": "Inundación · tormentas de diseño",
+     "title": "¿Llega el agua de lluvia a la casa?"
+    },
+    {
+     "section": "Inundación · pruebas más exigentes y el registro",
+     "title": "Pruebas más exigentes y lo que muestra el registro público"
+    },
+    {
+     "section": "Calor · medido desde arriba",
+     "title": "¿Qué tan calientes se ponen las superficies de la cuadra?"
+    },
+    {
+     "section": "Calor · modelado",
+     "title": "¿Qué tan cálido es el aire y cómo se siente al aire libre?"
+    },
+    {
+     "section": "Suelo · medido desde el espacio",
+     "title": "¿Se está moviendo el suelo bajo la casa?"
+    },
+    {
+     "section": "Suelo · en detalle",
+     "title": "¿Se mueve por sí solo y ha cambiado?"
+    },
+    {
+     "section": "Viento · tormentas pasadas",
+     "title": "¿Qué tormentas tropicales han pasado cerca de aquí?"
+    },
+    {
+     "section": "Viento · ráfagas de tormenta en la casa",
+     "title": "¿Qué tan fuertes son las ráfagas de tormenta en la casa?"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Qué revisar en la casa y qué tan seguros son los hallazgos"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Qué revisar en la casa y qué tan seguros son los hallazgos (continuación)"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Límites y puntos a tener en cuenta (continuación)"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "Límites y puntos a tener en cuenta (continuación)"
+    },
+    {
+     "section": "Cómo leer este informe",
+     "title": "De dónde viene cada hallazgo (continuación)"
+    }
+   ],
+   "answers": [
+    {
+     "kick": "01 · El aire · Viento",
+     "say": "Las ráfagas de tormenta llegan a unas 70 mph."
+    },
+    {
+     "kick": "02 · La superficie · Calor",
+     "say": "La sombra se siente 16 °F más fresca."
+    },
+    {
+     "kick": "03 · La calle · Inundación",
+     "say": "El agua llega a las paredes en todas las tormentas."
+    },
+    {
+     "kick": "04 · El suelo · Suelo",
+     "say": "El suelo aquí se mantiene quieto."
+    }
+   ],
+   "engines": [
+    {
+     "engine": "FloodSim",
+     "version": "0070c6c",
+     "run": "terreno de 2015, edificios de 2022, corridas del 23 y el 24 de noviembre de 2026"
+    },
+    {
+     "engine": "HeatSim",
+     "version": "4e8cd38",
+     "run": "clima del 2025-07-01 al 2025-07-31; HeatSim 0.7.0, corrida del 23 de noviembre de 2026"
+    },
+    {
+     "engine": "WindSim Capa 1",
+     "version": "b9c1532",
+     "run": "tormentas del registro de la estación hasta 2024; WindSim b9c1532"
+    }
+   ],
+   "pdf": "/samples/sample-report-b.es.pdf",
+   "dir": "/samples/pages/2026-11-29"
+  }
+ ]
+}

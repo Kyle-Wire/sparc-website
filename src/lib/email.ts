@@ -69,6 +69,38 @@ import ReportWaitlistInvite, {
   subject as reportWaitlistInviteSubject,
   type ReportWaitlistInviteProps,
 } from "@/emails/report-waitlist-invite";
+import CoverageCheck, {
+  subject as coverageCheckSubject,
+  type CoverageCheckProps,
+} from "@/emails/coverage-check";
+import CoverageNow, {
+  subject as coverageNowSubject,
+  type CoverageNowProps,
+} from "@/emails/coverage-now";
+import ReportInProgress, {
+  subject as reportInProgressSubject,
+  type ReportInProgressProps,
+} from "@/emails/report-in-progress";
+import ReportRunningLate, {
+  subject as reportRunningLateSubject,
+  type ReportRunningLateProps,
+} from "@/emails/report-running-late";
+import ReportCheckin, {
+  subject as reportCheckinSubject,
+  type ReportCheckinProps,
+} from "@/emails/report-checkin";
+import ReportReferral, {
+  subject as reportReferralSubject,
+  type ReportReferralProps,
+} from "@/emails/report-referral";
+import ReportUpdatesEnding, {
+  subject as reportUpdatesEndingSubject,
+  type ReportUpdatesEndingProps,
+} from "@/emails/report-updates-ending";
+import ReportStormAlert, {
+  subject as reportStormAlertSubject,
+  type ReportStormAlertProps,
+} from "@/emails/report-storm-alert";
 import DemoRequestReceived, {
   subject as demoRequestReceivedSubject,
   type DemoRequestReceivedProps,
@@ -89,7 +121,15 @@ export type EmailTemplate =
   | { template: "report-feedback"; props: ReportFeedbackProps }
   | { template: "report-updated"; props: ReportUpdatedProps }
   | { template: "report-waitlist-joined"; props: ReportWaitlistJoinedProps }
-  | { template: "report-waitlist-invite"; props: ReportWaitlistInviteProps };
+  | { template: "report-waitlist-invite"; props: ReportWaitlistInviteProps }
+  | { template: "coverage-check"; props: CoverageCheckProps }
+  | { template: "coverage-now"; props: CoverageNowProps }
+  | { template: "report-in-progress"; props: ReportInProgressProps }
+  | { template: "report-running-late"; props: ReportRunningLateProps }
+  | { template: "report-checkin"; props: ReportCheckinProps }
+  | { template: "report-referral"; props: ReportReferralProps }
+  | { template: "report-updates-ending"; props: ReportUpdatesEndingProps }
+  | { template: "report-storm-alert"; props: ReportStormAlertProps };
 
 type Registry = {
   [K in EmailTemplate as K["template"]]: {
@@ -156,6 +196,38 @@ const registry: Registry = {
     Component: ReportWaitlistInvite,
     subject: reportWaitlistInviteSubject,
   },
+  "coverage-check": {
+    Component: CoverageCheck,
+    subject: coverageCheckSubject,
+  },
+  "coverage-now": {
+    Component: CoverageNow,
+    subject: coverageNowSubject,
+  },
+  "report-in-progress": {
+    Component: ReportInProgress,
+    subject: reportInProgressSubject,
+  },
+  "report-running-late": {
+    Component: ReportRunningLate,
+    subject: reportRunningLateSubject,
+  },
+  "report-checkin": {
+    Component: ReportCheckin,
+    subject: reportCheckinSubject,
+  },
+  "report-referral": {
+    Component: ReportReferral,
+    subject: reportReferralSubject,
+  },
+  "report-updates-ending": {
+    Component: ReportUpdatesEnding,
+    subject: reportUpdatesEndingSubject,
+  },
+  "report-storm-alert": {
+    Component: ReportStormAlert,
+    subject: reportStormAlertSubject,
+  },
 };
 
 export interface SendEmailBase {
@@ -165,6 +237,11 @@ export interface SendEmailBase {
   subject?: string;
   /** Idempotency / trace id. Auto-generated if omitted. */
   refId?: string;
+  /**
+   * A one-click unsubscribe URL (RFC 8058). Sets List-Unsubscribe and
+   * List-Unsubscribe-Post so mail apps show their own unsubscribe button.
+   */
+  unsubscribeUrl?: string;
 }
 
 export type SendEmailArgs = SendEmailBase & EmailTemplate;
@@ -176,6 +253,16 @@ export interface SendEmailResult {
 }
 
 const FROM_DEFAULT = "SPARC Labs <onboarding@resend.dev>";
+
+/** Subject, HTML and plain text for a template, without sending: the sender's dry run and the previews use it. */
+export async function renderEmail(args: EmailTemplate): Promise<{ subject: string; html: string; text: string }> {
+  const entry = registry[args.template];
+  if (!entry) throw new Error(`unknown template: ${args.template}`);
+  const Component = entry.Component as React.ComponentType<unknown>;
+  const element = React.createElement(Component, args.props as unknown as object);
+  const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
+  return { subject: entry.subject(args.props as never), html, text };
+}
 
 export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -211,7 +298,12 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
     subject,
     html,
     text,
-    headers: { "X-Entity-Ref-ID": refId },
+    headers: {
+      "X-Entity-Ref-ID": refId,
+      ...(args.unsubscribeUrl
+        ? { "List-Unsubscribe": `<${args.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+        : {}),
+    },
   });
 
   if (result.error) {

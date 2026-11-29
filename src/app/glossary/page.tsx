@@ -227,7 +227,7 @@ export default function GlossaryPage() {
           <div className="glossary">
             {ENTRIES.map((e) => (
               <article key={e.id} id={e.id} className="glossary-entry">
-                <h3>{e.term}</h3>
+                <h2 className="glossary-term">{e.term}</h2>
                 {e.body.map((p) => (
                   <p key={p}>{p}</p>
                 ))}

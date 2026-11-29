@@ -23,6 +23,7 @@ export const HERO = {
     "Water, heat, shifting ground and wind don't stop at the property line. Look up what public agencies " +
     "have on record about any US block, free. Then, if you want it, get our models' read on one house.",
   searchHelp: "Free. No account. We use the address to find the block, then we drop it.",
+  check: { lead: "Buying or own a home?", link: "Check if we can make a report for it, free" },
 };
 
 /** Questions the free record answers. Each is a register we read, named by its publisher. */
@@ -177,6 +178,13 @@ export const NEVER = {
     { t: "That a result is validated before it's measured.", b: "Every model result says how much evidence stands behind it." },
     { t: "Your address, to anyone.", b: "Links carry the block, not the house. Saved places stay in your browser." },
   ],
+};
+
+/** Words the landing page's layout prints outside the blocks above. */
+export const LANDING_UI = {
+  sources: "Every source, with its date",
+  pricing: "Pricing",
+  map: "Or explore the map",
 };
 
 export const CLOSER = {

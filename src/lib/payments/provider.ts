@@ -23,6 +23,8 @@ export interface CheckoutRequest {
   successUrl: string;
   /** Where the buyer lands if they back out. */
   cancelUrl: string;
+  /** The buyer chose rush: the words above the Save button name the rush fee. */
+  rush?: boolean;
 }
 
 /** After a failed charge: a page where the buyer pays for the finished report. */
@@ -32,6 +34,8 @@ export interface PayLinkRequest {
   customerId: string;
   /** Counts the tries, so a new link is a new session. */
   attempt: number;
+  /** The rush fee owed (report_orders.rush_fee_cents); 0 or absent for none. */
+  rushFeeCents?: number;
   successUrl: string;
   cancelUrl: string;
 }
@@ -44,6 +48,8 @@ export interface ChargeRequest {
   setupId: string;
   /** 0 for the first try; the same number never charges twice. */
   attempt: number;
+  /** A rush fee to add (RUSH.priceCents when a rush is on time); 0 or absent for none. */
+  rushFeeCents?: number;
 }
 
 export type ChargeResult =

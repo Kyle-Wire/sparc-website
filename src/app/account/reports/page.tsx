@@ -267,6 +267,11 @@ export default async function ReportsPage({
                   Download the offline atlas, prints and data (zip)
                 </a>
               )}
+              {o.status === "delivered" && (
+                <Link className="btn btn-sm" href={`/account/house/${o.id}/share` as Route}>
+                  Share
+                </Link>
+              )}
               {mayCancel(o.status) && (
                 <details className="order-cancel">
                   <summary>Cancel this order</summary>

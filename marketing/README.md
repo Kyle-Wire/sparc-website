@@ -16,3 +16,5 @@ Nothing has been ordered.
 **Online kit (23 Nov):** `03-online-kit.md` (captions, bios, account setup, other channels) and `assets/online/` (LinkedIn and Instagram images). `assets/brand/` has the logo, hazard bar and art as separate SVG/PNG; `assets/street/` has every print piece as its own file. Rebuild the online set with `python3 src/social.py && node src/render_social.cjs`.
 
 **In this repo:** `marketing/` sits outside `src/` and `public/`, and is ignored by ESLint. Next.js serves only `public/` and the app in `src/`, so nothing here is reachable to sparclabs.co. `build/` and `build-social/` (intermediate HTML) are not committed; the scripts in `src/` recreate them.
+
+**Partner handout (29 Nov):** `src/partner.py <code>` + `src/render_partner.cjs` make the one-page handout a partner gives clients, with a QR to that partner's link `/r/<code>` (`print/partner-handout-<code>.pdf`). SPARC branding only, no price, and it says the partner is not paid. `example` is the sample. See `docs/partners.md`.

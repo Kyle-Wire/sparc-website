@@ -9,3 +9,4 @@ out
 # Copied from node_modules by scripts/copy-map-worker.mjs before dev and build
 public/vendor/
 emails/preview/
+supabase/.temp/

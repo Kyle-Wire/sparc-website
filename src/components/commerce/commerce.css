@@ -66,3 +66,4 @@
 .buy-speed legend {
   padding: 0 6px;
 }
+.buy-partner { border-left: 3px solid var(--flood); padding: 6px 0 2px 12px; margin: 12px 0 4px; }

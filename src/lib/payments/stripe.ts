@@ -223,11 +223,18 @@ export function chargeAgreement(rush = false): string {
   return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus any sales tax. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
 }
 
+/** How long a pay link stays open. Stripe allows 30 minutes to 24 hours. */
+export const PAY_LINK_TTL_SEC = 60 * 60;
+
 /** The Checkout Session a buyer pays from after a failed charge. Exported for the test. */
-export function payLinkBody(req: PayLinkRequest, env: StripeEnv): Record<string, unknown> {
+export function payLinkBody(req: PayLinkRequest, env: StripeEnv, nowSec: number = Math.floor(Date.now() / 1000)): Record<string, unknown> {
   const t = tags(req.orderId, req.userId, { attempt: `link-${req.attempt}` });
   return {
     mode: "payment",
+    // An open pay link can be paid while the deliver step retries the saved
+    // card, which would charge twice. One hour (Stripe's default is 24) keeps
+    // that window short; a later click makes a fresh link.
+    expires_at: nowSec + PAY_LINK_TTL_SEC,
     customer: req.customerId,
     line_items: [
       { price: env.STRIPE_PRICE_REPORT, quantity: 1 },
@@ -333,7 +340,11 @@ export function stripe(env: StripeEnv): PaymentProvider {
           address: { line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, postal_code: addr.postal_code, country: addr.country },
           address_source: "billing",
         },
-      });
+      },
+      // Same order and try, same calculation: a rerun after a crash then sends
+      // the payment intent below the same parameters, so Stripe's idempotency
+      // check returns the first charge instead of refusing the key.
+      `taxcalc-${req.orderId}-${req.attempt}`);
 
       const r = await call<{ id?: string; status?: string; amount?: number; currency?: string; latest_charge?: { receipt_url?: string } | string }>(
         "POST",

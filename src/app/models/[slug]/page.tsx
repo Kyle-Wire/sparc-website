@@ -54,7 +54,7 @@ export default async function ModelPageRoute({ params }: Props) {
               <p className="mp-why">{m.why}</p>
             </div>
             <figure style={{ margin: 0 }}>
-              <ModelArt slug={m.slug} />
+              <ModelArt slug={m.slug} mode="auto" />
               <figcaption className="mp-caption">An illustration of how {m.name} works, not a result for any place.</figcaption>
             </figure>
           </div>

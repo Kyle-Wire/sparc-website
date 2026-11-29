@@ -18,6 +18,8 @@
  *   npx tsx scripts/report-order.ts stop-updates <order-id>  # the buyer replied "no more updates"
  *   npx tsx scripts/report-order.ts progress <order-id> <step> <running|done|skipped>   # the buyer's tracker
  *   npx tsx scripts/report-order.ts house <order-id> <house.json> [<whatif-model.json> <whatif-engine.js>]
+ *   npx tsx scripts/report-order.ts playground <order-id> <playground.json>   # the home playground's runs and series
+ *   npx tsx scripts/report-order.ts runs [<request-id> <running|done|declined> [note]]   # what buyers asked the models to run
  *
  * The buyer is charged when the report is ready (Kyle, 22 November 2026).
  * deliver uploads the PDF, charges the card saved at order (with sales tax
@@ -66,7 +68,8 @@ import { feedbackDue } from "../src/lib/payments/feedback";
 import { packagePath, looksLikeZip, hasStartHere, PACKAGE_MAX_BYTES } from "../src/lib/payments/package";
 import { STEP_KEYS } from "../src/lib/house/progress";
 import { isHouseBundle } from "../src/lib/house/types";
-import { housePath, whatifModelPath, whatifEnginePath } from "../src/lib/house/paths";
+import { housePath, whatifModelPath, whatifEnginePath, playgroundPath } from "../src/lib/house/paths";
+import { isPlayground } from "../src/lib/playground/types";
 import { versionsByOrder, nextVersion, versionPath, updateAllowed, UPDATE_KINDS, UPDATE_WINDOW_DAYS, type UpdateKind } from "../src/lib/payments/versions";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sparclabs.co";
@@ -268,6 +271,9 @@ async function main() {
     const notice = noticeFor(outcome);
     if (notice) await notifyReportEvent(db, o.id, notice, { site: SITE }).catch((e) => console.warn(`Email not sent (${(e as Error).message}).`));
     if (!notice && outcome !== "duplicate") console.log("Check the order: `show` it and look at needs_review.");
+    // The setup page promises one charge. Once it is paid, take the card off
+    // the customer so nothing can charge it again (refunds don't need it).
+    if (r.ok && outcome === "delivered") await forget(o);
     return;
   }
 
@@ -429,6 +435,40 @@ async function main() {
       await put(whatifModelPath(o.user_id, o.id), readFileSync(model), "application/json");
       await put(whatifEnginePath(o.user_id, o.id), readFileSync(engine), "text/javascript");
     }
+    return;
+  }
+
+  // The house's playground file (src/lib/playground/types.ts): projects, runs and series.
+  if (cmd === "playground" && a && b) {
+    const o = await getOrder(db, a);
+    const pg: unknown = JSON.parse(readFileSync(b, "utf8"));
+    if (!isPlayground(pg)) {
+      console.error("That file is not a playground file (src/lib/playground/types.ts): kind sparc-playground, version 1, projects and hazards.");
+      quit(1);
+    }
+    const up = await db.storage.from("reports").upload(playgroundPath(o.user_id, o.id), Buffer.from(JSON.stringify(pg)), { contentType: "application/json", upsert: true });
+    if (up.error) throw up.error;
+    console.log(`Uploaded reports/${playgroundPath(o.user_id, o.id)}`);
+    return;
+  }
+
+  // Playground run requests: list what buyers asked for, or mark one.
+  if (cmd === "runs") {
+    if (a && b) {
+      if (!["running", "done", "declined"].includes(b)) {
+        console.error("runs <request id> <running|done|declined> [note]");
+        quit(2);
+      }
+      const patch = { status: b, status_note: c ?? null, ...(b === "running" ? {} : { done_at: new Date().toISOString() }) };
+      const { error } = await db.from("playground_requests").update(patch).eq("id", a);
+      if (error) throw error;
+      console.log(`Request ${a}: ${b}`);
+      return;
+    }
+    const { data, error } = await db.from("playground_requests").select("id,order_id,projects,status,created_at").in("status", ["asked", "running"]).order("created_at");
+    if (error) throw error;
+    for (const r of data ?? []) console.log(`${r.id}  order ${r.order_id}  ${r.status.padEnd(8)} ${r.created_at.slice(0, 10)}  ${r.projects.join(", ")}`);
+    if (!data?.length) console.log("No open playground requests.");
     return;
   }
 

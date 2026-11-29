@@ -121,6 +121,7 @@ export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
             <Link href="/pricing">Pricing</Link>
             <Link href="/faq">Questions</Link>
             <Link href="/next-steps">After your report</Link>
+            <Link href="/partners">For agents and inspectors</Link>
             {lang === "es" ? (
               <Link href="/" lang="en" hrefLang="en">English</Link>
             ) : (

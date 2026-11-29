@@ -7,6 +7,8 @@ import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSIO
 import { capacity, openInvite } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
+import { PARTNER_COOKIE } from "@/lib/partners/rules";
+import { referringPartner } from "@/lib/partners/server";
 
 export const runtime = "nodejs";
 
@@ -58,6 +60,11 @@ export async function POST(req: NextRequest) {
   if (!invite && (await capacity(admin)).full) return back("full", input.placeSlug);
   if (await tooManyAttempts(admin, user.id)) return back("attempts", input.placeSlug);
 
+  // The partner whose link the buyer came through (migration 0016), read from
+  // our own cookie, never from the form. It changes nothing about price or
+  // report; the buyer alone decides whether the partner hears it is ready.
+  const partner = await referringPartner(admin, req.cookies.get(PARTNER_COOKIE)?.value).catch(() => null);
+
   const { data: order, error } = await admin
     .from("report_orders")
     .insert({
@@ -78,6 +85,8 @@ export async function POST(req: NextRequest) {
       // The buyer's answers about the house (migrations 0010, 0011), in place of the
       // City assessor's record, which is not cleared for commercial use.
       house_facts: input.houseFacts,
+      partner_id: partner?.id ?? null,
+      share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
       // English, or English plus Spanish (migration 0021, CHI D74).
       report_language: input.reportLanguage,
     })

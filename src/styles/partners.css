@@ -1,0 +1,53 @@
+/* The partner page and the partner account page (docs/partners.md). */
+.pt-zero { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 28px; }
+.pt-zero h2 { margin: 6px 0 10px; }
+.pt-zero p { margin: 0; max-width: 680px; color: var(--ink-2); line-height: 1.6; }
+.pt-zero-figure {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(56px, 9vw, 104px); line-height: 1; font-weight: 700; color: var(--flood);
+  padding: 8px 22px; border: 3px solid var(--flood);
+}
+.pt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.pt-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.pt-cell { padding: 18px 20px; }
+.pt-cell h3 { margin: 0 0 8px; font-size: 18px; }
+.pt-cell p, .pt-cell li { color: var(--ink-2); line-height: 1.55; font-size: 15px; }
+.pt-cell p { margin: 0; }
+.pt-cell ul { margin: 0; padding-left: 18px; }
+.pt-cell li + li { margin-top: 6px; }
+.pt-links { display: flex; gap: 22px; flex-wrap: wrap; margin: 18px 0 0; }
+.pt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: none; }
+.pt-step { border-top: 3px solid var(--flood); padding: 14px 4px 0; }
+.pt-step h3 { margin: 8px 0 6px; font-size: 18px; }
+.pt-step p { margin: 0; color: var(--ink-2); line-height: 1.55; font-size: 15px; }
+.pt-step-n {
+  display: inline-grid; place-items: center; width: 32px; height: 32px;
+  background: var(--flood); color: var(--white); font-weight: 700; font-family: var(--font-mono, ui-monospace, monospace);
+}
+.pt-apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.pt-pledge { margin: 0; padding-left: 22px; }
+.pt-pledge li { line-height: 1.55; margin: 0 0 10px; color: var(--ink-2); }
+.pt-small { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 12px 0 0; }
+.pt-form-card { padding: 22px; }
+.pt-form { display: grid; gap: 6px; }
+.pt-form .label { margin-top: 8px; }
+.pt-form .btn { justify-self: start; margin-top: 8px; }
+.pt-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.pt-done { margin: 0; line-height: 1.6; }
+.pt-faq { display: grid; gap: 10px; }
+.pt-faq summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+.pt-faq details[open] summary { margin-bottom: 8px; }
+.pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.pt-stat { padding: 14px 16px; }
+.pt-stat b { display: block; font-size: 30px; font-family: var(--font-mono, ui-monospace, monospace); }
+.pt-stat span { font-size: 13px; color: var(--muted); }
+.pt-linkbox { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pt-linkbox code { font-size: 16px; padding: 8px 12px; background: var(--paper-2); border: 1px solid var(--line); word-break: break-all; }
+.pt-bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; border-bottom: 1px solid var(--rule); margin: 8px 0 4px; }
+.pt-bars i { flex: 1; background: var(--flood); min-height: 1px; }
+.pt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pt-table th, .pt-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .pt-zero { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
+  .pt-apply { grid-template-columns: 1fr; }
+}

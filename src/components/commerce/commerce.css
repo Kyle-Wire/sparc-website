@@ -58,3 +58,4 @@
 .buy-full .buy-wait { margin-bottom: 4px; }
 .buy-held { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0 0 6px; border-left: 3px solid var(--flood); padding-left: 14px; }
 .buy-joined-h { font-size: 16px !important; }
+.buy-partner { border-left: 3px solid var(--flood); padding: 6px 0 2px 12px; margin: 12px 0 4px; }

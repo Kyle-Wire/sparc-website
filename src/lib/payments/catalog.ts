@@ -65,9 +65,9 @@ export const REPORT: Product = {
   isNot: [
     "Not an engineering survey, a home inspection, an elevation certificate or a flood determination",
     "Not a forecast: it shows what the models show in the storms and hot spells run, not what will happen",
-    "No dollar figures: no expected loss, no premiums, no payback",
+    "No yearly expected loss, payback or insurance quote: the only dollar figures are repair-cost ranges for each storm modelled and what similar homes pay for flood insurance, from FEMA's records, never a quote for this house",
     "Not checked at your house: no model result is compared with a measurement there, and the report says so once, at the back",
-    "Nothing about the basement, the first floor or indoor temperature",
+    "Nothing about indoor temperature, and the basement and first floor only as you describe them to us",
     "No figure without its range; a check that failed at your place, or another open problem with a figure, is noted beside it",
   ],
   // Kyle, 29 November 2026 (decision card, thread "Set turnaround promise and
@@ -181,7 +181,7 @@ export function mayOrder(email: string | null | undefined, env: Record<string, s
  */
 export const AGREE_STATEMENT =
   "I have read what the report is and is not. It is a screening report, not an engineering survey, and none of its model results has been checked against a measurement at the house.";
-export const REPORT_TERMS_VERSION = "2026-11-29-draft";
+export const REPORT_TERMS_VERSION = "2026-11-29b-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

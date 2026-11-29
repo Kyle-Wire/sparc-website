@@ -1,0 +1,564 @@
+{
+  "gauges": [
+    {
+      "lid": "BDSP1",
+      "name": "Delaware River at Bridesburg (IN MLLW)",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.98,
+      "longitude": -75.08,
+      "pedts": {
+        "observed": "HMIRG",
+        "forecast": ""
+      },
+      "status": {
+        "observed": {
+          "primary": 5.96,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:54:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "CHRN4",
+      "name": "South Branch Pennsauken Creek at Cherry Hill",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "NJ",
+        "name": "New Jersey"
+      },
+      "latitude": 39.941666666667,
+      "longitude": -75.001111111111,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 2.15,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:15:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "CHSP1",
+      "name": "Chester Creek near Chester",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.868888888889,
+      "longitude": -75.408611111111,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 2.72,
+          "primaryUnit": "ft",
+          "secondary": 0.0669,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:15:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "CMMP1",
+      "name": "Cobbs Creek at Mt. Moriah Cemetery",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.9327,
+      "longitude": -75.2376,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 2.12,
+          "primaryUnit": "ft",
+          "secondary": 0.0347,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T21:00:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "DRCP1",
+      "name": "Darby Creek at 84th Street Bridge at Eastwick",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.8986,
+      "longitude": -75.2552,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 2.32,
+          "primaryUnit": "ft",
+          "secondary": 0.0611,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:15:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "FCRP1",
+      "name": "Frankford Creek at Philadelphia",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 40.015833333333,
+      "longitude": -75.097222222222,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 1.6,
+          "primaryUnit": "ft",
+          "secondary": 0.016,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T21:00:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "HDDN4",
+      "name": "Cooper River at Haddonfield",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "NJ",
+        "name": "New Jersey"
+      },
+      "latitude": 39.903055555556,
+      "longitude": -75.021388888889,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 1.52,
+          "primaryUnit": "ft",
+          "secondary": 0.0197,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:00:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "MRCP1",
+      "name": "Delaware River at Marcus Hook (IN MLLW)",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.8117,
+      "longitude": -75.41,
+      "pedts": {
+        "observed": "HMIRG",
+        "forecast": ""
+      },
+      "status": {
+        "observed": {
+          "primary": 6.63,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:54:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "NRSP1",
+      "name": "Schuylkill River at Norristown",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 40.111111111111,
+      "longitude": -75.347222222222,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 8.55,
+          "primaryUnit": "ft",
+          "secondary": 2.8,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:30:00Z"
+        },
+        "forecast": {
+          "primary": 9.7,
+          "primaryUnit": "ft",
+          "secondary": 7.94,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "PADP1",
+      "name": "Schuylkill River at Philadelphia",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.967777777778,
+      "longitude": -75.188888888889,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 6.44,
+          "primaryUnit": "ft",
+          "secondary": 2.61,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:00:00Z"
+        },
+        "forecast": {
+          "primary": 7.3,
+          "primaryUnit": "ft",
+          "secondary": 7.68,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-12-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "PHBP1",
+      "name": "Delaware River at USCG Station Washington Street (IN MLLW)",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.9333,
+      "longitude": -75.1417,
+      "pedts": {
+        "observed": "HMIRG",
+        "forecast": "HMIFE"
+      },
+      "status": {
+        "observed": {
+          "primary": 6.2,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:54:00Z"
+        },
+        "forecast": {
+          "primary": 7,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T22:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "PHDP1",
+      "name": "Schuylkill River near Philadelphia near 30th Street",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 39.9566,
+      "longitude": -75.1803,
+      "pedts": {
+        "observed": "HGIRA",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 3.16,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:45:00Z"
+        },
+        "forecast": {
+          "primary": 3.8,
+          "primaryUnit": "ft",
+          "secondary": -999,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T22:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "PLLP1",
+      "name": "Pennypack Creek at Philadelphia",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "PA",
+        "name": "Pennsylvania"
+      },
+      "latitude": 40.05,
+      "longitude": -75.033055555556,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 2.68,
+          "primaryUnit": "ft",
+          "secondary": 0.0456,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T21:00:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "lid": "SWBN4",
+      "name": "Raccoon Creek at SWEDESBORO",
+      "rfc": {
+        "abbreviation": "MARFC",
+        "name": "Middle Atlantic River Forecast Center"
+      },
+      "wfo": {
+        "abbreviation": "PHI",
+        "name": "Mount Holly"
+      },
+      "state": {
+        "abbreviation": "NJ",
+        "name": "New Jersey"
+      },
+      "latitude": 39.740555555556,
+      "longitude": -75.259166666667,
+      "pedts": {
+        "observed": "HGIRG",
+        "forecast": "HGIFF"
+      },
+      "status": {
+        "observed": {
+          "primary": 7.97,
+          "primaryUnit": "ft",
+          "secondary": 0.051,
+          "secondaryUnit": "kcfs",
+          "floodCategory": "no_flooding",
+          "validTime": "2026-11-29T20:30:00Z"
+        },
+        "forecast": {
+          "primary": -999,
+          "primaryUnit": "",
+          "secondary": -999,
+          "secondaryUnit": "",
+          "floodCategory": "fcst_not_current",
+          "validTime": "0001-01-01T00:00:00Z"
+        }
+      }
+    }
+  ]
+}

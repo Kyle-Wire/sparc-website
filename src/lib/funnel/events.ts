@@ -17,6 +17,7 @@ export const EVENTS = [
   "waitlist_join",
   "survey_open",
   "email_sent",
+  "home_note",
 ] as const;
 export type FunnelEvent = (typeof EVENTS)[number];
 

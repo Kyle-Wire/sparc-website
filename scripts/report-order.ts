@@ -22,6 +22,9 @@
  *   npx tsx scripts/report-order.ts progress <order-id> <step> <running|done|skipped>   # the buyer's tracker
  *   npx tsx scripts/report-order.ts house <order-id> <house.json> [<whatif-model.json> <whatif-engine.js>]
  *   npx tsx scripts/report-order.ts playground <order-id> <playground.json>   # the home playground's runs and series
+ *   npx tsx scripts/report-order.ts home <order-id> <home.json>               # the home record's state, for the live page
+ *   npx tsx scripts/report-order.ts catalog <catalog.json>                    # the project catalog (CHI configs/projects/catalog.json)
+ *   npx tsx scripts/report-order.ts notes [<projects|observations> <id> <seq>] # households' projects and sightings; mark one recorded
  *   npx tsx scripts/report-order.ts runs [<request-id> <running|done|declined> [note]]   # what buyers asked the models to run
  *
  * The buyer is charged when the report is ready (Kyle, 22 November 2026).
@@ -76,7 +79,8 @@ import { packagePath, looksLikeZip, hasStartHere, PACKAGE_MAX_BYTES } from "../s
 import { spanishPath } from "../src/lib/payments/order-input";
 import { STEP_KEYS } from "../src/lib/house/progress";
 import { isHouseBundle } from "../src/lib/house/types";
-import { housePath, whatifModelPath, whatifEnginePath, playgroundPath } from "../src/lib/house/paths";
+import { housePath, whatifModelPath, whatifEnginePath, playgroundPath, homePath, CATALOG_PATH } from "../src/lib/house/paths";
+import { homeState } from "../src/lib/live/record";
 import { parseCommand, planRefund, reconcileAction } from "../src/lib/payments/order-cli";
 import { opsAlert } from "../src/lib/ops/alert";
 import { isPlayground } from "../src/lib/playground/types";
@@ -114,7 +118,12 @@ npx tsx scripts/report-order.ts refund <order-id> [--amount 49.50] "why"
 npx tsx scripts/report-order.ts reconcile [--minutes 15]
 npx tsx scripts/report-order.ts stop-updates <order-id>
 npx tsx scripts/report-order.ts progress <order-id> <${STEP_KEYS.join("|")}> <running|done|skipped>
-npx tsx scripts/report-order.ts house <order-id> <house.json> [<whatif-model.json> <whatif-engine.js>]`;
+npx tsx scripts/report-order.ts house <order-id> <house.json> [<whatif-model.json> <whatif-engine.js>]
+npx tsx scripts/report-order.ts playground <order-id> <playground.json>
+npx tsx scripts/report-order.ts runs [<request-id> <running|done|declined> [note]]
+npx tsx scripts/report-order.ts home <order-id> <home.json>
+npx tsx scripts/report-order.ts catalog <catalog.json>
+npx tsx scripts/report-order.ts notes [<projects|observations> <row-id> <record-seq>]`;
 
 function admin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -550,6 +559,53 @@ async function main() {
     if (error) throw error;
     for (const r of data ?? []) console.log(`${r.id}  order ${r.order_id}  ${r.status.padEnd(8)} ${r.created_at.slice(0, 10)}  ${r.projects.join(", ")}`);
     if (!data?.length) console.log("No open playground requests.");
+    return;
+  }
+
+  // The home record's state (CHI home.json), shown on the live page.
+  if (k.cmd === "home") {
+    const o = await getOrder(db, k.order);
+    const raw: unknown = JSON.parse(readFileSync(k.file, "utf8"));
+    if (!homeState(raw)) {
+      console.error("That file has no home block the live page can show (CHI tools/home/export.py: built, runs, rerun_owed, storms_passed).");
+      quit(1);
+    }
+    const up = await db.storage.from("reports").upload(homePath(o.user_id, o.id), Buffer.from(JSON.stringify(raw)), { contentType: "application/json", upsert: true });
+    if (up.error) throw up.error;
+    console.log(`Uploaded reports/${homePath(o.user_id, o.id)}`);
+    return;
+  }
+
+  // The project catalog, one file for every house (CHI configs/projects/catalog.json).
+  if (k.cmd === "catalog") {
+    const raw = JSON.parse(readFileSync(k.file, "utf8")) as { projects?: unknown };
+    if (!raw.projects || typeof raw.projects !== "object") {
+      console.error("That file has no projects (CHI configs/projects/catalog.json).");
+      quit(1);
+    }
+    const up = await db.storage.from("reports").upload(CATALOG_PATH, Buffer.from(JSON.stringify(raw)), { contentType: "application/json", upsert: true });
+    if (up.error) throw up.error;
+    console.log(`Uploaded reports/${CATALOG_PATH} (${Object.keys(raw.projects).length} projects)`);
+    return;
+  }
+
+  // What households added on the live page: list what is not yet in their record, or mark a row recorded.
+  if (k.cmd === "notes") {
+    if (k.mark) {
+      const { error } = await db.from(`house_${k.mark.table}`).update({ recorded_seq: k.mark.seq }).eq("id", k.mark.id);
+      if (error) throw error;
+      console.log(`${k.mark.table} ${k.mark.id}: in the record as event ${k.mark.seq}`);
+      return;
+    }
+    const [p, s] = await Promise.all([
+      db.from("house_projects").select("id,order_id,project,built_on,proof,note,created_at").is("recorded_seq", null).order("created_at"),
+      db.from("house_observations").select("id,order_id,seen_on,kind,what,created_at").is("recorded_seq", null).order("created_at"),
+    ]);
+    if (p.error) throw p.error;
+    if (s.error) throw s.error;
+    for (const r of p.data ?? []) console.log(`project      ${r.id}  order ${r.order_id}  ${r.project} built ${r.built_on} (proof ${r.proof})${r.note ? `  "${r.note}"` : ""}`);
+    for (const r of s.data ?? []) console.log(`observation  ${r.id}  order ${r.order_id}  ${r.kind} on ${r.seen_on}: ${r.what}`);
+    if (!p.data?.length && !s.data?.length) console.log("Nothing new from households.");
     return;
   }
 

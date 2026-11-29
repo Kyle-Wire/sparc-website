@@ -94,6 +94,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
       updates={updateLines(order.delivered_at)}
       planKey={planKey(id)}
       playgroundHref={`/account/house/${id}/playground`}
+      liveHref={`/account/house/${id}/live`}
       shareHref={`/account/house/${id}/share`}
     />
   );

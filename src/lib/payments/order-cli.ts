@@ -25,7 +25,10 @@ export type Command =
   | { cmd: "reconcile"; minutes: number }
   | { cmd: "refund"; order: string; amountCents: number | null; reason: string }
   | { cmd: "playground"; order: string; file: string }
-  | { cmd: "runs"; request: string | null; status: string | null; note: string | null };
+  | { cmd: "runs"; request: string | null; status: string | null; note: string | null }
+  | { cmd: "home"; order: string; file: string }
+  | { cmd: "catalog"; file: string }
+  | { cmd: "notes"; mark: { table: "projects" | "observations"; id: string; seq: number } | null };
 
 export type Parsed = { ok: true; command: Command } | { ok: false; error: string };
 
@@ -46,7 +49,7 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
   const bad = (error: string): Parsed => ({ ok: false, error });
   const need = (n: number) => rest.length >= n;
   const order = rest[0];
-  const withOrder = cmd !== "list" && cmd !== "reconcile" && cmd !== "runs";
+  const withOrder = cmd !== "list" && cmd !== "reconcile" && cmd !== "runs" && cmd !== "catalog" && cmd !== "notes";
   if (!cmd) return bad("Give a command.");
   if (withOrder && !isOrderId(order)) return bad(`${cmd}: the first argument is an order id (a uuid), got ${order ? JSON.stringify(order) : "nothing"}.`);
 
@@ -113,6 +116,19 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
       if (!rest[0]) return { ok: true, command: { cmd, request: null, status: null, note: null } };
       if (!isOrderId(rest[0]) || !["running", "done", "declined"].includes(rest[1] ?? "")) return bad("runs <request id> <running|done|declined> [note]");
       return { ok: true, command: { cmd, request: rest[0], status: rest[1], note: rest[2] ?? null } };
+    }
+    case "home":
+      if (!rest[1]?.endsWith(".json")) return bad("home: give the order and the home record file (home.json).");
+      return { ok: true, command: { cmd, order: order!, file: rest[1] } };
+    case "catalog":
+      if (!rest[0]?.endsWith(".json")) return bad("catalog: give the project catalog file (configs/projects/catalog.json).");
+      return { ok: true, command: { cmd, file: rest[0] } };
+    case "notes": {
+      if (!rest.length) return { ok: true, command: { cmd, mark: null } };
+      const [table, id, seq] = rest;
+      if ((table !== "projects" && table !== "observations") || !isOrderId(id ?? "") || !/^\d+$/.test(seq ?? ""))
+        return bad("notes [<projects|observations> <row id> <record seq>]");
+      return { ok: true, command: { cmd, mark: { table, id, seq: Number(seq) } } };
     }
     default:
       return bad(`Unknown command ${JSON.stringify(cmd)}.`);

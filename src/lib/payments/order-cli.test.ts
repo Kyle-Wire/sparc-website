@@ -98,6 +98,11 @@ test("playground and runs parse, and runs needs a request id and a known status 
   assert.equal(parseCommand(["playground", id, "pg.txt"]).ok, false);
   assert.deepEqual(parseCommand(["runs"]), { ok: true, command: { cmd: "runs", request: null, status: null, note: null } });
   assert.deepEqual(parseCommand(["runs", id, "done", "sent"]), { ok: true, command: { cmd: "runs", request: id, status: "done", note: "sent" } });
+  assert.deepEqual(parseCommand(["home", id, "home.json"]), { ok: true, command: { cmd: "home", order: id, file: "home.json" } });
+  assert.deepEqual(parseCommand(["catalog", "catalog.json"]), { ok: true, command: { cmd: "catalog", file: "catalog.json" } });
+  assert.deepEqual(parseCommand(["notes"]), { ok: true, command: { cmd: "notes", mark: null } });
+  assert.deepEqual(parseCommand(["notes", "projects", id, "7"]), { ok: true, command: { cmd: "notes", mark: { table: "projects", id, seq: 7 } } });
+  assert.equal(parseCommand(["notes", "projects", id]).ok, false);
   assert.equal(parseCommand(["runs", id, "finished"]).ok, false);
   assert.equal(parseCommand(["runs", "nope", "done"]).ok, false);
 });

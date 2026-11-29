@@ -5,7 +5,10 @@
  */
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { EMPTY_PROFILE, type Profile } from "./profile";
-import { housePath, playgroundPath, whatifEnginePath, whatifModelPath } from "./paths";
+import { CATALOG_PATH, homePath, housePath, playgroundPath, whatifEnginePath, whatifModelPath } from "./paths";
+import { homeState, type HomeState } from "@/lib/live/record";
+import { geocodeAddress } from "@/lib/place/census";
+import { roundPoint } from "@/lib/live/parse";
 import { isPlayground, type Playground } from "@/lib/playground/types";
 import { isHouseBundle, type HouseBundle } from "./types";
 
@@ -87,3 +90,34 @@ export async function playgroundFile(userId: string, orderId: string): Promise<P
 
 /** Run requests a buyer may make each calendar month (plan: five overnight checks a month). */
 export const REQUESTS_PER_MONTH = 5;
+
+async function bucketJson(path: string): Promise<unknown> {
+  try {
+    const { data, error } = await createSupabaseAdminClient().storage.from("reports").download(path);
+    if (error || !data) return null;
+    return JSON.parse(await data.text());
+  } catch {
+    return null;
+  }
+}
+
+/** The home record's state the runner uploaded (home.json), or null. */
+export async function homeFile(userId: string, orderId: string): Promise<HomeState | null> {
+  return homeState(await bucketJson(homePath(userId, orderId)));
+}
+
+/** The project catalog the runner uploaded, or null (the page then uses the playground's own list). */
+export async function catalogFile(): Promise<unknown> {
+  return bucketJson(CATALOG_PATH);
+}
+
+/** The house's area for the live feeds: the order's address, geocoded here and rounded to about 2 km before any
+ *  outside service sees it. Kept in memory for the server's life, so a reload does not ask the Census Bureau again. */
+const POINTS = new Map<string, { lat: number; lon: number } | null>();
+export async function houseArea(order: HouseOrder): Promise<{ lat: number; lon: number } | null> {
+  if (POINTS.has(order.id)) return POINTS.get(order.id) ?? null;
+  const hit = await geocodeAddress(order.address);
+  const p = hit.ok && hit.data ? roundPoint(hit.data.point) : null;
+  if (hit.ok) POINTS.set(order.id, p);
+  return p;
+}

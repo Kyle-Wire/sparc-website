@@ -88,6 +88,7 @@ export default async function DemoAccount({ searchParams }: { searchParams: Prom
         kicker={`${SAMPLE_A.name} · your SPARC Labs Field Kit · report v${SAMPLE_HOUSE.report}`}
         labHref="/example/account/playground"
         playgroundHref="/example/account/playground"
+        liveHref="/example/account/live"
         downloads={[
           { label: "House report, 21 pages (PDF)", href: SAMPLE_A.pdf },
           { label: "The block in 3D, every layer", href: "/example" },

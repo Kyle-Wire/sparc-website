@@ -44,6 +44,7 @@ export function HouseDashboard({
   updates,
   planKey,
   playgroundHref = null,
+  liveHref = null,
   shareHref,
 }: {
   house: HouseBundle;
@@ -55,6 +56,8 @@ export function HouseDashboard({
   updates: string[];
   planKey: string;
   playgroundHref?: string | null;
+  /** The live page: today's forecasts at the house and its record. */
+  liveHref?: string | null;
   /** The share page; absent where sharing isn't offered. */
   shareHref?: string | null;
 }) {
@@ -99,6 +102,17 @@ export function HouseDashboard({
           <HazardCard key={h.key} h={h} labHref={labHref} />
         ))}
       </div>
+
+      {liveHref && (
+        <Link href={liveHref as Route} className="hx-card hx-play">
+          <div>
+            <div className="kicker">Your home, live</div>
+            <h3>What&apos;s happening around your house today?</h3>
+            <p>What it feels like outside, the rivers and tides nearby, official alerts and Storm Ahead, the ground under the block, and your house&apos;s record.</p>
+          </div>
+          <span className="btn btn-sm">Open live →</span>
+        </Link>
+      )}
 
       {playgroundHref && (
         <Link href={playgroundHref as Route} className="hx-card hx-play">

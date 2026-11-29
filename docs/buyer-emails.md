@@ -27,7 +27,7 @@ Why 5 and 2 are safe: the launch rehearsal built a modelled block's readings in 
 | 6 | Was it useful? (`report-feedback`) | delivered + 7 days | lifecycle (or `report-order.ts feedback`) | no (one ask) |
 | 7 | A month with your report (`report-checkin`) | delivered + 30 days | lifecycle | yes |
 | 8 | Know someone buying? (`report-referral`) | delivered + 45 days, not refunded | lifecycle | yes |
-| 9 | Storm alert (`report-storm-alert`) | Storm Ahead stage, per the buyer's alert choice | `lifecycle.ts storm` | profile alert settings |
+| 9 | Storm alert (`report-storm-alert`) | Storm Ahead rise to Watching or Preparing, per the buyer's alert choice | automatic: CHI `watch.py once --dispatch` -> `lifecycle.ts storm-place` (or `storm` by hand) | profile alert settings; also needs `STORM_ALERTS_SEND` |
 | 10 | Report updated (`report-updated`) | by hand | `report-order.ts update` | corrections always go |
 | 11 | Free updates end in a month (`report-updates-ending`) | delivered + 335 days | lifecycle | yes, and "no more updates" |
 
@@ -49,6 +49,8 @@ npx tsx scripts/lifecycle.ts storm <order> watching flood "Flash Flood Watch unt
 npx tsx scripts/render-lifecycle.ts [out-dir]          # every email with sample content, to HTML and text
 ```
 
+**Storm alerts are automatic but closed** (CHI D72). Storm Ahead's watcher, run with `--dispatch`, hands every rise for a modelled place to `lifecycle.ts storm-place <w,s,e,n> ...`, which alerts each delivered order whose house lies in that box. They send only when `LIFECYCLE_SEND=true` **and** `STORM_ALERTS_SEND=true`. CHI D59 keeps `STORM_ALERTS_SEND` off until a season of the silent log is read, the lawyer has answered the Storm Ahead questions, and Kyle says so. The email opens with the official line and keeps Storm Ahead's word rules (`storm-words.test.ts`).
+
 The daily cron (`vercel.json`, 14:00 UTC = 9 AM Eastern) calls `/api/cron/lifecycle` with `Authorization: Bearer $CRON_SECRET`. It is a dry run until `LIFECYCLE_SEND=true`, and mails the inbox (`WAITLIST_NOTIFY_EMAIL`) a summary of what was due.
 
-New settings: `EMAIL_LINK_SECRET` (32+ random characters), `CRON_SECRET`, `LIFECYCLE_SEND`, `RUSH_ENABLED`, `STRIPE_PRICE_RUSH`. Apply migration **0018** before or with the merge: the account page, order route and order emails read its columns.
+New settings: `EMAIL_LINK_SECRET` (32+ random characters), `CRON_SECRET`, `LIFECYCLE_SEND`, `STORM_ALERTS_SEND`, `RUSH_ENABLED`, `STRIPE_PRICE_RUSH`. On THE-COW, the same switches go in CHI `private/runner.env` for the watcher's dispatch. Apply migration **0018** before or with the merge: the account page, order route and order emails read its columns.

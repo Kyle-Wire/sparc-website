@@ -51,6 +51,9 @@ export default function LandingPage() {
             <div className="hiw-search">
               <PlaceSearch help={HERO.searchHelp} />
             </div>
+            <p className="hiw-check">
+              {HERO.check.lead} <Link href="/check">{HERO.check.link} <span className="arrow">→</span></Link>
+            </p>
           </div>
           <HeroTimelapse />
         </div>

@@ -69,6 +69,10 @@ import ReportWaitlistInvite, {
   subject as reportWaitlistInviteSubject,
   type ReportWaitlistInviteProps,
 } from "@/emails/report-waitlist-invite";
+import CoverageCheck, {
+  subject as coverageCheckSubject,
+  type CoverageCheckProps,
+} from "@/emails/coverage-check";
 import DemoRequestReceived, {
   subject as demoRequestReceivedSubject,
   type DemoRequestReceivedProps,
@@ -89,7 +93,8 @@ export type EmailTemplate =
   | { template: "report-feedback"; props: ReportFeedbackProps }
   | { template: "report-updated"; props: ReportUpdatedProps }
   | { template: "report-waitlist-joined"; props: ReportWaitlistJoinedProps }
-  | { template: "report-waitlist-invite"; props: ReportWaitlistInviteProps };
+  | { template: "report-waitlist-invite"; props: ReportWaitlistInviteProps }
+  | { template: "coverage-check"; props: CoverageCheckProps };
 
 type Registry = {
   [K in EmailTemplate as K["template"]]: {
@@ -155,6 +160,10 @@ const registry: Registry = {
   "report-waitlist-invite": {
     Component: ReportWaitlistInvite,
     subject: reportWaitlistInviteSubject,
+  },
+  "coverage-check": {
+    Component: CoverageCheck,
+    subject: coverageCheckSubject,
   },
 };
 

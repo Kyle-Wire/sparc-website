@@ -79,6 +79,7 @@ function Plans({ price, deliveryDays, includes }: { price?: string; deliveryDays
         <div className="plan-go row" style={{ gap: 8, flexWrap: "wrap" }}>
           <Link href={price ? "/report/buy" : "/start"} className="btn btn-accent">Get a report <span className="arrow">→</span></Link>
           <Link href="/report/sample" className="btn">See a sample</Link>
+          <Link href="/check" className="btn btn-ghost">Check your address, free</Link>
         </div>
       </div>
       <div className="plan">

@@ -13,7 +13,10 @@ import { DeadlineField } from "@/components/commerce/DeadlineField";
 import { HouseFactsField } from "@/components/commerce/HouseFactsField";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { ORDER_ERRORS } from "@/lib/payments/order-input";
+import { checkCoverage } from "@/lib/coverage/check";
+import type { CoverageResult } from "@/lib/coverage/rules";
 import "@/components/commerce/commerce.css";
+import "@/components/coverage/coverage.css";
 
 export const metadata: Metadata = {
   title: "Order the house report",
@@ -65,6 +68,17 @@ export default async function BuyReportPage({ searchParams }: Props) {
       cap = null;
     }
   }
+  // The free address check for the block the buyer came from (src/lib/coverage).
+  // A "not yet" closes the form here; the order route checks the address again.
+  let cov: CoverageResult | null = null;
+  if (onSale && p) {
+    try {
+      cov = await checkCoverage(p);
+    } catch {
+      cov = null;
+    }
+  }
+  const notCovered = !!cov && !cov.canOrder;
   const full = !!cap?.full && !invite;
   const allowed = mayOrder(email) || !!invite;
   const joined = sp.joined ?? null;
@@ -92,6 +106,8 @@ export default async function BuyReportPage({ searchParams }: Props) {
             <Link href={slug ? `/start?place=${slug}` : "/start"}>Ask for a report</Link> and a person will reply.
           </div>
         ) : (
+          <>
+          <CoverageBanner cov={cov} slug={slug} />
           <div className="buy-grid">
             <section className="card buy-form" aria-labelledby="buy-form-h">
               <div className="kicker">{showWaitlist || joined ? "the waitlist" : "your order"}</div>
@@ -105,7 +121,16 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   {error}
                 </p>
               )}
-              {joined ? (
+              {notCovered ? (
+                <div className="buy-signin">
+                  <p>
+                    <strong>We cannot take an order for this block yet.</strong> {cov?.detail}
+                  </p>
+                  <Link className="btn" href={`/check?place=${slug}` as Route}>
+                    See the full check <span className="arrow">→</span>
+                  </Link>
+                </div>
+              ) : joined ? (
                 <JoinedNote joined={joined} tight={sp.tight === "1"} cap={weeklyCap} />
               ) : showWaitlist ? (
                 <WaitlistForm
@@ -226,11 +251,34 @@ export default async function BuyReportPage({ searchParams }: Props) {
               </div>
             </aside>
           </div>
+          </>
         )}
       </div>
       </main>
       <Footer />
     </>
+  );
+}
+
+/** What the free address check found for the block, above the form. */
+function CoverageBanner({ cov, slug }: { cov: CoverageResult | null; slug: string | null }) {
+  if (!cov) {
+    return (
+      <div className="cov-banner">
+        <p>
+          Not sure we can cover the house? <Link href={(slug ? `/check?place=${slug}` : "/check") as Route}>Check the address first</Link>,
+          free. We check again when your order comes in, and charge nothing if we cannot make the report.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="cov-banner" data-verdict={cov.verdict} role="status">
+      <p>
+        <strong>{cov.headline}</strong> {cov.canOrder ? cov.timing : ""}{" "}
+        <Link href={`/check?place=${slug}` as Route}>What we checked</Link>
+      </p>
+    </div>
   );
 }
 

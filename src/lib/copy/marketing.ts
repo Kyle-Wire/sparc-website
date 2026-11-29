@@ -23,6 +23,7 @@ export const HERO = {
     "Water, heat, shifting ground and wind don't stop at the property line. Look up what public agencies " +
     "have on record about any US block, free. Then, if you want it, get our models' read on one house.",
   searchHelp: "Free. No account. We use the address to find the block, then we drop it.",
+  check: { lead: "Buying or own a home?", link: "Check if we can make a report for it, free" },
 };
 
 /** Questions the free record answers. Each is a register we read, named by its publisher. */

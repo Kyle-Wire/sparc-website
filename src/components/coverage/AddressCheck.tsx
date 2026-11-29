@@ -1,0 +1,276 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import type { Route } from "next";
+import type { CoverageResult } from "@/lib/coverage/rules";
+import { SEND_RESULT_NOTE, UPDATES_CONSENT } from "@/lib/coverage/lead";
+import { rememberPoint } from "@/components/place/place-point";
+
+type Answer = CoverageResult & { slug: string };
+
+const VERDICT_TAG: Record<CoverageResult["verdict"], string> = {
+  yes: "covered · already modelled",
+  new_place: "covered",
+  unknown: "very likely covered",
+  no: "not covered yet",
+};
+
+const STATE_WORD = { in: "In the report", note: "In the report, with a note", out: "Not possible here yet" } as const;
+
+/**
+ * The free address check. The typed address goes only to /api/geocode (as the
+ * search box on the home page does); the check itself is asked with the
+ * rounded block. Nothing is stored unless the visitor asks for the result by
+ * email.
+ */
+export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: string | null; initialLabel?: string | null }) {
+  const [address, setAddress] = useState("");
+  const [phase, setPhase] = useState<"idle" | "finding" | "checking" | "done">(initialSlug ? "checking" : "idle");
+  const [error, setError] = useState<string | null>(null);
+  const [found, setFound] = useState<{ slug: string; matched: string; street: boolean } | null>(
+    initialSlug ? { slug: initialSlug, matched: initialLabel ?? "", street: false } : null,
+  );
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  async function check(slug: string) {
+    setPhase("checking");
+    setError(null);
+    await ask(slug);
+  }
+
+  /** Asks for the check; only sets state once the answer is back. */
+  async function ask(slug: string) {
+    try {
+      const res = await fetch("/api/coverage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug }),
+      });
+      const a = (await res.json()) as Answer & { error?: string };
+      if (!res.ok || a.error) throw new Error(a.error ?? "The check did not finish.");
+      setAnswer(a);
+      setPhase("done");
+      requestAnimationFrame(() => resultRef.current?.focus());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The check did not finish. Try again in a minute.");
+      setPhase("idle");
+    }
+  }
+
+  useEffect(() => {
+    if (initialSlug) void ask(initialSlug);
+    // Runs once for the block in the page address.
+  }, [initialSlug]);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (phase === "finding" || phase === "checking") return;
+    const text = address.trim();
+    if (text.length < 5) {
+      setError("Type a street address with its city and state.");
+      return;
+    }
+    setPhase("finding");
+    setError(null);
+    setAnswer(null);
+    try {
+      const res = await fetch("/api/geocode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: text }),
+      });
+      const g = (await res.json()) as { slug?: string; point?: { lat: number; lon: number }; matched?: string; precision?: string; error?: string };
+      if (!res.ok || !g.slug) throw new Error(g.error ?? "We could not find that address.");
+      if (g.point && g.precision === "house") rememberPoint({ slug: g.slug, ...g.point, matched: g.matched ?? "" });
+      setFound({ slug: g.slug, matched: g.matched ?? text, street: g.precision === "street" });
+      await check(g.slug);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not find that address.");
+      setPhase("idle");
+    }
+  }
+
+  const busy = phase === "finding" || phase === "checking";
+
+  return (
+    <div className="cov">
+      <form className="cov-search card" onSubmit={onSubmit} role="search" aria-label="Check an address">
+        <label className="label" htmlFor="cov-address">
+          The home&apos;s street address
+        </label>
+        <div className="cov-search-row">
+          <input
+            id="cov-address"
+            className="input"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            autoComplete="street-address"
+            placeholder="Number, street, city, state"
+            maxLength={200}
+            disabled={busy}
+          />
+          <button type="submit" className="btn btn-accent" disabled={busy}>
+            {phase === "finding" ? "Finding it…" : phase === "checking" ? "Checking…" : "Check it"} <span className="arrow">→</span>
+          </button>
+        </div>
+        <p className="cov-hint">
+          Free, no sign-up. We use the address to find the block, then forget it. Nothing is kept unless you ask us to email
+          you the result.
+        </p>
+        {error && (
+          <p className="journey-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      {phase === "checking" && (
+        <div className="cov-pending card" aria-live="polite">
+          <p>
+            <strong>Checking the block{found?.matched ? ` at ${found.matched}` : ""}.</strong> Asking USGS for its lidar survey,
+            FEMA for the flood map and the census for the tract. This usually takes a few seconds.
+          </p>
+        </div>
+      )}
+
+      {answer && phase === "done" && (
+        <div className="cov-result card" data-verdict={answer.verdict} ref={resultRef} tabIndex={-1} aria-live="polite">
+          <span className="stamp" data-tone={answer.canOrder ? "accent" : "muted"}>
+            {VERDICT_TAG[answer.verdict]}
+          </span>
+          <h2 className="cov-headline">{answer.headline}</h2>
+          {(found?.matched || answer.where) && (
+            <p className="cov-where">
+              {found?.matched ? found.matched : `The block you checked, in ${answer.where}`}
+              {found?.street ? ". We found the street, not the house, so this is the nearest block on it" : ""}
+            </p>
+          )}
+          <p className="cov-detail">{answer.detail}</p>
+
+          {answer.teaser && (
+            <blockquote className="cov-teaser">
+              <span className="cov-teaser-k">From the public record</span>
+              <p>{answer.teaser.line}</p>
+              <cite>{answer.teaser.source}</cite>
+            </blockquote>
+          )}
+
+          {answer.hazards.length > 0 && (
+            <ul className="cov-hazards">
+              {answer.hazards.map((h) => (
+                <li key={h.id} data-state={h.state}>
+                  <span className="hazard-mark" data-hazard={h.id} aria-hidden />
+                  <div>
+                    <strong>{h.name}</strong> <span className="cov-state">{STATE_WORD[h.state]}</span>
+                    <p>{h.line}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <p className="cov-timing">{answer.timing}</p>
+          <div className="cov-actions">
+            {answer.canOrder ? (
+              <Link className="btn btn-accent" href={`/report/buy?place=${encodeURIComponent(answer.slug)}` as Route}>
+                Order the report <span className="arrow">→</span>
+              </Link>
+            ) : null}
+            <Link className={answer.canOrder ? "btn" : "btn btn-accent"} href="/report/sample">
+              Read a sample report
+            </Link>
+            <Link className="btn btn-ghost" href={`/place/${encodeURIComponent(answer.slug)}` as Route}>
+              Free block record
+            </Link>
+          </div>
+
+          <details className="cov-checked">
+            <summary>What we checked</summary>
+            <ul>
+              {answer.checked.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <p>
+              The same checks run again when an order comes in, before any work starts. If one fails then, you are told and
+              charged nothing.
+            </p>
+          </details>
+
+          <EmailMe slug={answer.slug} canOrder={answer.canOrder} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EmailMe({ slug, canOrder }: { slug: string; canOrder: boolean }) {
+  const [email, setEmail] = useState("");
+  const [updates, setUpdates] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("sending");
+    setError(null);
+    try {
+      const res = await fetch("/api/coverage/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, slug, updates }),
+      });
+      const a = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !a.ok) throw new Error(a.error ?? "We could not save that just now.");
+      setState("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not save that just now.");
+      setState("idle");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <div className="cov-email cov-email-done" role="status">
+        <strong>Sent.</strong> The result is on its way to {email}.{" "}
+        {updates ? "We will write once more, when reports open to you or we can cover this place." : "That is the only email this check sends."}
+      </div>
+    );
+  }
+
+  return (
+    <form className="cov-email" onSubmit={onSubmit}>
+      <label className="label" htmlFor="cov-email">
+        {canOrder ? "Not deciding today? Email me this result" : "Email me this result"}
+      </label>
+      <div className="cov-search-row">
+        <input
+          id="cov-email"
+          className="input"
+          type="email"
+          required
+          maxLength={320}
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+        <button type="submit" className="btn" disabled={state === "sending"}>
+          {state === "sending" ? "Sending…" : "Send it"}
+        </button>
+      </div>
+      <label className="cov-optin">
+        <input type="checkbox" checked={updates} onChange={(e) => setUpdates(e.target.checked)} />
+        <span>{UPDATES_CONSENT}</span>
+      </label>
+      <p className="cov-hint">{SEND_RESULT_NOTE}</p>
+      {error && (
+        <p className="journey-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}

@@ -105,6 +105,16 @@ export default function PrivacyPage() {
             agreed in writing for that piece of work.
           </p>
 
+          <h2 id="address-check" style={h2}>The free address check</h2>
+          <p>
+            The address check on <a href="/check">/check</a> finds your block from the address, as the search box does,
+            and then works only with the block, rounded to about 110 m by 85 m. It keeps nothing unless you ask for the
+            result by email. Then we store your email, the rounded block, the check&apos;s answer, and whether you ticked
+            the box asking for one more note when reports open to you or we can cover the place, with the words you
+            agreed to. Never the street address. Only the server can read it. The link in that email deletes all of it at
+            once.
+          </p>
+
           {onSale && (
             <>
               <h2 id="reports" style={h2}>Ordering a house report</h2>

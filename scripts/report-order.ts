@@ -252,6 +252,9 @@ async function main() {
     const notice = noticeFor(outcome);
     if (notice) await notifyReportEvent(db, o.id, notice, { site: SITE }).catch((e) => console.warn(`Email not sent (${(e as Error).message}).`));
     if (!notice && outcome !== "duplicate") console.log("Check the order: `show` it and look at needs_review.");
+    // The setup page promises one charge. Once it is paid, take the card off
+    // the customer so nothing can charge it again (refunds don't need it).
+    if (r.ok && outcome === "delivered") await forget(o);
     return;
   }
 

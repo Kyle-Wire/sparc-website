@@ -17,8 +17,8 @@ export const dynamic = "force-dynamic";
 //
 // Until 2026-10-29 this page showed four named tiers with placeholder prices,
 // two live purchase buttons, a refund line and support windows. None of it was
-// confirmed, so it was all withdrawn and checkout was disabled in
-// src/app/api/checkout/route.ts.
+// confirmed, so it was all withdrawn and the old Lemon Squeezy checkout was
+// disabled (and removed on 2026-11-29).
 //
 // On 2026-11-17 the site changed direction (docs/design/site-redesign-brief.md).
 // This page now says what is free, what will be paid, and that nothing is on

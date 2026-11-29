@@ -5,8 +5,8 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
-import { AGREE_STATEMENT, REPORT, checkoutEnabled, formatPrice, mayOrder, salesMode } from "@/lib/payments";
-import { capacity, openInvite, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
+import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
+import { capacity, openInvite, rushPlaceFree, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
 import { formatDay, promisedBy, todayEastern } from "@/lib/payments/turnaround";
 import { DeadlineField } from "@/components/commerce/DeadlineField";
@@ -49,6 +49,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
   const error = sp.error ? ORDER_ERRORS[sp.error] ?? ORDER_ERRORS.checkout : null;
   const today = todayEastern();
   const by = promisedBy(today, REPORT.deliveryDays);
+  const rushBy = promisedBy(today, RUSH.workingDays);
 
   // The weekly cap (migration 0012, default 10): past it, buyers join the
   // waitlist before any card is saved. An open waitlist invite holds a place,
@@ -57,10 +58,11 @@ export default async function BuyReportPage({ searchParams }: Props) {
   let cap: Capacity | null = null;
   let invite: OpenInvite | null = null;
   let waiting = 0;
+  let rushFree = false;
   if (onSale) {
     try {
       const admin = createSupabaseAdminClient();
-      [cap, invite, waiting] = await Promise.all([capacity(admin), openInvite(admin, email), waitingCount(admin)]);
+      [cap, invite, waiting, rushFree] = await Promise.all([capacity(admin), openInvite(admin, email), waitingCount(admin), rushEnabled() ? rushPlaceFree(admin) : Promise.resolve(false)]);
     } catch {
       cap = null;
     }
@@ -178,6 +180,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     promisedByText={formatDay(by)}
                     workingDays={REPORT.deliveryDays}
                     email={EMAIL_PRIMARY}
+                    rush={rushFree ? { promisedBy: rushBy, promisedByText: formatDay(rushBy), workingDays: RUSH.workingDays, fee: formatPrice(RUSH.priceCents) } : null}
                   />
                   <label className="buy-agree">
                     <input type="checkbox" name="agree" value="yes" required />
@@ -219,6 +222,12 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   <strong>
                     You pay when your report is ready, within {REPORT.deliveryDays} working days, or not at all.
                   </strong>{" "}
+                  {rushFree ? (
+                    <>
+                      Need it sooner? Rush is within {RUSH.workingDays} working days for {formatPrice(RUSH.priceCents)} more,
+                      and if we miss the rush date we drop that fee.{" "}
+                    </>
+                  ) : null}
                   We check what can be modelled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
                   from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>

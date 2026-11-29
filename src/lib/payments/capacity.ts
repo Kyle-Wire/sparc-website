@@ -13,7 +13,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CAP_STATUSES } from "./catalog";
+import { CAP_STATUSES, RUSH } from "./catalog";
 import { capInForce, capacityFrom, type Capacity } from "./waitlist";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -108,4 +108,22 @@ export async function waitingCount(admin: SupabaseClient): Promise<number> {
   } catch {
     return 0;
   }
+}
+
+/**
+ * Whether a rush place is free: fewer than RUSH.weeklyCap rush orders in any
+ * seven days, counting the same states as the weekly cap. A count that fails
+ * reads as "no place free" (unlike the weekly cap): a rush is a promise of
+ * two days, and we would rather not make one we cannot check.
+ */
+export async function rushPlaceFree(admin: SupabaseClient, now: Date = new Date()): Promise<boolean> {
+  const since = new Date(now.getTime() - WEEK_MS).toISOString();
+  const { count, error } = await admin
+    .from("report_orders")
+    .select("id", { count: "exact", head: true })
+    .eq("rush", true)
+    .in("status", [...CAP_STATUSES])
+    .gte("created_at", since);
+  if (error || count === null) return false;
+  return count < RUSH.weeklyCap;
 }

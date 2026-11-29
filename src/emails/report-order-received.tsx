@@ -24,11 +24,13 @@ export interface ReportOrderReceivedProps {
   deadline?: string;
   /** The deadline comes before readyBy. */
   tight?: boolean;
+  /** Set for a rush order: the fee, e.g. "$99". */
+  rushFee?: string;
 }
 
 export const subject = () => `${COMPANY}: your house report is ordered`;
 
-export default function ReportOrderReceived({ address, amount, deliveryDays, accountUrl, testMode, readyBy, deadline, tight }: ReportOrderReceivedProps) {
+export default function ReportOrderReceived({ address, amount, deliveryDays, accountUrl, testMode, readyBy, deadline, tight, rushFee }: ReportOrderReceivedProps) {
   return (
     <Layout preview={`We have your order for ${address}. A person starts on it next.`}>
       <Heading as="h1" style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", margin: "4px 0 14px", color: color.ink }}>
@@ -45,8 +47,10 @@ export default function ReportOrderReceived({ address, amount, deliveryDays, acc
       <Text style={{ margin: "0 0 14px" }}>
         What happens next: a person checks what our models can cover at this place, then runs them. If something
         cannot be modelled there, we tell you before going on. When the report is ready, we charge the card you saved{" "}
-        {amount} plus any sales tax, and the report opens in your account. That is within {deliveryDays} working days,
-        or we charge nothing.
+        {amount}
+        {rushFee ? ` and the ${rushFee} rush fee` : ""} plus any sales tax, and the report opens in your account. That
+        is within {deliveryDays} working days, or you can cancel and pay nothing.
+        {rushFee ? ` If we miss the rush date, we drop the rush fee without you asking.` : ""}
       </Text>
       {readyBy ? (
         <Text style={{ margin: "0 0 14px" }}>

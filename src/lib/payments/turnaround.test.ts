@@ -51,3 +51,18 @@ test("today is read in US Eastern time", () => {
   assert.equal(todayEastern(new Date("2026-11-24T03:00:00Z")), "2026-11-23");
   assert.equal(formatDay("2026-12-08"), "Tuesday, December 8");
 });
+
+test("the 29 Nov 2026 promise: 5 working days standard, 2 rush, rush fee only when on time", async () => {
+  const { REPORT, RUSH, promiseDays, rushFeeCents } = await import("./catalog");
+  assert.equal(REPORT.deliveryDays, 5);
+  assert.equal(RUSH.workingDays, 2);
+  assert.equal(RUSH.priceCents, 9900);
+  assert.equal(promiseDays(true), 2);
+  assert.equal(promiseDays(false), 5);
+  // Ordered Fri 4 Dec 2026: standard by Fri 11 Dec, rush by Tue 8 Dec.
+  assert.equal(promisedBy("2026-12-04", promiseDays(false)), "2026-12-11");
+  assert.equal(promisedBy("2026-12-04", promiseDays(true)), "2026-12-08");
+  assert.equal(rushFeeCents(true, "2026-12-08", "2026-12-08"), 9900);
+  assert.equal(rushFeeCents(true, "2026-12-08", "2026-12-09"), 0, "late: the fee is dropped");
+  assert.equal(rushFeeCents(false, "2026-12-08", "2026-12-01"), 0);
+});

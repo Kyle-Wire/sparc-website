@@ -9,7 +9,7 @@ import "@/styles/partners.css";
 export const metadata: Metadata = { title: "Your partner link", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-// A partner's own page (migration 0014, docs/partners.md). Found by the
+// A partner's own page (migration 0016, docs/partners.md). Found by the
 // signed-in account's email; the first visit ties the partner row to the
 // account. Shows only what /partners promises: visits by day, a count of
 // delivered reports, and, for clients who ticked the box, the day their report

@@ -1,5 +1,5 @@
 /**
- * The partner program's rules (migration 0014, docs/partners.md). Pure, so
+ * The partner program's rules (migration 0016, docs/partners.md). Pure, so
  * they are tested without a database (rules.test.ts).
  *
  * The one rule everything else follows: we pay partners nothing, in money or

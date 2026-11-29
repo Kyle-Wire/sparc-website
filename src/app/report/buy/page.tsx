@@ -61,7 +61,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
   let cap: Capacity | null = null;
   let invite: OpenInvite | null = null;
   let waiting = 0;
-  // A partner's link (/r/<code>, migration 0014): shown only so the buyer can
+  // A partner's link (/r/<code>, migration 0016): shown only so the buyer can
   // choose whether that partner hears the report is ready. Price is the same.
   let partner: ReferringPartner | null = null;
   if (onSale) {

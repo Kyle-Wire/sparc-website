@@ -1,5 +1,5 @@
 /**
- * The partner program (migration 0014, docs/partners.md). Run from a shell
+ * The partner program (migration 0016, docs/partners.md). Run from a shell
  * with the service key, never from the browser:
  *
  *   export NEXT_PUBLIC_SUPABASE_URL=...  SUPABASE_SERVICE_ROLE_KEY=...

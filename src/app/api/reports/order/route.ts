@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
   if (!invite && (await capacity(admin)).full) return back("full", input.placeSlug);
   if (await tooManyAttempts(admin, user.id)) return back("attempts", input.placeSlug);
 
-  // The partner whose link the buyer came through (migration 0014), read from
+  // The partner whose link the buyer came through (migration 0016), read from
   // our own cookie, never from the form. It changes nothing about price or
   // report; the buyer alone decides whether the partner hears it is ready.
   const partner = await referringPartner(admin, req.cookies.get(PARTNER_COOKIE)?.value).catch(() => null);

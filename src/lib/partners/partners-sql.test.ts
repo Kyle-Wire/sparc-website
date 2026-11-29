@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { PLEDGE_VERSION } from "./rules";
 
-// Migration 0014 on PGlite: codes, one live application per email, the visit
+// Migration 0016 on PGlite: codes, one live application per email, the visit
 // counter, and the order columns.
 
 const dir = new URL("../../../supabase/migrations/", import.meta.url);
@@ -19,8 +19,8 @@ before(async () => {
     create function auth.uid() returns uuid language sql as $$ select null::uuid $$;
     insert into auth.users values ('${BUYER}');
   `);
-  for (const f of ["0007_report_orders.sql", "0008_charge_on_delivery.sql", "0014_partners.sql", "0014_partners.sql"]) {
-    await db.exec(readFileSync(new URL(f, dir), "utf8")); // 0014 twice: it must be safe to re-run
+  for (const f of ["0007_report_orders.sql", "0008_charge_on_delivery.sql", "0016_partners.sql", "0016_partners.sql"]) {
+    await db.exec(readFileSync(new URL(f, dir), "utf8")); // 0016 twice: it must be safe to re-run
   }
 });
 

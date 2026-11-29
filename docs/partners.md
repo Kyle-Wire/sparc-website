@@ -14,7 +14,7 @@ So: no fees, credits, gifts, free reports, lunches, contests, leaderboards, disc
 |---|---|
 | Public page and application form (plain HTML form, honeypot, rate limit) | `src/app/partners/page.tsx`, `src/app/api/partners/apply/route.ts` |
 | Rules, pledge, codes, what partners see | `src/lib/partners/rules.ts` (tests `rules.test.ts`) |
-| Tables: `partners`, `partner_visits`, `record_partner_visit()`, `report_orders.partner_id`, `.share_status_with_partner` | `supabase/migrations/0014_partners.sql` (tests `partners-sql.test.ts`) |
+| Tables: `partners`, `partner_visits`, `record_partner_visit()`, `report_orders.partner_id`, `.share_status_with_partner` | `supabase/migrations/0016_partners.sql` (tests `partners-sql.test.ts`) |
 | Partner link `/r/<code>[?to=/report/sample]`: counts a visit, sets `sparc_ref` (httpOnly, Lax, 60 days), adds `utm_source=partner&utm_medium=referral&utm_campaign=<code>` | `src/app/r/[code]/route.ts` |
 | Order page: "Suggested by" (only if the partner asked) and an unticked box to let the partner see the buyer's first name and ready date | `src/components/partners/PartnerShare.tsx`, `src/app/report/buy/page.tsx` |
 | Order: partner read from the cookie (never the form), stored on the order | `src/app/api/reports/order/route.ts` |
@@ -27,7 +27,7 @@ A paused or closed code still lands on the site but counts nothing and sets no c
 
 ## Kyle's steps
 
-1. Run migration 0014 in Supabase (after 0013). If another branch also adds a 0014, rename one before merging.
+1. Run migration 0016 in Supabase (after 0015: merge order is 93, 94, 96, 97, 99, 100, 101, migrations 0014 to 0020).
 2. Optional: set `PARTNER_NOTIFY_EMAIL` (falls back to `WAITLIST_NOTIFY_EMAIL`) to get a note per application.
 3. Approve with `npx tsx scripts/partners.ts approve <id>`, send the printed note yourself, then `python3 marketing/src/partner.py <code> && node marketing/src/render_partner.cjs` for their handout.
 

@@ -57,7 +57,7 @@ test("the offline file is self-contained, parses and cannot be closed early by i
   assert.doesNotThrow(() => new Function(`return (${app![1]})`));
 });
 
-test("migration 0016: a buyer asks only for their own delivered house", async () => {
+test("migration 0017: a buyer asks only for their own delivered house", async () => {
   const db = new PGlite();
   const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
   await db.exec(`
@@ -66,7 +66,7 @@ test("migration 0016: a buyer asks only for their own delivered house", async ()
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     insert into auth.users values ('${A}'), ('${B}');
   `);
-  for (const f of ["0007_report_orders.sql", "0016_playground_requests.sql", "0016_playground_requests.sql"]) {
+  for (const f of ["0007_report_orders.sql", "0017_playground_requests.sql", "0017_playground_requests.sql"]) {
     await db.exec(readFileSync(new URL(`../../../supabase/migrations/${f}`, import.meta.url), "utf8"));
   }
   const o = await db.query<{ id: string }>(`insert into public.report_orders (user_id, price_cents, address, status) values ('${A}', 14900, '1 Test St', 'delivered') returning id`);

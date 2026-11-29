@@ -13,6 +13,10 @@ import { DeadlineField } from "@/components/commerce/DeadlineField";
 import { HouseFactsField } from "@/components/commerce/HouseFactsField";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { ORDER_ERRORS } from "@/lib/payments/order-input";
+import { cookies } from "next/headers";
+import { PARTNER_COOKIE, type ReferringPartner } from "@/lib/partners/rules";
+import { referringPartner } from "@/lib/partners/server";
+import { PartnerShare } from "@/components/partners/PartnerShare";
 import "@/components/commerce/commerce.css";
 
 export const metadata: Metadata = {
@@ -57,10 +61,19 @@ export default async function BuyReportPage({ searchParams }: Props) {
   let cap: Capacity | null = null;
   let invite: OpenInvite | null = null;
   let waiting = 0;
+  // A partner's link (/r/<code>, migration 0016): shown only so the buyer can
+  // choose whether that partner hears the report is ready. Price is the same.
+  let partner: ReferringPartner | null = null;
   if (onSale) {
     try {
       const admin = createSupabaseAdminClient();
-      [cap, invite, waiting] = await Promise.all([capacity(admin), openInvite(admin, email), waitingCount(admin)]);
+      const refCode = (await cookies()).get(PARTNER_COOKIE)?.value;
+      [cap, invite, waiting, partner] = await Promise.all([
+        capacity(admin),
+        openInvite(admin, email),
+        waitingCount(admin),
+        referringPartner(admin, refCode).catch(() => null),
+      ]);
     } catch {
       cap = null;
     }
@@ -179,6 +192,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     workingDays={REPORT.deliveryDays}
                     email={EMAIL_PRIMARY}
                   />
+                  {partner && <PartnerShare partner={partner} />}
                   <label className="buy-agree">
                     <input type="checkbox" name="agree" value="yes" required />
                     <span>{AGREE_STATEMENT}</span>

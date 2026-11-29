@@ -33,6 +33,9 @@ export const dynamic = "force-dynamic";
 //                        its visitor hash after 24 hours
 //                        (vercel.com/docs/analytics/privacy-policy, read
 //                        18 Nov 2026)
+//   our own count        src/lib/funnel/ (events.ts, hash.ts, track.ts),
+//                        src/app/api/funnel/route.ts, migration 0019
+//   survey               src/app/report/survey/, src/lib/survey/, migration 0019
 //
 // If the code changes what happens to something a visitor gives us, this page
 // changes in the same pull request.
@@ -105,6 +108,16 @@ export default function PrivacyPage() {
             agreed in writing for that piece of work.
           </p>
 
+          <h2 id="address-check" style={h2}>The free address check</h2>
+          <p>
+            The address check on <a href="/check">/check</a> finds your block from the address, as the search box does,
+            and then works only with the block, rounded to about 110 m by 85 m. It keeps nothing unless you ask for the
+            result by email. Then we store your email, the rounded block, the check&apos;s answer, and whether you ticked
+            the box asking for one more note when reports open to you or we can cover the place, with the words you
+            agreed to. Never the street address. Only the server can read it. The link in that email deletes all of it at
+            once.
+          </p>
+
           {onSale && (
             <>
               <h2 id="reports" style={h2}>Ordering a house report</h2>
@@ -146,7 +159,26 @@ export default function PrivacyPage() {
             page&apos;s address holds a block, so a block can appear in that count; a street address cannot.
           </p>
           <p>
+            We also keep our own count, so we can see where people stop on the way to a report. For each page
+            you open we record the page (without anything after a question mark), the site that sent you if
+            there was one, and a code made from your internet address, browser and the date. The code changes
+            every day and cannot be turned back into your internet address, so it tells us how many people
+            came on a day, not who they were or that the same person came back. We also count, without keeping
+            what you typed, each address search and whether it was found, and each time someone starts checkout
+            or joins the waitlist. No cookie is set for this. If your browser sends Global Privacy Control or
+            Do Not Track, we count nothing for you. These counts are kept for 400 days, then deleted.
+          </p>
+          <p>
             To stop abuse, the server may also count requests from one internet address for a short time.
+          </p>
+
+          <h2 style={h2}>The survey after your report</h2>
+          <p>
+            About a week after your report arrives we ask how it went, by email and on your account page. Answering
+            is up to you, and there is no reward either way. Your answers are kept with your order. We read them to
+            fix what was unclear. We quote what you wrote only if you tick the box that says we may, and only with
+            your first name and city, after we have emailed you the exact words. You can ask us to take a quote down
+            at any time.
           </p>
 
           <h2 style={h2}>What we do not do</h2>

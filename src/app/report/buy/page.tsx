@@ -5,8 +5,8 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
-import { AGREE_STATEMENT, REPORT, checkoutEnabled, formatPrice, mayOrder, salesMode } from "@/lib/payments";
-import { capacity, openInvite, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
+import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
+import { capacity, openInvite, rushPlaceFree, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
 import { formatDay, promisedBy, todayEastern } from "@/lib/payments/turnaround";
 import { DeadlineField } from "@/components/commerce/DeadlineField";
@@ -14,11 +14,14 @@ import { HouseFactsField } from "@/components/commerce/HouseFactsField";
 import { LanguageField } from "@/components/commerce/LanguageField";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { ORDER_ERRORS } from "@/lib/payments/order-input";
+import { checkCoverage } from "@/lib/coverage/check";
+import type { CoverageResult } from "@/lib/coverage/rules";
 import { cookies } from "next/headers";
 import { PARTNER_COOKIE, type ReferringPartner } from "@/lib/partners/rules";
 import { referringPartner } from "@/lib/partners/server";
 import { PartnerShare } from "@/components/partners/PartnerShare";
 import "@/components/commerce/commerce.css";
+import "@/components/coverage/coverage.css";
 
 export const metadata: Metadata = {
   title: "Order the house report",
@@ -54,6 +57,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
   const error = sp.error ? ORDER_ERRORS[sp.error] ?? ORDER_ERRORS.checkout : null;
   const today = todayEastern();
   const by = promisedBy(today, REPORT.deliveryDays);
+  const rushBy = promisedBy(today, RUSH.workingDays);
 
   // The weekly cap (migration 0012, default 10): past it, buyers join the
   // waitlist before any card is saved. An open waitlist invite holds a place,
@@ -62,6 +66,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
   let cap: Capacity | null = null;
   let invite: OpenInvite | null = null;
   let waiting = 0;
+  let rushFree = false;
   // A partner's link (/r/<code>, migration 0016): shown only so the buyer can
   // choose whether that partner hears the report is ready. Price is the same.
   let partner: ReferringPartner | null = null;
@@ -69,16 +74,28 @@ export default async function BuyReportPage({ searchParams }: Props) {
     try {
       const admin = createSupabaseAdminClient();
       const refCode = (await cookies()).get(PARTNER_COOKIE)?.value;
-      [cap, invite, waiting, partner] = await Promise.all([
+      [cap, invite, waiting, rushFree, partner] = await Promise.all([
         capacity(admin),
         openInvite(admin, email),
         waitingCount(admin),
+        rushEnabled() ? rushPlaceFree(admin) : Promise.resolve(false),
         referringPartner(admin, refCode).catch(() => null),
       ]);
     } catch {
       cap = null;
     }
   }
+  // The free address check for the block the buyer came from (src/lib/coverage).
+  // A "not yet" closes the form here; the order route checks the address again.
+  let cov: CoverageResult | null = null;
+  if (onSale && p) {
+    try {
+      cov = await checkCoverage(p);
+    } catch {
+      cov = null;
+    }
+  }
+  const notCovered = !!cov && !cov.canOrder;
   const full = !!cap?.full && !invite;
   const allowed = mayOrder(email) || !!invite;
   const joined = sp.joined ?? null;
@@ -106,6 +123,8 @@ export default async function BuyReportPage({ searchParams }: Props) {
             <Link href={slug ? `/start?place=${slug}` : "/start"}>Ask for a report</Link> and a person will reply.
           </div>
         ) : (
+          <>
+          <CoverageBanner cov={cov} slug={slug} />
           <div className="buy-grid">
             <section className="card buy-form" aria-labelledby="buy-form-h">
               <div className="kicker">{showWaitlist || joined ? "the waitlist" : "your order"}</div>
@@ -119,7 +138,16 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   {error}
                 </p>
               )}
-              {joined ? (
+              {notCovered ? (
+                <div className="buy-signin">
+                  <p>
+                    <strong>We cannot take an order for this block yet.</strong> {cov?.detail}
+                  </p>
+                  <Link className="btn" href={`/check?place=${slug}` as Route}>
+                    See the full check <span className="arrow">→</span>
+                  </Link>
+                </div>
+              ) : joined ? (
                 <JoinedNote joined={joined} tight={sp.tight === "1"} cap={weeklyCap} />
               ) : showWaitlist ? (
                 <WaitlistForm
@@ -193,6 +221,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     promisedByText={formatDay(by)}
                     workingDays={REPORT.deliveryDays}
                     email={EMAIL_PRIMARY}
+                    rush={rushFree ? { promisedBy: rushBy, promisedByText: formatDay(rushBy), workingDays: RUSH.workingDays, fee: formatPrice(RUSH.priceCents) } : null}
                   />
                   {partner && <PartnerShare partner={partner} />}
                   <label className="buy-agree">
@@ -235,6 +264,12 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   <strong>
                     You pay when your report is ready, within {REPORT.deliveryDays} working days, or not at all.
                   </strong>{" "}
+                  {rushFree ? (
+                    <>
+                      Need it sooner? Rush is within {RUSH.workingDays} working days for {formatPrice(RUSH.priceCents)} more,
+                      and if we miss the rush date we drop that fee.{" "}
+                    </>
+                  ) : null}
                   We check what can be modelled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
                   from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>
@@ -242,11 +277,34 @@ export default async function BuyReportPage({ searchParams }: Props) {
               </div>
             </aside>
           </div>
+          </>
         )}
       </div>
       </main>
       <Footer />
     </>
+  );
+}
+
+/** What the free address check found for the block, above the form. */
+function CoverageBanner({ cov, slug }: { cov: CoverageResult | null; slug: string | null }) {
+  if (!cov) {
+    return (
+      <div className="cov-banner">
+        <p>
+          Not sure we can cover the house? <Link href={(slug ? `/check?place=${slug}` : "/check") as Route}>Check the address first</Link>,
+          free. We check again when your order comes in, and charge nothing if we cannot make the report.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="cov-banner" data-verdict={cov.verdict} role="status">
+      <p>
+        <strong>{cov.headline}</strong> {cov.canOrder ? cov.timing : ""}{" "}
+        <Link href={`/check?place=${slug}` as Route}>What we checked</Link>
+      </p>
+    </div>
   );
 }
 

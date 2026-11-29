@@ -26,6 +26,8 @@ export interface LayoutProps {
   children: React.ReactNode;
   /** If provided, rendered as a small line under the footer (e.g. transactional context). */
   footerNote?: string;
+  /** Lifecycle emails that are not about the order itself carry a one-click unsubscribe (CAN-SPAM). */
+  unsubscribeUrl?: string;
 }
 
 const main: React.CSSProperties = {
@@ -99,7 +101,7 @@ const footerLink: React.CSSProperties = {
   textDecoration: "underline",
 };
 
-export function Layout({ preview, children, footerNote }: LayoutProps) {
+export function Layout({ preview, children, footerNote, unsubscribeUrl }: LayoutProps) {
   return (
     <Html>
       <Head>
@@ -142,6 +144,15 @@ export function Layout({ preview, children, footerNote }: LayoutProps) {
                 borderTop: `1px solid ${color.line}`,
               }}
             />
+            {unsubscribeUrl ? (
+              <Text style={{ margin: "0 0 8px", fontSize: 11 }}>
+                You get this because you bought a house report.{" "}
+                <Link href={unsubscribeUrl} style={footerLink}>
+                  Stop these emails
+                </Link>
+                . Emails about your order, a correction or a storm alert you chose still come.
+              </Text>
+            ) : null}
             <Text style={{ margin: 0, fontSize: 11 }}>
               © {COPYRIGHT_YEAR} {COMPANY_LEGAL}. All rights reserved.
             </Text>

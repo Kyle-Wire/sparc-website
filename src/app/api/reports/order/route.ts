@@ -4,9 +4,14 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
-import { capacity, openInvite } from "@/lib/payments/capacity";
+import { rushEnabled } from "@/lib/payments/catalog";
+import { capacity, openInvite, rushPlaceFree } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
+import { refuseOrderAt } from "@/lib/coverage/check";
+import { geocodeAddress } from "@/lib/place/census";
+import { parsePlaceSlug } from "@/lib/place/coords";
+import { trackServerEvent } from "@/lib/funnel/track";
 import { PARTNER_COOKIE } from "@/lib/partners/rules";
 import { referringPartner } from "@/lib/partners/server";
 
@@ -47,7 +52,10 @@ export async function POST(req: NextRequest) {
   if (!rl.ok) return back("checkout");
 
   const form = await req.formData();
-  const checked = checkOrder(form);
+  // Rush is offered only when switched on and a rush place is free this week
+  // (Kyle, 29 November 2026: 2 working days, $99, at most 2 a week).
+  const rushOffered = form.get("speed") === "rush" && rushEnabled() && (await rushPlaceFree(admin));
+  const checked = checkOrder(form, undefined, rushOffered);
   if (!checked.ok) {
     const place = typeof form.get("place") === "string" ? String(form.get("place")) : null;
     return back(checked.error, place);
@@ -56,6 +64,15 @@ export async function POST(req: NextRequest) {
 
   const provider = paymentProvider();
   if (!provider.configured()) return back("unconfigured", input.placeSlug);
+
+  // The free address check's refusals (src/lib/coverage): outside the lower 48,
+  // or no 1 m lidar. Checked here too, so no card is saved for a report we
+  // cannot make. The address's own point (what the runner will model), else
+  // the block from the page; an unanswered question never refuses.
+  const point =
+    (await geocodeAddress(input.address).then((g) => (g.ok && g.data ? g.data.point : null))) ??
+    (input.placeSlug ? parsePlaceSlug(input.placeSlug) : null);
+  if (point && (await refuseOrderAt(point))) return back("not_covered", input.placeSlug);
 
   if (!invite && (await capacity(admin)).full) return back("full", input.placeSlug);
   if (await tooManyAttempts(admin, user.id)) return back("attempts", input.placeSlug);
@@ -85,6 +102,8 @@ export async function POST(req: NextRequest) {
       // The buyer's answers about the house (migrations 0010, 0011), in place of the
       // City assessor's record, which is not cleared for commercial use.
       house_facts: input.houseFacts,
+      // Rush (migration 0018). The fee is decided at delivery: charged when on time, dropped when late.
+      rush: input.rush,
       partner_id: partner?.id ?? null,
       share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
       // English, or English plus Spanish (migration 0021, CHI D74).
@@ -113,9 +132,13 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       userId: user.id,
       email: user.email,
+      rush: input.rush,
       successUrl: `${SITE_URL}/account/reports?ordered=${order.id}`,
       cancelUrl: `${SITE_URL}/report/buy${input.placeSlug ? `?place=${input.placeSlug}` : ""}`,
     });
+    // Counted for the funnel: the buyer reached the card page. Whether they
+    // saved a card is read from report_orders, not from here.
+    trackServerEvent("checkout_start", { invited: Boolean(invite) }, req);
     return NextResponse.redirect(url, { status: 303 });
   } catch (err) {
     console.error("[reports/order] checkout failed:", err);

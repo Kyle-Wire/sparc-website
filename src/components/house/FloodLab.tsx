@@ -16,9 +16,13 @@ import {
 } from "@/lib/house/flood-lab";
 import { readPlan, writePlan } from "@/lib/house/plan";
 
-type Props =
+type Props = (
   | { lattice: Lattice; files?: undefined; planKey: string; sample: true }
-  | { lattice?: undefined; files: { engine: string; model: string }; planKey: string; sample: false };
+  | { lattice?: undefined; files: { engine: string; model: string }; planKey: string; sample: false }
+) & {
+  /** Called once the lab can answer, so the playground can make its offline copy. */
+  onSource?: (s: LabSource) => void;
+};
 
 /**
  * The flood what-if lab. Moves the sliders of one house's own emulator study
@@ -30,6 +34,10 @@ export function FloodLab(props: Props) {
   const [source, setSource] = React.useState<LabSource | null>(() => (props.lattice ? latticeSource(props.lattice) : null));
   const [failed, setFailed] = React.useState<string | null>(null);
   const files = props.files;
+  const onSource = props.onSource;
+  React.useEffect(() => {
+    if (source && onSource) onSource(source);
+  }, [source, onSource]);
 
   React.useEffect(() => {
     if (!files) return;

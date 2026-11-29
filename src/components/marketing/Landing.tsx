@@ -13,7 +13,7 @@ import { HeroTimelapse } from "@/components/marketing/HeroTimelapse";
 
 type Item = { n: string; t: string; b: string };
 export interface LandingCopy {
-  HERO: { kicker: string; title: string; lead: string; searchHelp: string };
+  HERO: { kicker: string; title: string; lead: string; searchHelp: string; check?: { lead: string; link: string } };
   REMEMBERS: { kicker: string; title: string; lead: string; items: readonly { q: string; src: string; hazard: string }[] };
   TWO_QUESTIONS: {
     kicker: string;
@@ -48,6 +48,11 @@ export function Landing({ copy, lang = "en", top }: { copy: LandingCopy; lang?: 
             <div className="hiw-search">
               <PlaceSearch help={HERO.searchHelp} words={SEARCH} />
             </div>
+            {HERO.check && (
+              <p className="hiw-check">
+                {HERO.check.lead} <Link href="/check">{HERO.check.link} <span className="arrow">→</span></Link>
+              </p>
+            )}
           </div>
           <HeroTimelapse />
         </div>

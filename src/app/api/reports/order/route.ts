@@ -4,7 +4,8 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
-import { capacity, openInvite } from "@/lib/payments/capacity";
+import { rushEnabled } from "@/lib/payments/catalog";
+import { capacity, openInvite, rushPlaceFree } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
 
@@ -45,7 +46,10 @@ export async function POST(req: NextRequest) {
   if (!rl.ok) return back("checkout");
 
   const form = await req.formData();
-  const checked = checkOrder(form);
+  // Rush is offered only when switched on and a rush place is free this week
+  // (Kyle, 29 November 2026: 2 working days, $99, at most 2 a week).
+  const rushOffered = form.get("speed") === "rush" && rushEnabled() && (await rushPlaceFree(admin));
+  const checked = checkOrder(form, undefined, rushOffered);
   if (!checked.ok) {
     const place = typeof form.get("place") === "string" ? String(form.get("place")) : null;
     return back(checked.error, place);
@@ -78,6 +82,8 @@ export async function POST(req: NextRequest) {
       // The buyer's answers about the house (migrations 0010, 0011), in place of the
       // City assessor's record, which is not cleared for commercial use.
       house_facts: input.houseFacts,
+      // Rush (migration 0015). The fee is decided at delivery: charged when on time, dropped when late.
+      rush: input.rush,
     })
     .select("id")
     .single<{ id: string }>();
@@ -102,6 +108,7 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       userId: user.id,
       email: user.email,
+      rush: input.rush,
       successUrl: `${SITE_URL}/account/reports?ordered=${order.id}`,
       cancelUrl: `${SITE_URL}/report/buy${input.placeSlug ? `?place=${input.placeSlug}` : ""}`,
     });

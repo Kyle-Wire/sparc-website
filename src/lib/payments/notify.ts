@@ -14,7 +14,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/email";
 import { SITE_URL } from "@/lib/brand";
-import { REPORT, formatPrice } from "./catalog";
+import { RUSH, formatPrice, promiseDays } from "./catalog";
+import { STEPS } from "../house/progress";
+import { keyFor } from "../lifecycle/schedule";
+import type { SupabaseClient as Db } from "@supabase/supabase-js";
 import { formatDay, isDay, promisedBy, todayEastern } from "./turnaround";
 import type { Notice } from "./webhook";
 
@@ -34,6 +37,48 @@ interface OrderRow {
   created_at: string;
   card_saved_at: string | null;
   inspection_deadline: string | null;
+  rush: boolean | null;
+  rush_fee_cents: number | null;
+  delivered_at: string | null;
+}
+
+const COLS = "id,user_id,address,amount_paid_cents,price_cents,currency,receipt_url,test_mode,needs_review,place_slug,status_note,charge_error,created_at,card_saved_at,inspection_deadline,rush,rush_fee_cents,delivered_at";
+
+/** Note a sent lifecycle email so nothing sends it twice (migration 0015). Best effort: before 0015 the table is missing. */
+export async function logEmail(db: Db, key: string, kind: string, o: { id: string; user_id: string; test_mode?: boolean | null }, providerId?: string) {
+  const { error } = await db.from("email_log").insert({ key, kind, order_id: o.id, user_id: o.user_id, provider_id: providerId ?? null, test_mode: o.test_mode === true });
+  if (error && error.code !== "23505") console.warn(`[email_log] ${key}: ${error.message}`);
+}
+
+/**
+ * "We have started on your house" (scripts/report-order.ts start). Once per
+ * order: a second start (after a pause) sends nothing.
+ */
+export async function notifyStarted(admin: SupabaseClient, orderId: string, opts: { site?: string; note?: string | null } = {}) {
+  const { data: o } = await admin.from("report_orders").select(COLS).eq("id", orderId).maybeSingle<OrderRow>();
+  if (!o) return;
+  const key = keyFor("in_progress", o.id);
+  const { data: seen } = await admin.from("email_log").select("key").eq("key", key).maybeSingle();
+  if (seen) return;
+  const { data: u } = await admin.auth.admin.getUserById(o.user_id);
+  const email = u?.user?.email;
+  if (!email) return;
+  const by = promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), promiseDays(o.rush));
+  const r = await sendEmail({
+    to: email,
+    template: "report-in-progress",
+    props: {
+      address: o.address,
+      readyBy: formatDay(by),
+      rush: o.rush === true,
+      accountUrl: `${opts.site ?? SITE_URL}/account/reports`,
+      steps: STEPS.map((s) => ({ label: s.label, what: s.what })),
+      note: opts.note ?? undefined,
+      testMode: o.test_mode === true,
+    },
+    refId: `report-started-${o.id}`,
+  });
+  if (r.ok) await logEmail(admin, key, "in_progress", o, r.id);
 }
 
 const NEXT: Record<Notice, (id: string) => string | null> = {
@@ -79,7 +124,7 @@ export async function notifyDispute(d: { id: string; amountCents: number | null;
 export async function notifyReportEvent(admin: SupabaseClient, orderId: string, what: Notice, opts: { site?: string } = {}) {
   const { data: o } = await admin
     .from("report_orders")
-    .select("id,user_id,address,amount_paid_cents,price_cents,currency,receipt_url,test_mode,needs_review,place_slug,status_note,charge_error,created_at,card_saved_at,inspection_deadline")
+    .select(COLS)
     .eq("id", orderId)
     .maybeSingle<OrderRow>();
   if (!o) return;
@@ -92,7 +137,7 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
 
   if (email && what === "card_saved") {
     // The promise counts from the day the card was saved, in US Eastern, as in scripts/report-order.ts list.
-    const by = promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), REPORT.deliveryDays);
+    const by = promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), promiseDays(o.rush));
     const dl = o.inspection_deadline && isDay(o.inspection_deadline.slice(0, 10)) ? o.inspection_deadline.slice(0, 10) : null;
     await sendEmail({
       to: email,
@@ -100,7 +145,8 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
       props: {
         address: o.address,
         amount: price,
-        deliveryDays: REPORT.deliveryDays,
+        deliveryDays: promiseDays(o.rush),
+        rushFee: o.rush ? formatPrice(RUSH.priceCents, o.currency) : undefined,
         accountUrl,
         testMode,
         readyBy: formatDay(by),
@@ -113,7 +159,17 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
     await sendEmail({
       to: email,
       template: "report-delivered",
-      props: { address: o.address, accountUrl, note: o.status_note ?? undefined, amount: paid ?? undefined, receiptUrl: o.receipt_url ?? undefined, testMode },
+      props: {
+        address: o.address,
+        accountUrl,
+        note: o.status_note ?? undefined,
+        amount: paid ?? undefined,
+        receiptUrl: o.receipt_url ?? undefined,
+        testMode,
+        // A rush we were late on: say plainly that the fee was dropped.
+        rushDropped: o.rush === true && o.rush_fee_cents === 0 ? formatPrice(RUSH.priceCents, o.currency) : undefined,
+        updatesUntil: o.delivered_at ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" }).format(new Date(new Date(o.delivered_at).getTime() + 365 * 86_400_000)) : undefined,
+      },
       refId: `report-delivered-${o.id}`,
     });
   } else if (email && what === "payment_failed") {
@@ -135,6 +191,7 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
       `Buyer: ${email ?? "(unknown)"}`,
       `Address: ${o.address}`,
       `Block: ${o.place_slug ?? "not given"}`,
+      o.rush ? `RUSH: promised by ${promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), promiseDays(true))}${o.rush_fee_cents === 0 ? " (late: fee dropped)" : ""}` : null,
       o.inspection_deadline ? `Inspection deadline: ${o.inspection_deadline.slice(0, 10)}` : null,
       paid ? `Charged: ${paid}` : `Price: ${price} plus tax`,
       o.charge_error && what === "payment_failed" ? `Card said: ${o.charge_error}` : null,

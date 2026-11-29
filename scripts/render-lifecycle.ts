@@ -13,7 +13,7 @@ const unsub = `${site}/email/unsubscribe?u=…&t=…`;
 const address = "1200 Example St, Philadelphia, PA 19147";
 
 const SAMPLES: { file: string; when: string; email: EmailTemplate }[] = [
-  { file: "01-order-received", when: "Card saved", email: { template: "report-order-received", props: { address, amount: "$149", deliveryDays: 2, accountUrl: acct, readyBy: "Wednesday, December 2", deadline: "Friday, December 4", tight: false, rushFee: "$99" } } },
+  { file: "01-order-received", when: "Card saved", email: { template: "report-order-received", props: { address, amount: "$199", deliveryDays: 2, accountUrl: acct, readyBy: "Wednesday, December 2", deadline: "Friday, December 4", tight: false, rushFee: "$99" } } },
   { file: "02-in-progress", when: "Work starts", email: { template: "report-in-progress", props: { address, readyBy: "Wednesday, December 2", rush: true, accountUrl: acct, steps: STEPS.map((s) => ({ label: s.label, what: s.what })) } } },
   { file: "03-running-late", when: "Working day after a missed promise", email: { template: "report-running-late", props: { address, promisedBy: "Wednesday, December 2", newDate: "Thursday, December 3", reason: "The flood run for your block needed a second pass after a person checked it.", rush: true, deadline: "Friday, December 4", accountUrl: acct } } },
   { file: "04-delivered", when: "Charged, report unlocked", email: { template: "report-delivered", props: { address, accountUrl: acct, amount: "$160.92", receiptUrl: "https://pay.stripe.com/receipts/…", rushDropped: "$99", updatesUntil: "December 3, 2027" } } },

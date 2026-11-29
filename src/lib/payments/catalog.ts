@@ -3,7 +3,9 @@
  * account pages and the Terms all read this file, so a price or a promise is
  * written once.
  *
- * PRICE: $149, Kyle's decision (pricing thread, 22 November 2026). The figure
+ * PRICE: $199, Kyle's decision (decision card, thread "Rethink pricing and
+ * automate delivery", 29 November 2026; was $149 from 22 November). The
+ * first 12 months of the home record are included. The figure
  * here must equal the report's Price in Stripe (STRIPE_PRICE_REPORT): the
  * deliver step refuses to charge if they differ. The buyer is charged when the
  * report is ready, plus sales tax (Kyle, 22 November 2026; migration 0008).
@@ -50,7 +52,7 @@ export const REPORT: Product = {
   // Field Kit. Always with the house name in front, never bare "FieldKit"
   // (FieldKit.org exists), and never for the home sensor.
   name: "The SPARC Labs Field Kit",
-  priceCents: 14900,
+  priceCents: 19900,
   currency: "USD",
   tagline: "Your house report, an atlas that opens with no internet, print-ready maps and a year of updates. Flood, heat, ground movement and wind around one house and its streets, in our models, with the receipts. Bought once.",
   includes: [
@@ -181,7 +183,7 @@ export function mayOrder(email: string | null | undefined, env: Record<string, s
  */
 export const AGREE_STATEMENT =
   "I have read what the report is and is not. It is a screening report, not an engineering survey, and none of its model results has been checked against a measurement at the house.";
-export const REPORT_TERMS_VERSION = "2026-11-29b-draft";
+export const REPORT_TERMS_VERSION = "2026-11-29c-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

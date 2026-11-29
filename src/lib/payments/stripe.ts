@@ -46,7 +46,7 @@
 
 import crypto from "node:crypto";
 import type { ChargeRequest, ChargeResult, CheckoutRequest, PayLinkRequest, PaymentEvent, PaymentProvider } from "./provider";
-import { REPORT } from "./catalog";
+import { REPORT, RUSH, formatPrice } from "./catalog";
 
 const API = "https://api.stripe.com";
 export const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -57,6 +57,8 @@ export interface StripeEnv {
   STRIPE_WEBHOOK_SECRET?: string;
   /** The house report's Price id (price_…). Its amount must equal the catalogue's. */
   STRIPE_PRICE_REPORT?: string;
+  /** The rush fee's Price id (price_…), for rush orders. Its amount must equal RUSH.priceCents. */
+  STRIPE_PRICE_RUSH?: string;
   /** Local stand-in for tests only. Ignored unless it is a localhost URL. */
   STRIPE_API_BASE?: string;
 }
@@ -206,25 +208,39 @@ export function setupSessionBody(req: CheckoutRequest, customerId: string): Reco
     // The SetupIntent carries the order too, so the Dashboard and Radar see it.
     setup_intent_data: { description: `${REPORT.name}: card saved, charged on delivery`, metadata: tags(req.orderId, req.userId) },
     // The buyer agrees to the later charge on the page where they save the card.
-    custom_text: { submit: { message: chargeAgreement() } },
+    custom_text: { submit: { message: chargeAgreement(req.rush === true) } },
     success_url: req.successUrl,
     cancel_url: req.cancelUrl,
   };
 }
 
 /** The words on the setup page above the Save button: what we charge, when, and when we don't. */
-export function chargeAgreement(): string {
-  const price = `$${(REPORT.priceCents / 100).toFixed(REPORT.priceCents % 100 ? 2 : 0)}`;
+export function chargeAgreement(rush = false): string {
+  const price = formatPrice(REPORT.priceCents);
+  if (rush) {
+    return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus the ${formatPrice(RUSH.priceCents)} rush fee, plus any sales tax. If the report is late for the rush date, the rush fee is not charged. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
+  }
   return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus any sales tax. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
 }
 
+/** How long a pay link stays open. Stripe allows 30 minutes to 24 hours. */
+export const PAY_LINK_TTL_SEC = 60 * 60;
+
 /** The Checkout Session a buyer pays from after a failed charge. Exported for the test. */
-export function payLinkBody(req: PayLinkRequest, env: StripeEnv): Record<string, unknown> {
+export function payLinkBody(req: PayLinkRequest, env: StripeEnv, nowSec: number = Math.floor(Date.now() / 1000)): Record<string, unknown> {
   const t = tags(req.orderId, req.userId, { attempt: `link-${req.attempt}` });
   return {
     mode: "payment",
+    // An open pay link can be paid while the deliver step retries the saved
+    // card, which would charge twice. One hour (Stripe's default is 24) keeps
+    // that window short; a later click makes a fresh link.
+    expires_at: nowSec + PAY_LINK_TTL_SEC,
     customer: req.customerId,
-    line_items: [{ price: env.STRIPE_PRICE_REPORT, quantity: 1 }],
+    line_items: [
+      { price: env.STRIPE_PRICE_REPORT, quantity: 1 },
+      // A rush delivered on time owes its fee; one we were late on does not (RUSH in catalog.ts).
+      ...(req.rushFeeCents && req.rushFeeCents > 0 && env.STRIPE_PRICE_RUSH ? [{ price: env.STRIPE_PRICE_RUSH, quantity: 1 }] : []),
+    ],
     client_reference_id: req.orderId,
     metadata: t,
     payment_intent_data: { metadata: t },
@@ -293,6 +309,16 @@ export function stripe(env: StripeEnv): PaymentProvider {
       if (price.unit_amount !== REPORT.priceCents || price.currency?.toUpperCase() !== REPORT.currency) {
         throw new Error(`STRIPE_PRICE_REPORT is ${price.unit_amount} ${price.currency}; the catalogue says ${REPORT.priceCents} ${REPORT.currency}. Fix one before charging.`);
       }
+      // A rush fee, when owed, is a second line checked against Stripe the same way.
+      const rushFee = req.rushFeeCents ?? 0;
+      if (rushFee > 0) {
+        if (rushFee !== RUSH.priceCents) throw new Error(`Rush fee ${rushFee} is not the catalogue's ${RUSH.priceCents}.`);
+        if (!env.STRIPE_PRICE_RUSH) throw new Error("Stripe is not configured (rush price): set STRIPE_PRICE_RUSH, or deliver without the fee.");
+        const rp = await must<{ unit_amount?: number; currency?: string }>("GET", `/v1/prices/${encodeURIComponent(env.STRIPE_PRICE_RUSH)}`);
+        if (rp.unit_amount !== RUSH.priceCents || rp.currency?.toUpperCase() !== REPORT.currency) {
+          throw new Error(`STRIPE_PRICE_RUSH is ${rp.unit_amount} ${rp.currency}; the catalogue says ${RUSH.priceCents} ${REPORT.currency}. Fix one before charging.`);
+        }
+      }
       const setup = await must<{ payment_method?: unknown; status?: string }>("GET", `/v1/setup_intents/${encodeURIComponent(req.setupId)}`);
       const pm = idOf(setup.payment_method);
       if (!pm || setup.status !== "succeeded") {
@@ -306,12 +332,19 @@ export function stripe(env: StripeEnv): PaymentProvider {
 
       const calc = await must<{ id: string; amount_total: number; tax_amount_exclusive?: number }>("POST", "/v1/tax/calculations", {
         currency: REPORT.currency.toLowerCase(),
-        line_items: [{ amount: REPORT.priceCents, reference: REPORT.id, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }],
+        line_items: [
+          { amount: REPORT.priceCents, reference: REPORT.id, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined },
+          ...(rushFee > 0 ? [{ amount: rushFee, reference: RUSH.reference, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }] : []),
+        ],
         customer_details: {
           address: { line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, postal_code: addr.postal_code, country: addr.country },
           address_source: "billing",
         },
-      });
+      },
+      // Same order and try, same calculation: a rerun after a crash then sends
+      // the payment intent below the same parameters, so Stripe's idempotency
+      // check returns the first charge instead of refusing the key.
+      `taxcalc-${req.orderId}-${req.attempt}`);
 
       const r = await call<{ id?: string; status?: string; amount?: number; currency?: string; latest_charge?: { receipt_url?: string } | string }>(
         "POST",
@@ -337,7 +370,7 @@ export function stripe(env: StripeEnv): PaymentProvider {
           ok: true,
           paymentId: r.json.id,
           amountCents: r.json.amount ?? calc.amount_total,
-          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents,
+          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents - rushFee,
           currency: (r.json.currency ?? REPORT.currency).toUpperCase(),
           receiptUrl: ch && typeof ch === "object" ? ch.receipt_url ?? null : null,
           testMode,

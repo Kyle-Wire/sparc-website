@@ -33,6 +33,9 @@ export const dynamic = "force-dynamic";
 //                        its visitor hash after 24 hours
 //                        (vercel.com/docs/analytics/privacy-policy, read
 //                        18 Nov 2026)
+//   our own count        src/lib/funnel/ (events.ts, hash.ts, track.ts),
+//                        src/app/api/funnel/route.ts, migration 0019
+//   survey               src/app/report/survey/, src/lib/survey/, migration 0019
 //
 // If the code changes what happens to something a visitor gives us, this page
 // changes in the same pull request.
@@ -156,7 +159,26 @@ export default function PrivacyPage() {
             page&apos;s address holds a block, so a block can appear in that count; a street address cannot.
           </p>
           <p>
+            We also keep our own count, so we can see where people stop on the way to a report. For each page
+            you open we record the page (without anything after a question mark), the site that sent you if
+            there was one, and a code made from your internet address, browser and the date. The code changes
+            every day and cannot be turned back into your internet address, so it tells us how many people
+            came on a day, not who they were or that the same person came back. We also count, without keeping
+            what you typed, each address search and whether it was found, and each time someone starts checkout
+            or joins the waitlist. No cookie is set for this. If your browser sends Global Privacy Control or
+            Do Not Track, we count nothing for you. These counts are kept for 400 days, then deleted.
+          </p>
+          <p>
             To stop abuse, the server may also count requests from one internet address for a short time.
+          </p>
+
+          <h2 style={h2}>The survey after your report</h2>
+          <p>
+            About a week after your report arrives we ask how it went, by email and on your account page. Answering
+            is up to you, and there is no reward either way. Your answers are kept with your order. We read them to
+            fix what was unclear. We quote what you wrote only if you tick the box that says we may, and only with
+            your first name and city, after we have emailed you the exact words. You can ask us to take a quote down
+            at any time.
           </p>
 
           <h2 style={h2}>What we do not do</h2>
@@ -196,11 +218,22 @@ export default function PrivacyPage() {
             <li>FEMA, US Geological Survey, NOAA, the USDA soil survey (NRCS) and the national land cover server (MRLC): the sources of the records and map layers, as described above. A spot you click is sent to them, rounded to about a metre, and not stored.</li>
           </ul>
 
+          <h2 id="partners" style={{ ...h2, scrollMarginTop: 96 }}>Partners and partner links</h2>
+          <p>
+            Agents, inspectors, lenders and insurance agents who apply on the partner page give us their name, work
+            email and what they do, and anything else they choose to add. We use it only to run their partnership.
+            We pay partners nothing. When you order through a partner&apos;s link, the order records which partner it
+            came from. The partner learns nothing about you unless you tick the box on the order page; then they see
+            your first name and the day your report is ready, never your address, your report or any finding.
+          </p>
+
           <h2 id="cookies" style={{ ...h2, scrollMarginTop: 96 }}>Cookies and browser storage</h2>
           <p>
             The site sets no advertising or tracking cookies. If you sign in to an account, Supabase sets a
             session cookie (<code>sb-*-auth-token</code>) to keep you signed in; without an account there is
-            no such cookie.
+            no such cookie. If you open a partner&apos;s link (<code>sparclabs.co/r/…</code>), the site sets one
+            first-party cookie, <code>sparc_ref</code>, holding only that partner&apos;s code for 60 days, so an
+            order you place later can say who suggested us. It is not used for advertising and is not shared.
           </p>
           <p>
             Your browser&apos;s own storage holds three things, none of which leaves it: whether you have

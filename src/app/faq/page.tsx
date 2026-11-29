@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
-import { REPORT, checkoutEnabled, formatPrice } from "@/lib/payments";
+import { REPORT, RUSH, checkoutEnabled, formatPrice, rushEnabled } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/faq", {
   title: "Questions",
@@ -167,8 +167,15 @@ export default function FaqPage() {
       q: "My inspection period is short. Will it arrive in time?",
       a: onSale ? (
         <p>
-          Many buyers have about ten days to inspect after an offer is accepted, and we promise the report within{" "}
-          {REPORT.deliveryDays} working days. When you order, tell us your inspection deadline: we work on the
+          Many buyers have seven to ten days to inspect after an offer is accepted, and we promise the report within{" "}
+          {REPORT.deliveryDays} working days.{" "}
+          {rushEnabled() ? (
+            <>
+              If that is too late, rush is within {RUSH.workingDays} working days for {formatPrice(RUSH.priceCents)} more,
+              and we drop that fee if we miss the rush date.{" "}
+            </>
+          ) : null}
+          When you order, tell us your inspection deadline: we work on the
           orders with the nearest deadlines first. If your deadline comes before our date, the order page says so
           before you order, and you can write to us first for an honest answer. If we are late, you can cancel and
           pay nothing.

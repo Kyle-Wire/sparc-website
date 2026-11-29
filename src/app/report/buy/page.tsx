@@ -5,8 +5,8 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
-import { AGREE_STATEMENT, REPORT, checkoutEnabled, formatPrice, mayOrder, salesMode } from "@/lib/payments";
-import { capacity, openInvite, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
+import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
+import { capacity, openInvite, rushPlaceFree, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
 import { formatDay, promisedBy, todayEastern } from "@/lib/payments/turnaround";
 import { DeadlineField } from "@/components/commerce/DeadlineField";
@@ -15,6 +15,10 @@ import { EMAIL_PRIMARY } from "@/lib/brand";
 import { ORDER_ERRORS } from "@/lib/payments/order-input";
 import { checkCoverage } from "@/lib/coverage/check";
 import type { CoverageResult } from "@/lib/coverage/rules";
+import { cookies } from "next/headers";
+import { PARTNER_COOKIE, type ReferringPartner } from "@/lib/partners/rules";
+import { referringPartner } from "@/lib/partners/server";
+import { PartnerShare } from "@/components/partners/PartnerShare";
 import "@/components/commerce/commerce.css";
 import "@/components/coverage/coverage.css";
 
@@ -52,6 +56,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
   const error = sp.error ? ORDER_ERRORS[sp.error] ?? ORDER_ERRORS.checkout : null;
   const today = todayEastern();
   const by = promisedBy(today, REPORT.deliveryDays);
+  const rushBy = promisedBy(today, RUSH.workingDays);
 
   // The weekly cap (migration 0012, default 10): past it, buyers join the
   // waitlist before any card is saved. An open waitlist invite holds a place,
@@ -60,10 +65,21 @@ export default async function BuyReportPage({ searchParams }: Props) {
   let cap: Capacity | null = null;
   let invite: OpenInvite | null = null;
   let waiting = 0;
+  let rushFree = false;
+  // A partner's link (/r/<code>, migration 0016): shown only so the buyer can
+  // choose whether that partner hears the report is ready. Price is the same.
+  let partner: ReferringPartner | null = null;
   if (onSale) {
     try {
       const admin = createSupabaseAdminClient();
-      [cap, invite, waiting] = await Promise.all([capacity(admin), openInvite(admin, email), waitingCount(admin)]);
+      const refCode = (await cookies()).get(PARTNER_COOKIE)?.value;
+      [cap, invite, waiting, rushFree, partner] = await Promise.all([
+        capacity(admin),
+        openInvite(admin, email),
+        waitingCount(admin),
+        rushEnabled() ? rushPlaceFree(admin) : Promise.resolve(false),
+        referringPartner(admin, refCode).catch(() => null),
+      ]);
     } catch {
       cap = null;
     }
@@ -203,7 +219,9 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     promisedByText={formatDay(by)}
                     workingDays={REPORT.deliveryDays}
                     email={EMAIL_PRIMARY}
+                    rush={rushFree ? { promisedBy: rushBy, promisedByText: formatDay(rushBy), workingDays: RUSH.workingDays, fee: formatPrice(RUSH.priceCents) } : null}
                   />
+                  {partner && <PartnerShare partner={partner} />}
                   <label className="buy-agree">
                     <input type="checkbox" name="agree" value="yes" required />
                     <span>{AGREE_STATEMENT}</span>
@@ -244,6 +262,12 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   <strong>
                     You pay when your report is ready, within {REPORT.deliveryDays} working days, or not at all.
                   </strong>{" "}
+                  {rushFree ? (
+                    <>
+                      Need it sooner? Rush is within {RUSH.workingDays} working days for {formatPrice(RUSH.priceCents)} more,
+                      and if we miss the rush date we drop that fee.{" "}
+                    </>
+                  ) : null}
                   We check what can be modelled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
                   from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>

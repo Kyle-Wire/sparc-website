@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
-import { REPORT, formatPrice, salesMode } from "@/lib/payments";
+import { REPORT, RUSH, formatPrice, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",
@@ -17,12 +17,11 @@ export const dynamic = "force-dynamic";
 //
 // Until 2026-10-29 this page showed four named tiers with placeholder prices,
 // two live purchase buttons, a refund line and support windows. None of it was
-// confirmed, so it was all withdrawn and checkout was disabled in
-// src/app/api/checkout/route.ts.
+// confirmed, so it was all withdrawn and the old Lemon Squeezy checkout was
+// disabled (and removed on 2026-11-29).
 //
 // On 2026-11-17 the site changed direction (docs/design/site-redesign-brief.md).
-// This page now says what is free, what will be paid, and that nothing is on
-// sale. The rule is unchanged:
+// The rule is unchanged:
 //
 //   Do not put a price, an entitlement list or a purchase button on this page
 //   until every line is something SPARC Labs LLC can be held to in a contract.
@@ -33,27 +32,105 @@ export const dynamic = "force-dynamic";
 // and the Terms carry the report's billing and refund terms (/terms#reports),
 // both read from the same catalogue entry. docs/payments.md lists what Kyle
 // signs off before it is switched on in production.
-
-const BEFORE_WE_CHARGE: string[] = [
-  "What one report or one month covers, exactly.",
-  "What each model has been tested against, and its margins, in a methods paper.",
-  "A check that your device can run the flood model before you pay, with a plain answer if it cannot.",
-  "Billing, cancellation and refund terms, published in the Terms of Service before any charge is taken.",
-];
+//
+// 29 November 2026 (pricing review): the plan card gets fixed short lines, the
+// delivery days, the pay-when-ready and full-refund promise (/terms#reports),
+// and the rush add-on (only when rushEnabled()). The "for scale" sentence
+// became a small bar chart. The invitation page drops the "run by hand" and
+// "before we charge" lists, written before the models were on the site (Kyle,
+// 23 Nov: the site is written in its finished state). The price still shows
+// only in open sale (ORDERS_OPEN).
 
 // For scale, the costs a buyer already knows. Rocket Mortgage, "How much does a
 // home inspection cost in 2026?" (updated 12 November 2026, citing 2026
 // HomeAdvisor data), opened 22 November 2026: a standard inspection "typically
 // costs about $343, with most inspections falling between $296 – $424"; an
-// optional radon test $150–$250 and sewer scope $175–$295.
-const FOR_SCALE =
-  "For scale: a standard home inspection usually costs $296 to $424, and a radon test or sewer scope added to it $150 to $295 (2026 HomeAdvisor figures, via Rocket Mortgage).";
+// optional radon test $150–$250 and sewer scope $175–$295. Angi, "How much
+// does an elevation certificate cost?", opened 29 November 2026: $400 to $800.
+// Add a row only from a page someone has opened, with the date, as above.
+const FOR_SCALE: { label: string; low: number; high: number }[] = [
+  { label: "An elevation certificate", low: 400, high: 800 },
+  { label: "A standard home inspection", low: 296, high: 424 },
+  { label: "A sewer scope added to it", low: 175, high: 295 },
+  { label: "A radon test added to it", low: 150, high: 250 },
+];
+const FOR_SCALE_SOURCE = "inspection and add-ons, 2026 HomeAdvisor figures via Rocket Mortgage; elevation certificate, Angi.";
+
+/** The report's price beside the costs a buyer already pays around an inspection, as plain range bars. */
+function ForScale({ priceCents }: { priceCents: number }) {
+  const price = priceCents / 100;
+  const rows = [...FOR_SCALE, { label: "The SPARC Labs Field Kit", low: price, high: price }];
+  const max = Math.max(...rows.map((r) => r.high)) * 1.18;
+  const pct = (v: number) => `${(v / max) * 100}%`;
+  return (
+    <figure style={{ margin: "28px 0 0", maxWidth: 760 }}>
+      <figcaption style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", marginBottom: 12 }}>
+        For scale: what buyers already pay around an inspection
+      </figcaption>
+      <table aria-label="Typical cost ranges, in US dollars, beside the price of the SPARC Labs Field Kit" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <tbody>
+          {rows.map((r) => {
+            const ours = r.low === r.high;
+            return (
+              <tr key={r.label}>
+                <th
+                  scope="row"
+                  style={{ textAlign: "left", fontSize: 14, color: "var(--ink-2)", fontWeight: ours ? 700 : 400, padding: "5px 12px 5px 0", width: "40%" }}
+                >
+                  {r.label}
+                </th>
+                <td style={{ padding: "5px 0" }}>
+                  <div style={{ position: "relative", height: 20 }}>
+                    <div
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        left: pct(r.low),
+                        width: ours ? 10 : pct(r.high - r.low),
+                        marginLeft: ours ? -5 : 0,
+                        top: 4,
+                        height: 12,
+                        borderRadius: 4,
+                        background: ours ? "var(--ink)" : "var(--ink-2)",
+                        opacity: ours ? 1 : 0.35,
+                      }}
+                    />
+                    <span
+                      className="mono"
+                      style={{ position: "absolute", left: `calc(${pct(r.high)} + ${ours ? 12 : 8}px)`, top: 1, fontSize: 12, color: "var(--ink-2)", whiteSpace: "nowrap" }}
+                    >
+                      {ours ? formatPrice(priceCents) : `$${r.low} to $${r.high}`}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mono" style={{ fontSize: 11, color: "var(--muted)", margin: "10px 0 0", lineHeight: 1.6 }}>
+        Typical ranges: {FOR_SCALE_SOURCE} Ours is before any sales tax.
+      </p>
+    </figure>
+  );
+}
+
+// The short lines on the plan card. Each must stay true of every report sold:
+// they shorten REPORT.includes in src/lib/payments/catalog.ts, which is the
+// full, contract version shown on /report/buy and in the Terms.
+const FIELD_KIT_LINES = [
+  "Flood, heat, ground movement and wind, modelled for the streets around the house",
+  "The house report, with the evidence and range behind every finding",
+  "An atlas that opens with no internet, print-ready maps and the data files",
+  "Free corrections for good, and 12 months of updates",
+  "A year of Storm Ahead, free",
+];
 
 // The four plans (Kyle, 25 Nov 2026): the SPARC Labs Field Kit report;
 // Storm Ahead ("first year free with report, and then 79 a year", price shown
 // here); and, marked coming soon, Storm Ahead with an Acorn sensor and the
 // Field Kit with an Acorn. No sensor price: nothing is built yet.
-function Plans({ price, deliveryDays, includes }: { price?: string; deliveryDays?: number; includes?: string[] }) {
+function Plans({ price, deliveryDays, rush }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number } }) {
   return (
     <div className="plans">
       <div className="plan plan-main">
@@ -62,18 +139,25 @@ function Plans({ price, deliveryDays, includes }: { price?: string; deliveryDays
         {price ? (
           <div className="plan-price">
             {price}
-            <small>once</small>
+            <small>once, plus any sales tax</small>
           </div>
         ) : null}
         <ul>
-          {(includes ?? ["The house report, the offline atlas and maps to print", "Flood, heat, ground movement and wind for the neighbourhood around the house"]).slice(0, 4).map((w) => (
-            <li key={w}>{w.split(":")[0]}</li>
+          {FIELD_KIT_LINES.map((w) => (
+            <li key={w}>{w}</li>
           ))}
-          <li>A year of Storm Ahead, free</li>
         </ul>
         {deliveryDays ? (
           <p style={{ fontSize: 13, color: "var(--ink-2)", lineHeight: 1.55, margin: 0 }}>
-            You pay when it is ready. If we cannot model your place, or it is not ready within {deliveryDays} working days and you cancel, you pay nothing.
+            Ready within {deliveryDays} working days. You pay when it is ready, and nothing if we cannot model your
+            place or you cancel because we are late. If it is materially wrong about what it describes, we refund it in
+            full.
+          </p>
+        ) : null}
+        {rush ? (
+          <p style={{ fontSize: 13, color: "var(--ink-2)", lineHeight: 1.55, margin: 0 }}>
+            <strong>Short inspection window?</strong> Rush it: within {rush.days} working days for {rush.price} more,
+            charged only if we make it.
           </p>
         ) : null}
         <div className="plan-go row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -142,12 +226,16 @@ function OnSale() {
         accent="var(--amber)"
       />
       <Section kicker="plans" title="One report for the house. Storm Ahead to keep watching it.">
-        <Plans price={formatPrice(REPORT.priceCents)} deliveryDays={REPORT.deliveryDays} includes={REPORT.includes} />
+        <Plans
+          price={formatPrice(REPORT.priceCents)}
+          deliveryDays={REPORT.deliveryDays}
+          rush={rushEnabled() ? { price: formatPrice(RUSH.priceCents), days: RUSH.workingDays } : undefined}
+        />
         <p style={{ marginTop: 20, fontSize: 14, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760 }}>
           The public record for any US address stays free, with no account: FEMA flood zones, claims nearby, storm
           tracks, sinkholes and more. <Link href="/map">Look up a home</Link>.
         </p>
-        <p style={{ marginTop: 8, fontSize: 14, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760 }}>{FOR_SCALE}</p>
+        <ForScale priceCents={REPORT.priceCents} />
       </Section>
 
       <Section sunken kicker="what it is not" title="Said before you pay, not after.">
@@ -175,7 +263,7 @@ function NotOnSale() {
       <PageHero
         kicker="pricing · by invitation"
         title="The public record is free. The SPARC Labs Field Kit is paid."
-        lead="Looking up what is on record costs nothing and needs no account. Our own models, run for one house, are the paid part. Reports are by invitation while we open, and the report's price is given to you in writing."
+        lead="Looking up what is on record costs nothing and needs no account. Our own models, run for one house, are the paid part. Reports are by invitation while we open, and the price is given to you in writing."
         accent="var(--amber)"
       />
 
@@ -183,45 +271,24 @@ function NotOnSale() {
         <Plans />
       </Section>
 
-      <Section sunken kicker="today" title="A report, run by hand.">
+      <Section sunken kicker="by invitation" title="Ask for an invitation.">
         <p style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760, margin: "0 0 20px" }}>
-          Until the models are on the site, a report is something we run ourselves when someone asks. Tell
-          us the place and what you are trying to decide. We will say what we can and cannot model there
-          before anything is agreed, and any price is given in writing, individually.
+          We are opening to a few buyers a week, so every report gets our full attention. Tell us the address and
+          your inspection deadline. We check that our models cover the place before anything is agreed, and the
+          price and delivery date are given to you in writing. You pay only when the report is ready.
         </p>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
           <Link href="/start" className="btn btn-accent">
-            Get a report or run it yourself <span className="arrow">→</span>
+            Ask for a report <span className="arrow">→</span>
           </Link>
-          <Link href="/models" className="btn">
-            How the models work
+          <Link href="/report/sample" className="btn">
+            See a sample report
           </Link>
         </div>
         <p className="mono" style={{ marginTop: 18, fontSize: 11, color: "var(--muted)" }}>
           or email {EMAIL_PRIMARY}
         </p>
       </Section>
-
-      <Section kicker="before we charge for anything" title="What we will publish first.">
-        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 12, maxWidth: 760 }}>
-          {BEFORE_WE_CHARGE.map((item, i) => (
-            <li key={i} style={{ display: "flex", gap: 12, fontSize: 15, lineHeight: 1.6, color: "var(--ink-2)" }}>
-              {/* --amber as a text colour is 2.27:1 on paper, below every
-                  threshold. Darkened variant, same hue. */}
-              <span className="mono" style={{ color: "var(--amber-ink)", fontWeight: 700, marginTop: 2 }}>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <p style={{ marginTop: 22, fontSize: 14, lineHeight: 1.7, color: "var(--muted)", maxWidth: 760 }}>
-          Until all four exist, the report itself carries no public price. No support commitment, response time or
-          discount is offered either. The <Link href="/terms">Terms of Service</Link> state the licence
-          position as it stands.
-        </p>
-      </Section>
-
       </main>
 
       <Footer />

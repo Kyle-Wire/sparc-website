@@ -3,7 +3,9 @@
  * account pages and the Terms all read this file, so a price or a promise is
  * written once.
  *
- * PRICE: $149, Kyle's decision (pricing thread, 22 November 2026). The figure
+ * PRICE: $199, Kyle's decision (decision card, thread "Rethink pricing and
+ * automate delivery", 29 November 2026; was $149 from 22 November). The
+ * first 12 months of the home record are included. The figure
  * here must equal the report's Price in Stripe (STRIPE_PRICE_REPORT): the
  * deliver step refuses to charge if they differ. The buyer is charged when the
  * report is ready, plus sales tax (Kyle, 22 November 2026; migration 0008).
@@ -50,7 +52,7 @@ export const REPORT: Product = {
   // Field Kit. Always with the house name in front, never bare "FieldKit"
   // (FieldKit.org exists), and never for the home sensor.
   name: "The SPARC Labs Field Kit",
-  priceCents: 14900,
+  priceCents: 19900,
   currency: "USD",
   tagline: "Your house report, an atlas that opens with no internet, print-ready maps and a year of updates. Flood, heat, ground movement and wind around one house and its streets, in our models, with the receipts. Bought once.",
   includes: [
@@ -65,13 +67,53 @@ export const REPORT: Product = {
   isNot: [
     "Not an engineering survey, a home inspection, an elevation certificate or a flood determination",
     "Not a forecast: it shows what the models show in the storms and hot spells run, not what will happen",
-    "No dollar figures: no expected loss, no premiums, no payback",
+    "No yearly expected loss, payback or insurance quote: the only dollar figures are repair-cost ranges for each storm modelled and what similar homes pay for flood insurance, from FEMA's records, never a quote for this house",
     "Not checked at your house: no model result is compared with a measurement there, and the report says so once, at the back",
-    "Nothing about the basement, the first floor or indoor temperature",
+    "Nothing about indoor temperature, and the basement and first floor only as you describe them to us",
     "No figure without its range; a check that failed at your place, or another open problem with a figure, is noted beside it",
   ],
-  deliveryDays: 10,
+  // Kyle, 29 November 2026 (decision card, thread "Set turnaround promise and
+  // buyer emails"): 5 working days, down from 10. Buyers usually have 7 to 10
+  // calendar days to inspect (Pennsylvania's standard form: 10 when left
+  // blank), and 10 working days is two calendar weeks.
+  deliveryDays: 5,
 };
+
+/**
+ * Rush: the report within 2 working days for $99 more (Kyle, 29 November
+ * 2026). At most RUSH.weeklyCap rush orders in any seven days, because a rush
+ * jumps the queue for the GPU and for the person who reads every report. The
+ * fee is charged only if the report is delivered on or before the rush date;
+ * if we are late, it is dropped without the buyer asking (rushFeeCents below).
+ *
+ * Off unless RUSH_ENABLED is "true" and STRIPE_PRICE_RUSH names a Stripe
+ * Price of exactly RUSH.priceCents: the deliver step refuses to charge a rush
+ * fee the catalogue and Stripe disagree on.
+ */
+export const RUSH = {
+  priceCents: 9900,
+  workingDays: 2,
+  weeklyCap: 2,
+  reference: "home-report-rush",
+} as const;
+
+export function rushEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.RUSH_ENABLED === "true" && Boolean(env.STRIPE_PRICE_RUSH);
+}
+
+/** Working days promised for an order. */
+export function promiseDays(rush: boolean | null | undefined): number {
+  return rush ? RUSH.workingDays : REPORT.deliveryDays;
+}
+
+/**
+ * The rush fee to charge at delivery: the full fee when the report is ready
+ * on or before the rush date (both "YYYY-MM-DD" in US Eastern), else nothing.
+ */
+export function rushFeeCents(rush: boolean | null | undefined, promisedBy: string, deliveredOn: string): number {
+  if (!rush) return 0;
+  return deliveredOn <= promisedBy ? RUSH.priceCents : 0;
+}
 
 export const PRODUCTS: Record<ProductId, Product> = { "home-report": REPORT };
 
@@ -141,7 +183,7 @@ export function mayOrder(email: string | null | undefined, env: Record<string, s
  */
 export const AGREE_STATEMENT =
   "I have read what the report is and is not. It is a screening report, not an engineering survey, and none of its model results has been checked against a measurement at the house.";
-export const REPORT_TERMS_VERSION = "2026-11-23c-draft";
+export const REPORT_TERMS_VERSION = "2026-11-29c-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

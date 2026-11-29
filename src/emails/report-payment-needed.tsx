@@ -11,7 +11,7 @@ import { COMPANY } from "@/lib/brand";
 
 export interface ReportPaymentNeededProps {
   address: string;
-  /** The price before any sales tax, e.g. "$149". */
+  /** The price before any sales tax, e.g. "$199". */
   amount: string;
   /** The card's own reason, e.g. "Your card has insufficient funds." */
   reason: string;

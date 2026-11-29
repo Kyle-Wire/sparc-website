@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { REPORT, formatPrice } from "./catalog";
 import { apiBase, formEncode, isTestKey, parseEvent, payLinkBody, setupSessionBody, signPayload, signatureValid, stripe, STRIPE_VERSION } from "./stripe";
 
 const SECRET = "whsec_test_not_real";
@@ -137,7 +138,7 @@ test("the order's Checkout saves a card and charges nothing; the pay link charge
   assert.equal((setup.setup_intent_data as { metadata: Record<string, string> }).metadata.order_id, ORDER);
   const msg = (setup.custom_text as { submit: { message: string } }).submit.message;
   assert.match(msg, /Nothing is charged today/);
-  assert.match(msg, /\$149 plus any sales tax/);
+  assert.ok(msg.includes(`${formatPrice(REPORT.priceCents)} plus any sales tax`));
   assert.ok(msg.length <= 1200, "Stripe caps custom text at 1,200 characters");
   assert.equal(setup.line_items, undefined);
   assert.equal(setup.managed_payments, undefined);
@@ -146,6 +147,8 @@ test("the order's Checkout saves a card and charges nothing; the pay link charge
   assert.deepEqual(pay.automatic_tax, { enabled: true });
   assert.deepEqual(pay.line_items, [{ price: "price_123", quantity: 1 }]);
   assert.equal((pay.payment_intent_data as { metadata: Record<string, string> }).metadata.order_id, ORDER, "the payment names the order");
+  const at = payLinkBody({ orderId: ORDER, userId: "u-1", customerId: "cus_1", attempt: 1, successUrl: "https://s/ok", cancelUrl: "https://s/back" }, env, 1_000_000);
+  assert.equal(at.expires_at, 1_000_000 + 3600, "a pay link closes after an hour, so it cannot race a retried charge for a day");
 });
 
 test("form encoding nests the way Stripe reads it", () => {
@@ -196,7 +199,7 @@ test("createCheckout makes a customer, then a setup session, each with an idempo
 
 const chargeReq = { orderId: ORDER, userId: "u-1", customerId: "cus_1", setupId: "seti_1", attempt: 0 };
 const happy = (pi: (b: URLSearchParams) => [number, unknown]) => ({
-  "/v1/prices/": () => [200, { unit_amount: 14900, currency: "usd", product: { tax_code: "txcd_10000000" } }] as [number, unknown],
+  "/v1/prices/": () => [200, { unit_amount: REPORT.priceCents, currency: "usd", product: { tax_code: "txcd_10000000" } }] as [number, unknown],
   "/v1/setup_intents/": () => [200, { status: "succeeded", payment_method: "pm_1" }] as [number, unknown],
   "/v1/payment_methods/": () => [200, { billing_details: { address: { line1: "1 Main", city: "Philadelphia", state: "PA", postal_code: "19147", country: "US" } } }] as [number, unknown],
   "/v1/tax/calculations": () => [200, { id: "taxcalc_1", amount_total: 15790, tax_amount_exclusive: 890 }] as [number, unknown],
@@ -209,11 +212,13 @@ test("chargeSavedCard adds tax from the billing address and charges the saved ca
     const r = await stripe(env).chargeSavedCard(chargeReq);
     assert.deepEqual(r, { ok: true, paymentId: "pi_1", amountCents: 15790, taxCents: 890, currency: "USD", receiptUrl: "https://r/1", testMode: true });
     const tax = f.calls.find((c) => c.path === "/v1/tax/calculations")!.body;
-    assert.equal(tax.get("line_items[0][amount]"), "14900");
+    assert.equal(tax.get("line_items[0][amount]"), String(REPORT.priceCents));
     assert.equal(tax.get("line_items[0][tax_code]"), "txcd_10000000");
     assert.equal(tax.get("line_items[0][tax_behavior]"), "exclusive");
     assert.equal(tax.get("customer_details[address][postal_code]"), "19147");
     assert.equal(tax.get("customer_details[address_source]"), "billing");
+    assert.equal(f.calls.find((c) => c.path === "/v1/tax/calculations")!.h.get("idempotency-key"), `taxcalc-${ORDER}-0`,
+      "a rerun gets the same calculation, so the charge's idempotency key still matches");
     const pi = f.calls.find((c) => c.path === "/v1/payment_intents")!;
     assert.equal(pi.body.get("amount"), "15790");
     assert.equal(pi.body.get("off_session"), "true");
@@ -250,9 +255,9 @@ test("a bank asking the buyer to confirm is a failure the buyer fixes from their
 });
 
 test("nothing is charged when Stripe's price differs from the price shown, or the card has no billing address", async () => {
-  const wrong = fakeStripe({ ...happy(() => [200, {}]), "/v1/prices/": () => [200, { unit_amount: 19900, currency: "usd" }] });
+  const wrong = fakeStripe({ ...happy(() => [200, {}]), "/v1/prices/": () => [200, { unit_amount: REPORT.priceCents + 5000, currency: "usd" }] });
   try {
-    await assert.rejects(stripe(env).chargeSavedCard(chargeReq), /catalogue says 14900/);
+    await assert.rejects(stripe(env).chargeSavedCard(chargeReq), new RegExp(`catalogue says ${REPORT.priceCents}`));
     assert.equal(wrong.calls.some((c) => c.path === "/v1/payment_intents"), false);
   } finally {
     wrong.restore();
@@ -276,4 +281,47 @@ test("forgetCard detaches the card that the setup saved", async () => {
   } finally {
     f.restore();
   }
+});
+
+test("a rush delivered on time adds the $99 fee as a second taxed line, checked against Stripe's rush price", async () => {
+  const renv = { ...env, STRIPE_PRICE_RUSH: "price_rush" };
+  const f = fakeStripe({
+    "/v1/prices/price_rush": () => [200, { unit_amount: 9900, currency: "usd" }],
+    ...happy(() => [200, { id: "pi_9", status: "succeeded", amount: 26480, currency: "usd", latest_charge: { receipt_url: "https://r/9" } }]),
+    "/v1/tax/calculations": () => [200, { id: "taxcalc_9", amount_total: 26480, tax_amount_exclusive: 1680 }],
+  });
+  try {
+    const r = await stripe(renv).chargeSavedCard({ ...chargeReq, rushFeeCents: 9900 });
+    assert.ok(r.ok && r.amountCents === 26480 && r.taxCents === 1680);
+    const tax = f.calls.find((c) => c.path === "/v1/tax/calculations")!.body;
+    assert.equal(tax.get("line_items[0][amount]"), String(REPORT.priceCents));
+    assert.equal(tax.get("line_items[1][amount]"), "9900");
+    assert.equal(tax.get("line_items[1][reference]"), "home-report-rush");
+  } finally {
+    f.restore();
+  }
+  const wrong = fakeStripe({ "/v1/prices/price_rush": () => [200, { unit_amount: 4900, currency: "usd" }], ...happy(() => [200, {}]) });
+  try {
+    await assert.rejects(stripe(renv).chargeSavedCard({ ...chargeReq, rushFeeCents: 9900 }), /catalogue says 9900/);
+    assert.equal(wrong.calls.some((c) => c.path === "/v1/payment_intents"), false);
+  } finally {
+    wrong.restore();
+  }
+  // No rush fee (standard, or a late rush): one line, no rush price looked up.
+  const plain = fakeStripe(happy(() => [200, { id: "pi_1", status: "succeeded", amount: 15790, currency: "usd" }]));
+  try {
+    await stripe(renv).chargeSavedCard({ ...chargeReq, rushFeeCents: 0 });
+    assert.equal(plain.calls.find((c) => c.path === "/v1/tax/calculations")!.body.get("line_items[1][amount]"), null);
+  } finally {
+    plain.restore();
+  }
+});
+
+test("the pay link after a decline carries the rush line only when the fee is owed", () => {
+  const renv = { ...env, STRIPE_PRICE_RUSH: "price_rush" };
+  const base = { orderId: ORDER, userId: "u-1", customerId: "cus_1", attempt: 1, successUrl: "https://s/ok", cancelUrl: "https://s/back" };
+  const owed = payLinkBody({ ...base, rushFeeCents: 9900 }, renv) as { line_items: { price: string }[] };
+  assert.deepEqual(owed.line_items.map((l) => l.price), ["price_123", "price_rush"]);
+  const late = payLinkBody({ ...base, rushFeeCents: 0 }, renv) as { line_items: { price: string }[] };
+  assert.deepEqual(late.line_items.map((l) => l.price), ["price_123"]);
 });

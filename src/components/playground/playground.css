@@ -1,0 +1,48 @@
+/* The home playground. Tokens from src/styles/tokens.css; cards from house.css. */
+.pg { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.pg-side { display: grid; gap: 12px; position: sticky; top: 12px; }
+.pg-hint { font-size: 13.5px; color: var(--ink-2); margin: 6px 0 10px; line-height: 1.5; }
+.pg-projects { list-style: none; margin: 4px 0 0; padding: 0; }
+.pg-projects li { border-top: 1px solid var(--paper-2); }
+.pg-projects li:first-child { border-top: 0; }
+.pg-projects label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
+.pg-projects input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ink); flex: none; }
+.pg-projects b { display: block; font-size: 14.5px; }
+.pg-projects small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.pg-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pg-chips span { font: 500 9.5px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid currentColor; padding: 1px 5px; }
+.pg-main { display: grid; gap: 12px; min-width: 0; }
+.pg-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pg-tile { text-align: left; background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--c); padding: 10px 12px; font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; display: grid; gap: 4px; min-width: 0; }
+.pg-tile .kicker { color: var(--c); }
+.pg-tile[aria-selected="true"] { background: var(--paper); box-shadow: inset 0 -3px 0 var(--c); color: var(--ink); font-weight: 600; }
+.pg-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pg-panel { background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--c); padding: 16px 20px 20px; min-width: 0; }
+.pg-ran { margin: 0; font-size: 14px; color: var(--ink-2); }
+.pg-ran .kicker { color: var(--c); margin-right: 8px; }
+.pg-chart { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--paper-2); }
+.pg-chart figcaption { display: grid; gap: 2px; }
+.pg-chart figcaption b { font-size: 17px; letter-spacing: -0.01em; }
+.pg-chart .mono { font: 11px var(--font-mono); color: var(--muted); }
+.pg-svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.pg-tick { font: 11px var(--font-mono); fill: var(--muted); }
+.pg-name { font-size: 12.5px; font-weight: 650; }
+.pg-waiting { background: #fffaf0; border-left: 4px solid var(--amber-ink); padding: 8px 12px; font-size: 13.5px; margin: 10px 0 0; }
+.pg-notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.pg-source { font: 10.5px var(--font-mono); color: var(--muted); margin: 8px 0 0; }
+.pg-ladder { margin-top: 8px; }
+.pg-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.pg-key i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.pg-row { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--paper-2); }
+.pg-case { font-size: 13px; }
+.pg-bars { display: grid; gap: 3px; }
+.pg-bar { display: flex; align-items: center; gap: 8px; height: 15px; }
+.pg-bar i { display: block; height: 11px; min-width: 2px; }
+.pg-bar span { font: 12px var(--font-mono); white-space: nowrap; }
+.pg-none { color: var(--muted); }
+.pg-lab { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--paper-2); }
+.pg-lab .hx-lab { grid-template-columns: 1fr; }
+.pg-lab h3 { margin: 0; font-size: 20px; }
+@media (max-width: 1100px) { .pg-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .pg { grid-template-columns: 1fr; } .pg-side { position: static; } .pg-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pg-row { grid-template-columns: 1fr; gap: 4px; } .pg-tile { padding: 8px 10px; font-size: 12.5px; } }

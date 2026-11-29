@@ -247,3 +247,39 @@ export function engineSource(FS: FSApi, W: WhatIfModel): LabSource {
     },
   };
 }
+
+// ---------------------------------------------------------------- the offline copy
+
+/** Stops for a lattice made from a buyer's own source: the storm sizes the study uses, five even stops for the rest. */
+export function defaultStops(params: LabParam[]): number[][] {
+  return params.map((p) =>
+    p.stops ? p.stops : p.key === "ari" ? [2, 5, 10, 25, 50, 100].filter((v) => v >= p.min && v <= p.max) : [0, 1, 2, 3, 4].map((k) => +(p.min + ((p.max - p.min) * k) / 4).toPrecision(4)),
+  );
+}
+
+/**
+ * Sweep a source over fixed stops into a Lattice, the answers-only form the
+ * offline playground carries. Made in the buyer's browser from their own
+ * engine, so the file they keep holds answers, not FloodSim's code.
+ */
+export function toLattice(src: LabSource, stops: number[][] = defaultStops(src.params)): Lattice {
+  const rows: number[][] = [];
+  const mm = (m: number) => Math.round(m * 1000);
+  const walk = (j: number, vals: number[]) => {
+    if (j === stops.length) {
+      const a = src.ask(vals);
+      rows.push([mm(a.wall.mid), mm(a.wall.lo), mm(a.wall.hi), mm(a.rear.mid), mm(a.rear.lo), mm(a.rear.hi), Math.round(a.lot.mid * 10), Math.round(a.lot.lo * 10), Math.round(a.lot.hi * 10), a.sure ? 1 : 0, mm(a.pm)]);
+      return;
+    }
+    for (const v of stops[j]) walk(j + 1, [...vals, v]);
+  };
+  walk(0, []);
+  const s = src.study;
+  return {
+    keys: src.params.map((p) => p.key),
+    stops,
+    rows,
+    without_mm: s.without ? [mm(s.without[0]), mm(s.without[1])] : null,
+    study: { runs: s.runs, test: s.test, worst_through_mm: mm(s.worstThrough), tol_mm: mm(s.tol), features_m2: s.features, floodsim: s.floodsim },
+  };
+}

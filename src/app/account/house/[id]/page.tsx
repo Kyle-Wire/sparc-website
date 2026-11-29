@@ -78,6 +78,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
             {downloads.map((d) => (
               <li key={d.label}><a href={d.href}>{d.label}</a></li>
             ))}
+            <li><Link href={`/account/house/${id}/share` as Route}>Share it with your partner, agent or insurer</Link></li>
           </ul>
         </div>
       </div>
@@ -92,6 +93,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
       storm={storm}
       updates={updateLines(order.delivered_at)}
       planKey={planKey(id)}
+      shareHref={`/account/house/${id}/share`}
     />
   );
 }

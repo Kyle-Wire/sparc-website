@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SiteAnalytics } from "@/components/system/SiteAnalytics";
 import "../styles/globals.css";
 import "../styles/cabinet.css";
 import "../styles/quiet.css";
@@ -58,8 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Mist />
         {children}
         <CookieNotice />
-        <Analytics />
-        <SpeedInsights />
+        <SiteAnalytics />
       </body>
     </html>
   );

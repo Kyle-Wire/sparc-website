@@ -7,6 +7,7 @@ const TABS: { key: string; href: string; label: string }[] = [
   { key: "house", href: "/example/account", label: "Your house" },
   { key: "lab", href: "/example/account/lab", label: "What-if lab" },
   { key: "building", href: "/example/account?view=building", label: "While it’s built" },
+  { key: "share", href: "/example/account?view=share", label: "Sharing" },
   { key: "profile", href: "/example/account?view=profile", label: "Profile" },
 ];
 

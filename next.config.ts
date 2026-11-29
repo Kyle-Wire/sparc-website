@@ -62,6 +62,16 @@ const config: NextConfig = {
         ],
       },
       {
+        // Shared report links (src/lib/share/): the token is the key, so it
+        // must not leak in a Referer header, a cache or a search index.
+        source: "/s/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         source: "/api/account/:path*",
         headers: [
           { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate, max-age=0" },

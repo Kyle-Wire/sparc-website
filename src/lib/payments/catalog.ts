@@ -70,8 +70,48 @@ export const REPORT: Product = {
     "Nothing about the basement, the first floor or indoor temperature",
     "No figure without its range; a check that failed at your place, or another open problem with a figure, is noted beside it",
   ],
-  deliveryDays: 10,
+  // Kyle, 29 November 2026 (decision card, thread "Set turnaround promise and
+  // buyer emails"): 5 working days, down from 10. Buyers usually have 7 to 10
+  // calendar days to inspect (Pennsylvania's standard form: 10 when left
+  // blank), and 10 working days is two calendar weeks.
+  deliveryDays: 5,
 };
+
+/**
+ * Rush: the report within 2 working days for $99 more (Kyle, 29 November
+ * 2026). At most RUSH.weeklyCap rush orders in any seven days, because a rush
+ * jumps the queue for the GPU and for the person who reads every report. The
+ * fee is charged only if the report is delivered on or before the rush date;
+ * if we are late, it is dropped without the buyer asking (rushFeeCents below).
+ *
+ * Off unless RUSH_ENABLED is "true" and STRIPE_PRICE_RUSH names a Stripe
+ * Price of exactly RUSH.priceCents: the deliver step refuses to charge a rush
+ * fee the catalogue and Stripe disagree on.
+ */
+export const RUSH = {
+  priceCents: 9900,
+  workingDays: 2,
+  weeklyCap: 2,
+  reference: "home-report-rush",
+} as const;
+
+export function rushEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.RUSH_ENABLED === "true" && Boolean(env.STRIPE_PRICE_RUSH);
+}
+
+/** Working days promised for an order. */
+export function promiseDays(rush: boolean | null | undefined): number {
+  return rush ? RUSH.workingDays : REPORT.deliveryDays;
+}
+
+/**
+ * The rush fee to charge at delivery: the full fee when the report is ready
+ * on or before the rush date (both "YYYY-MM-DD" in US Eastern), else nothing.
+ */
+export function rushFeeCents(rush: boolean | null | undefined, promisedBy: string, deliveredOn: string): number {
+  if (!rush) return 0;
+  return deliveredOn <= promisedBy ? RUSH.priceCents : 0;
+}
 
 export const PRODUCTS: Record<ProductId, Product> = { "home-report": REPORT };
 
@@ -141,7 +181,7 @@ export function mayOrder(email: string | null | undefined, env: Record<string, s
  */
 export const AGREE_STATEMENT =
   "I have read what the report is and is not. It is a screening report, not an engineering survey, and none of its model results has been checked against a measurement at the house.";
-export const REPORT_TERMS_VERSION = "2026-11-23c-draft";
+export const REPORT_TERMS_VERSION = "2026-11-29-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

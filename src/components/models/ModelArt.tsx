@@ -12,25 +12,39 @@
 import * as React from "react";
 import type { ModelSlug } from "@/lib/model-pages";
 
-/* ---------------- the model scenes: Kyle's drawings ----------------
- * Kyle (25 Nov 2026): "crop these images and use them … we don't need animations for
- * each model … I might replace later." Cropped from his sheet (project files
- * site/art-incoming/kyle-models-sheet-2026-11-25.jpg) into public/models/<slug>.jpg.
- * The words are part of the drawings, so the alt text repeats what each one shows. */
-const MODEL_IMAGES: Record<ModelSlug, { src: string; w: number; h: number; alt: string }> = {
-  flood: { src: "/models/flood.jpg", w: 575, h: 202, alt: "Drawing: rain falls on houses along a slope; the water runs downhill and floods the low ground at the bottom." },
-  heat: { src: "/models/heat.jpg", w: 575, h: 202, alt: "Drawing: by day the sun heats the ground and heat rises off it; at night the ground and buildings give that heat back to the sky." },
-  ground: { src: "/models/ground.jpg", w: 575, h: 203, alt: "Drawing: a satellite measures the ground under a house by radar, with a GPS post nearby and a layer below that is sinking." },
-  wind: { src: "/models/wind.jpg", w: 575, h: 203, alt: "Drawing: severe wind bends a tree and blows between two tall buildings, past a house, toward a sheltered yard behind a wall." },
-  wildfire: { src: "/models/wildfire.jpg", w: 575, h: 188, alt: "Drawing: a fire front burns through a forest on a hill, its smoke and embers blowing toward a house beyond a fence." },
-  hurricane: { src: "/models/hurricane.jpg", w: 575, h: 188, alt: "Drawing: a hurricane spiral over the ocean and the dashed path it takes toward the coast." },
-  bristlecone: { src: "/models/bristlecone.jpg", w: 575, h: 192, alt: "Drawing: the cross-section of an ancient bristlecone pine, its rings counting back two thousand years, with a fire scar and dense growth." },
+import { ModelScene } from "./ModelScene";
+
+/* ---------------- the model scenes ----------------
+ * Each model shows a small live scene (src/lib/model-scenes/engine.ts), drawn
+ * from the same kind of physics the model uses on one made-up block of row
+ * houses. Kyle (29 Nov 2026) will replace these with his own pictures.
+ *
+ * TO USE YOUR OWN PICTURE for a model: put it in public/models/ and add a line
+ * to MODEL_IMAGES below, e.g.
+ *   flood: { src: "/models/flood-new.jpg", w: 1600, h: 560 },
+ * A model with a line shows the picture; a model without one shows its scene.
+ * Any size works: it fills the frame's width and keeps its own shape.
+ * (Kyle's 25 Nov drawings stay in public/models/<slug>.jpg if he wants one back.) */
+const MODEL_IMAGES: Partial<Record<ModelSlug, { src: string; w: number; h: number }>> = {};
+
+/* What each scene shows, in words, for screen readers and for any picture that replaces it. */
+const MODEL_ALT: Record<ModelSlug, string> = {
+  flood: "Illustration: rain falls on a sloping block of row houses; streaks of runoff flow downhill and water pools, deepest in the low corner.",
+  heat: "Illustration: a block of row houses through a day and a night. By day paving and roofs warm while tree shade stays cooler and shadows swing with the sun; at night the dense blocks hold their heat.",
+  ground: "Illustration: a radar pass from orbit sweeps across a block and paints bands of colour where the ground moves; the bands crowd together over a patch that is sinking faster.",
+  wind: "Illustration: wind blows from the west through a block of row houses; it speeds up down the open streets and goes calm in the sheltered yards behind the buildings.",
+  wildfire: "Illustration: a fire front burns east through a forest toward a row of houses; embers blow ahead of it and start small fires in the yards.",
+  hurricane: "Illustration: a hurricane seen from above, its cloud spinning around a clear eye, moves along its track toward the coast.",
+  bristlecone: "Illustration: the growth rings of an ancient bristlecone pine, laid down one by one with a fire scar, then read one at a time by a sweeping line.",
 };
 
-export function ModelArt({ slug }: { slug: ModelSlug }) {
-  const m = MODEL_IMAGES[slug];
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={m.src} width={m.w} height={m.h} alt={m.alt} className="model-art model-art-img" loading="lazy" decoding="async" />;
+export function ModelArt({ slug, mode = "hover" }: { slug: ModelSlug; mode?: "hover" | "auto" }) {
+  const img = MODEL_IMAGES[slug];
+  if (img) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={img.src} width={img.w} height={img.h} alt={MODEL_ALT[slug]} className="model-art model-art-img" loading="lazy" decoding="async" />;
+  }
+  return <ModelScene slug={slug} label={MODEL_ALT[slug]} mode={mode} />;
 }
 
 /* ---------------- Storm Ahead: the five stages ---------------- */

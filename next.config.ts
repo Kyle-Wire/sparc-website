@@ -16,7 +16,7 @@ const CSP = [
   // library fetches tiles itself, so they are connect-src, not img-src. Add a
   // host here only for a published public layer; see the source table in
   // docs/design/site-redesign-brief.md.
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.lemonsqueezy.com " +
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co " +
     "https://basemap.nationalmap.gov https://hazards.fema.gov https://coast.noaa.gov https://www.mrlc.gov " +
     "https://tiles.arcgis.com https://earthquake.usgs.gov",
   // The map library runs its tile worker from a blob it builds itself.
@@ -25,7 +25,7 @@ const CSP = [
   "base-uri 'self'",
   // The house report's checkout is Stripe's hosted page: the order form posts
   // to /api/reports/order, which redirects there (docs/payments.md).
-  "form-action 'self' https://checkout.stripe.com https://*.lemonsqueezy.com",
+  "form-action 'self' https://checkout.stripe.com",
   "object-src 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
@@ -69,6 +69,21 @@ const config: NextConfig = {
           { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
+        // Report downloads answer with a short-lived signed URL; house data is the buyer's own.
+        source: "/api/reports/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        source: "/api/house/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
       {

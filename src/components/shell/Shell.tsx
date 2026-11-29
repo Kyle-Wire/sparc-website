@@ -109,6 +109,7 @@ export function Footer() {
             <Link href="/pricing">Pricing</Link>
             <Link href="/faq">Questions</Link>
             <Link href="/next-steps">After your report</Link>
+            <Link href="/partners">For agents and inspectors</Link>
           </div>
           <div>
             <h2 className="foot-h">Company</h2>

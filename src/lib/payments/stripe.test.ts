@@ -146,6 +146,8 @@ test("the order's Checkout saves a card and charges nothing; the pay link charge
   assert.deepEqual(pay.automatic_tax, { enabled: true });
   assert.deepEqual(pay.line_items, [{ price: "price_123", quantity: 1 }]);
   assert.equal((pay.payment_intent_data as { metadata: Record<string, string> }).metadata.order_id, ORDER, "the payment names the order");
+  const at = payLinkBody({ orderId: ORDER, userId: "u-1", customerId: "cus_1", attempt: 1, successUrl: "https://s/ok", cancelUrl: "https://s/back" }, env, 1_000_000);
+  assert.equal(at.expires_at, 1_000_000 + 3600, "a pay link closes after an hour, so it cannot race a retried charge for a day");
 });
 
 test("form encoding nests the way Stripe reads it", () => {
@@ -214,6 +216,8 @@ test("chargeSavedCard adds tax from the billing address and charges the saved ca
     assert.equal(tax.get("line_items[0][tax_behavior]"), "exclusive");
     assert.equal(tax.get("customer_details[address][postal_code]"), "19147");
     assert.equal(tax.get("customer_details[address_source]"), "billing");
+    assert.equal(f.calls.find((c) => c.path === "/v1/tax/calculations")!.h.get("idempotency-key"), `taxcalc-${ORDER}-0`,
+      "a rerun gets the same calculation, so the charge's idempotency key still matches");
     const pi = f.calls.find((c) => c.path === "/v1/payment_intents")!;
     assert.equal(pi.body.get("amount"), "15790");
     assert.equal(pi.body.get("off_session"), "true");

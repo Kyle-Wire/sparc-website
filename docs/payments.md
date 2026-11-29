@@ -39,7 +39,7 @@ What the code refuses, each with a test: a forged or stale signature (400); a re
    - **Tax:** Settings → Tax: add the business address (head office) and turn Stripe Tax on. Registrations come later, with an accountant; until we register somewhere, Stripe Tax calculates no tax there.
    - **Product catalogue → Add product:** "The house report", one-off price **$149.00 USD**, and a tax code. Ask the accountant which code fits a hand-made report delivered as a PDF; `txcd_10000000` (General - Electronically Supplied Services) is Stripe's general one. Copy the **price id** (`price_…`).
    - **Developers → API keys:** copy the **secret key** (`sk_test_…`).
-   - **Developers → Webhooks → Add endpoint:** `https://<your preview URL>/api/stripe/webhook` (later `https://sparclabs.co/api/stripe/webhook`), API version `2026-04-22.dahlia`, events `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`. Copy its **signing secret** (`whsec_…`).
+   - **Developers → Webhooks → Add endpoint:** `https://<your preview URL>/api/stripe/webhook` (later `https://sparclabs.co/api/stripe/webhook`), API version `2026-04-22.dahlia`, events `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated` (the dispute events since migration 0022: each lands on the order once, see [`operations.md`](operations.md)). Copy its **signing secret** (`whsec_…`).
 3. **Vercel → Settings → Environment Variables, Preview environment only:**
 
    | Name | Value |

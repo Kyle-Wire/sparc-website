@@ -30,15 +30,34 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!rl.ok) return back("error=cancel");
 
   // Read through the buyer's own session: row level security returns only their rows.
-  const { data: o } = await supabase
+  const { data: mine } = await supabase
     .from("report_orders")
-    .select("id,user_id,status,provider_setup_id")
+    .select("id,user_id,status")
     .eq("id", id)
-    .maybeSingle<{ id: string; user_id: string; status: string; provider_setup_id: string | null }>();
-  if (!o || o.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (!mayCancel(o.status)) return back("error=cancel-late");
+    .maybeSingle<{ id: string; user_id: string; status: string }>();
+  if (!mine || mine.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (!mayCancel(mine.status)) return back("error=cancel-late");
 
+  // The provider's ids are for the server only (migration 0022).
   const admin = createSupabaseAdminClient();
+  const { data: o } = await admin
+    .from("report_orders")
+    .select("id,status,provider_setup_id,pay_session_id")
+    .eq("id", mine.id)
+    .maybeSingle<{ id: string; status: string; provider_setup_id: string | null; pay_session_id: string | null }>();
+  if (!o) return NextResponse.json({ error: "not found" }, { status: 404 });
+
+  // An open pay link could still take money after the cancel (W2): close it
+  // first. If it was paid in the meantime, the order is not cancelled.
+  if (o.pay_session_id) {
+    try {
+      if ((await paymentProvider().expireSession(o.pay_session_id)) === "complete") return back("error=cancel-late");
+    } catch (err) {
+      console.error("[reports/cancel] pay link not closed:", err);
+      return back("error=cancel");
+    }
+  }
+
   const { data: moved, error } = await admin.rpc("advance_report_order", {
     p_order_id: o.id,
     p_to: "cancelled",

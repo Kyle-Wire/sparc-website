@@ -4,7 +4,7 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
-import { capacity, openInvite } from "@/lib/payments/capacity";
+import { capacity, claimPlace, countsTestOrders, openInvite } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
 import { PARTNER_COOKIE } from "@/lib/partners/rules";
@@ -87,12 +87,22 @@ export async function POST(req: NextRequest) {
       house_facts: input.houseFacts,
       partner_id: partner?.id ?? null,
       share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
+      // Known now from the keys, so a test order never fills a live week
+      // (migration 0022). card_saved confirms it from Stripe's event.
+      test_mode: countsTestOrders(),
     })
     .select("id")
     .single<{ id: string }>();
   if (error || !order) {
     console.error("[reports/order] insert failed:", error);
     return back("checkout", input.placeSlug);
+  }
+
+  // Take the place under the lock (W18): two buyers at the last place cannot
+  // both get it. An invite's place is already held.
+  if (!(await claimPlace(admin, order.id, { skipCap: !!invite }))) {
+    await admin.from("report_orders").update({ status: "abandoned", updated_at: new Date().toISOString() }).eq("id", order.id);
+    return back("full", input.placeSlug);
   }
 
   // Tie the order to the invite, so the held place and the order are not both

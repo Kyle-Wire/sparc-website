@@ -47,12 +47,12 @@ export interface ChargeRequest {
 }
 
 export type ChargeResult =
-  | { ok: true; paymentId: string; amountCents: number; taxCents: number; currency: string; receiptUrl: string | null; testMode: boolean }
+  | { ok: true; paymentId: string; amountCents: number; taxCents: number; currency: string; receiptUrl: string | null; testMode: boolean; alreadyPaid?: boolean }
   | { ok: false; paymentId: string | null; error: string; code: string | null; testMode: boolean };
 
 /** A verified provider event, reduced to what the order needs. */
 export interface PaymentEvent {
-  kind: "card_saved" | "order_paid" | "charge_failed" | "order_refunded" | "other";
+  kind: "card_saved" | "order_paid" | "charge_failed" | "order_refunded" | "partial_refund" | "dispute" | "other";
   /** Unique per event: a resend has the same key. */
   eventKey: string;
   eventName: string;
@@ -73,8 +73,28 @@ export interface PaymentEvent {
   /** card_saved: the provider's customer and the setup that saved the card. */
   customerId?: string | null;
   setupId?: string | null;
-  /** charge_failed: the reason, in words the buyer can read. */
+  /** charge_failed: the reason, in words the buyer can read. dispute: the dispute's state. */
   error?: string | null;
+}
+
+/** A payment Stripe already took for an order (found by searching its metadata). */
+export interface PaidPayment {
+  paymentId: string;
+  amountCents: number;
+  currency: string;
+  receiptUrl: string | null;
+  /** More than one means the buyer paid twice: a person refunds one. */
+  count: number;
+}
+
+export interface RefundRequest {
+  orderId: string;
+  paymentId: string;
+  /** Leave out for a full refund. */
+  amountCents?: number | null;
+  /** Counts this order's refunds, so a rerun never refunds twice. */
+  seq: number;
+  reason: string;
 }
 
 export interface PaymentProvider {
@@ -83,8 +103,16 @@ export interface PaymentProvider {
   configured(): boolean;
   /** A checkout page that saves the buyer's card without charging it. */
   createCheckout(req: CheckoutRequest): Promise<string>;
-  /** A checkout page that charges for a finished report. */
-  createPayLink(req: PayLinkRequest): Promise<string>;
+  /** A checkout page that charges for a finished report. Keep the session id: it is expired before any retry. */
+  createPayLink(req: PayLinkRequest): Promise<{ url: string; sessionId: string }>;
+  /** Close an open pay link. "complete" means it was already paid. */
+  expireSession(sessionId: string): Promise<"expired" | "complete">;
+  /** A succeeded payment for this order, if Stripe has one. Null when none (or the search failed). */
+  findPaidPayment(orderId: string): Promise<PaidPayment | null>;
+  /** Delete the order's customer (and so its saved card). By id, or found by the order's metadata. */
+  deleteCustomer(customerId: string | null, orderId?: string): Promise<boolean>;
+  /** Refund a payment, in full or in part. */
+  refund(req: RefundRequest): Promise<{ refundId: string; status: string; amountCents: number }>;
   /** Charge the saved card. Never throws for a decline: that is a result. */
   chargeSavedCard(req: ChargeRequest): Promise<ChargeResult>;
   /** Remove the saved card (after a cancel, or when we cannot make the report). */

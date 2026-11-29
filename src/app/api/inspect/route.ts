@@ -19,6 +19,8 @@ import { landslidesNear, nearestFault, soilAt } from "@/lib/place/ground";
 import { windFrequencyAt } from "@/lib/place/wind";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/require-same-origin";
+import { withinLimit } from "@/lib/request-count";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -34,6 +36,12 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return fail(403, "This request did not come from the site.");
   const limit = await checkRateLimit("apiWrite", `inspect:${clientIp(req)}`);
   if (!limit.ok) return fail(429, "Too many clicks at once. Wait a minute and try again.");
+  // The database counter holds even without Upstash (W9): eight upstream calls a click.
+  try {
+    if (!(await withinLimit(createSupabaseAdminClient(), "inspect", clientIp(req)))) return fail(429, "Too many clicks for now. Wait a few minutes and try again.");
+  } catch {
+    // Supabase not configured (local): no counter.
+  }
 
   let lat = NaN;
   let lon = NaN;

@@ -5,7 +5,7 @@ import { PasswordForm } from "./password-form";
 export const metadata = { title: "Choose a new password", robots: { index: false, follow: false } };
 
 // Reached from a reset link (/login/forgot), which signs the buyer in first,
-// or from the account page by anyone signed in. src/middleware.ts sends a
+// or from the account page by anyone signed in. src/proxy.ts sends a
 // visitor who is not signed in to /login.
 export default function PasswordPage() {
   return (

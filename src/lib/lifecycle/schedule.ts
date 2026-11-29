@@ -1,7 +1,7 @@
 /**
  * Which lifecycle emails an order is due, and when. Pure, so it is tested
  * without a clock or a database (schedule.test.ts). The sender
- * (src/lib/lifecycle/run.ts) reads orders and the email_log (migration 0015),
+ * (src/lib/lifecycle/run.ts) reads orders and the email_log (migration 0018),
  * asks this file what is due, and sends each key at most once.
  *
  * The buyer's emails, in order (thread "Set turnaround promise and buyer

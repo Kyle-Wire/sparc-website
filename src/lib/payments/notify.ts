@@ -44,7 +44,7 @@ interface OrderRow {
 
 const COLS = "id,user_id,address,amount_paid_cents,price_cents,currency,receipt_url,test_mode,needs_review,place_slug,status_note,charge_error,created_at,card_saved_at,inspection_deadline,rush,rush_fee_cents,delivered_at";
 
-/** Note a sent lifecycle email so nothing sends it twice (migration 0015). Best effort: before 0015 the table is missing. */
+/** Note a sent lifecycle email so nothing sends it twice (migration 0018). Best effort: before 0018 the table is missing. */
 export async function logEmail(db: Db, key: string, kind: string, o: { id: string; user_id: string; test_mode?: boolean | null }, providerId?: string) {
   const { error } = await db.from("email_log").insert({ key, kind, order_id: o.id, user_id: o.user_id, provider_id: providerId ?? null, test_mode: o.test_mode === true });
   if (error && error.code !== "23505") console.warn(`[email_log] ${key}: ${error.message}`);

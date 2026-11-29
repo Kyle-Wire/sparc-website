@@ -5,7 +5,7 @@ import { unsubscribeValid } from "@/lib/lifecycle/links";
 export const runtime = "nodejs";
 
 // Stops the check-in, referral and "updates end soon" emails
-// (profiles.email_lifecycle_opt_out, migration 0015). Two callers: the button
+// (profiles.email_lifecycle_opt_out, migration 0018). Two callers: the button
 // on /email/unsubscribe, and mail apps' one-click unsubscribe (RFC 8058),
 // which POST "List-Unsubscribe=One-Click" to the List-Unsubscribe URL. The
 // signed token is the authority, so no sign-in or origin check is needed:

@@ -243,7 +243,7 @@ async function main() {
     const up = await db.storage.from("reports").upload(path, bytes, { contentType: "application/pdf", upsert: true });
     if (up.error) throw up.error;
     console.log(`Uploaded ${basename(b)} (${bytes.length} bytes) to reports/${path}. It stays locked until paid.`);
-    // Rush (migration 0015): the fee is owed only when the report is ready on or
+    // Rush (migration 0018): the fee is owed only when the report is ready on or
     // before the rush date. Late, it is dropped, without the buyer asking.
     // Decided once, at the first deliver, and kept for retries and the pay link.
     let rushFee = 0;

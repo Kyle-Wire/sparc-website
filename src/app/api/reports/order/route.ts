@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       // The buyer's answers about the house (migrations 0010, 0011), in place of the
       // City assessor's record, which is not cleared for commercial use.
       house_facts: input.houseFacts,
-      // Rush (migration 0015). The fee is decided at delivery: charged when on time, dropped when late.
+      // Rush (migration 0018). The fee is decided at delivery: charged when on time, dropped when late.
       rush: input.rush,
     })
     .select("id")

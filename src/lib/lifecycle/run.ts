@@ -1,7 +1,7 @@
 /**
  * The lifecycle sender. Reads orders, asks schedule.ts what each is due,
  * builds each email and either lists it (dry run, the default) or sends it and
- * writes its key to email_log (migration 0015) so it never goes twice.
+ * writes its key to email_log (migration 0018) so it never goes twice.
  *
  * Run from scripts/lifecycle.ts (by hand, or by the order runner) or the
  * daily cron route (src/app/api/cron/lifecycle). Sending needs
@@ -163,7 +163,7 @@ export async function runLifecycle(db: SupabaseClient, opts: RunOpts = {}): Prom
   if (!orders?.length) return [];
 
   const { data: logged, error: logError } = await db.from("email_log").select("key").in("order_id", orders.map((o) => o.id));
-  if (logError) throw new Error(`email_log unreadable (is migration 0015 applied?): ${logError.message}`);
+  if (logError) throw new Error(`email_log unreadable (is migration 0018 applied?): ${logError.message}`);
   const sent = new Set((logged ?? []).map((r: { key: string }) => r.key));
 
   const out: Planned[] = [];

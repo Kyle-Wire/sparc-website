@@ -33,7 +33,7 @@ Why 5 and 2 are safe: the launch rehearsal built a modelled block's readings in 
 
 Rules the code enforces (`src/lib/lifecycle/schedule.ts`, tested in `schedule.test.ts`):
 
-- Each email goes **once**: its key is written to `email_log` (migration 0015) and the sender skips logged keys.
+- Each email goes **once**: its key is written to `email_log` (migration 0018) and the sender skips logged keys.
 - Each timed email has a **window** (feedback 7-21 days, check-in 30-44, referral 45-60, updates ending 335-350, late notice up to 14 days). Past it, it is never sent, so turning the sender on never floods old buyers.
 - A late notice waits for a working day, when a person can answer.
 - The referral ask carries **no reward and no per-buyer code** (RESPA treats an inspection as a settlement service; referral thread, legal/08 Q7) and no review ask (FTC 16 CFR 465). It links the plain sample page with campaign tags.
@@ -51,4 +51,4 @@ npx tsx scripts/render-lifecycle.ts [out-dir]          # every email with sample
 
 The daily cron (`vercel.json`, 14:00 UTC = 9 AM Eastern) calls `/api/cron/lifecycle` with `Authorization: Bearer $CRON_SECRET`. It is a dry run until `LIFECYCLE_SEND=true`, and mails the inbox (`WAITLIST_NOTIFY_EMAIL`) a summary of what was due.
 
-New settings: `EMAIL_LINK_SECRET` (32+ random characters), `CRON_SECRET`, `LIFECYCLE_SEND`, `RUSH_ENABLED`, `STRIPE_PRICE_RUSH`. Apply migration **0015** before or with the merge: the account page, order route and order emails read its columns.
+New settings: `EMAIL_LINK_SECRET` (32+ random characters), `CRON_SECRET`, `LIFECYCLE_SEND`, `RUSH_ENABLED`, `STRIPE_PRICE_RUSH`. Apply migration **0018** before or with the merge: the account page, order route and order emails read its columns.

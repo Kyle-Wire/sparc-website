@@ -123,3 +123,15 @@ test("the opt-in is only ever an explicit yes, and the block stays rounded", () 
   assert.deepEqual(checkLead({ email: "a@b.co", slug: "39.94312,-75.15701" }), { ok: false, error: "place" });
   assert.deepEqual(checkLead({ email: "nope", slug: "39.943,-75.157" }), { ok: false, error: "email" });
 });
+
+import { followUpFor, type LeadRow } from "./lead";
+
+test("the one follow-up goes only to someone who asked, once, when the answer is now yes", () => {
+  const row: LeadRow = { id: "1", email: "a@b.co", place_slug: "39.943,-75.157", verdict: "no", wants_updates: true, notified_at: null, unsubscribe_token: "t" };
+  assert.equal(followUpFor(row, true, "covered"), "now_covered");
+  assert.equal(followUpFor(row, false, "covered"), null);
+  assert.equal(followUpFor({ ...row, wants_updates: false }, true, "covered"), null);
+  assert.equal(followUpFor({ ...row, notified_at: "2026-12-01" }, true, "covered"), null);
+  assert.equal(followUpFor({ ...row, verdict: "yes" }, true, "covered"), null);
+  assert.equal(followUpFor({ ...row, verdict: "yes" }, true, "open"), "open");
+});

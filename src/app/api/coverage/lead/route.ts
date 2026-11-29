@@ -12,7 +12,7 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { SITE_URL } from "@/lib/brand";
 import { sendEmail } from "@/lib/email";
 import { checkCoverage } from "@/lib/coverage/check";
-import { checkLead, LEAD_ERRORS, UPDATES_CONSENT } from "@/lib/coverage/lead";
+import { checkLead, LEAD_ERRORS, NOTIFY_CONSENT, UPDATES_CONSENT } from "@/lib/coverage/lead";
 import { parsePlaceSlug } from "@/lib/place/coords";
 
 export const runtime = "nodejs";
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
           place_slug: lead.placeSlug,
           verdict: result.verdict,
           wants_updates: lead.wantsUpdates,
-          consent_text: lead.wantsUpdates ? UPDATES_CONSENT : null,
+          consent_text: lead.wantsUpdates ? (result.canOrder ? UPDATES_CONSENT : NOTIFY_CONSENT) : null,
           unsubscribed_at: null,
           notified_at: null,
           updated_at: new Date().toISOString(),

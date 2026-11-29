@@ -26,7 +26,7 @@ export interface CoverageCheckProps {
 }
 
 export const subject = (p?: CoverageCheckProps) =>
-  p?.canOrder ? `${COMPANY}: yes, we can make a report for your house` : `${COMPANY}: your address check`;
+  p?.canOrder ? `${COMPANY}: yes, we can model your house` : `${COMPANY}: we can't model your area yet`;
 
 export default function CoverageCheck(p: CoverageCheckProps) {
   return (
@@ -53,7 +53,9 @@ export default function CoverageCheck(p: CoverageCheckProps) {
       </Text>
       <Text style={{ margin: "0 0 14px", color: color.muted }}>
         {p.wantsUpdates
-          ? "You asked us to tell you when reports open to you, or when we can cover this place. We will send that one note, and nothing else."
+          ? p.canOrder
+            ? "You asked for one more note when reports open to you. We will send that, and nothing else."
+            : "We're working on it, and we'll write once when we can model this place. Nothing else."
           : "That is the only email this check sends."}{" "}
         <Link href={p.unsubscribeUrl}>Forget my email</Link>: one click, and we delete what we kept.
       </Text>

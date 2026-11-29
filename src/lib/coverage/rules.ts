@@ -244,21 +244,27 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
   const checked = [
     `Where: ${i.stateAbbr ? `${i.stateAbbr}, from the US Census Bureau` : "the address search's point"}`,
     `1 m lidar: ${i.lidar.answer === "not checked" ? "USGS did not answer" : i.lidar.answer === "yes" ? "USGS lists a survey here" : "USGS lists none here"}`,
-    `Already modelled: ${i.modelledPlace ? "yes" : "no"}`,
     `Ground relief across a square kilometre: ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
     `FEMA wildfire rating: ${i.wildfire?.rating ?? "not known"}`,
   ];
   const base = { where: i.where, teaser, checked };
 
+  // Kyle, 29 Nov 2026: say only "yes, we can model this" or "no, not yet,
+  // because of data limits; we're working on it and will reach out", and point
+  // a "no" to the free public record. Whether the place is already modelled
+  // stays internal (verdict "yes" vs "new_place") and is never shown.
+  const NO_NEXT =
+    "We're working on it. Leave your email below and we'll write when we can model it. Until then, the free public record for this block is yours to read.";
+
   if (!inLower48(i.point, i.stateAbbr)) {
     return {
       ...base,
       verdict: "no",
-      headline: "Not yet. We cover the lower 48 states.",
+      headline: "No, we can't model this area yet.",
       detail:
-        "Our flood model needs the national radar rain record and land cover map, and both stop at the lower 48. We would rather say so now than sell you a report we cannot make well.",
+        "It's a data limit: the national radar rain record and land cover map our flood model needs stop at the lower 48 states.",
       hazards: [],
-      timing: "Want to know if that changes? Tick the box under the email field below and we will write once if it does.",
+      timing: NO_NEXT,
       canOrder: false,
     };
   }
@@ -267,50 +273,37 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
     return {
       ...base,
       verdict: "no",
-      headline: "Not yet. We cannot model your street well enough.",
+      headline: "No, we can't model this area yet.",
       detail:
-        "USGS has no 1 m lidar survey here yet, and our flood model needs one to see the ground the way water does. USGS adds surveys every year; tick the box below and we will write once when one arrives here.",
+        "It's a data limit: USGS has no 1 m lidar survey here yet, and our flood model needs one to see the ground the way water does. USGS adds new surveys every year.",
       hazards: hazardLines(i, "out"),
-      timing: "The free block record still works here, and it is free.",
+      timing: NO_NEXT,
       canOrder: false,
     };
   }
 
   const hazards = hazardLines(i, "in");
+  const timing = `Ready within ${deliveryDays} working days, or you pay nothing.`;
   if (i.lidar.answer === "not checked") {
     return {
       ...base,
       verdict: "unknown",
-      headline: "Very likely. One check is waiting on USGS.",
+      headline: "Yes, we can very likely model this house.",
       detail:
-        "Everything we can check says yes, but the USGS lidar index did not answer just now. We confirm it before we start. If it is missing, we tell you and charge nothing.",
+        "Everything we checked says yes, but the USGS lidar index did not answer just now. We confirm it before we start. If it is missing, we tell you and charge nothing.",
       hazards,
-      timing: `Ready within ${deliveryDays} working days, or you pay nothing.`,
-      canOrder: true,
-    };
-  }
-
-  if (i.modelledPlace) {
-    return {
-      ...base,
-      verdict: "yes",
-      headline: "Yes. We have already modelled your neighbourhood.",
-      detail:
-        "The flood model of the streets around you is built and its storms are run, so your report starts from there and adds your house.",
-      hazards,
-      timing: `A shorter job for us. Ready within ${deliveryDays} working days, and usually sooner, or you pay nothing.`,
+      timing,
       canOrder: true,
     };
   }
 
   return {
     ...base,
-    verdict: "new_place",
-    headline: "Yes, we can make a report for this house.",
-    detail:
-      "Your neighbourhood is new to us, so we build its flood model first, from USGS lidar, building outlines and the storm record. That is a few hours of computing on our side, not yours.",
+    verdict: i.modelledPlace ? "yes" : "new_place",
+    headline: "Yes, we can model this house.",
+    detail: "The data our models need is all here: USGS lidar for the ground, building outlines, the storm record and satellite radar.",
     hazards,
-    timing: `Ready within ${deliveryDays} working days, or you pay nothing.`,
+    timing,
     canOrder: true,
   };
 }

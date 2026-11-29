@@ -7,6 +7,13 @@ import { parsePlaceSlug, placeSlug } from "../place/coords";
 export const UPDATES_CONSENT =
   "Also send me one note when reports open to me, or when you can cover this place. Nothing else.";
 
+/** Under the "tell me when you can model it" form on a "not yet". */
+export const NOTIFY_NOTE =
+  "One email now with this result, and one when we can model this place. We keep your email and the rounded block (never the street address); one click in either email deletes both.";
+
+/** Stored as the consent words for a "not yet" sign-up. */
+export const NOTIFY_CONSENT = "Tell me when you can model it (one note, nothing else).";
+
 export const SEND_RESULT_NOTE =
   "We send the result once. We keep your email and the rounded block (never the street address), and one click in the email deletes both.";
 
@@ -33,4 +40,27 @@ export function checkLead(body: unknown): { ok: true; value: LeadInput } | { ok:
   if (!p) return { ok: false, error: "place" };
   // Only an explicit true opts in; nothing is pre-ticked and nothing is assumed.
   return { ok: true, value: { email, placeSlug: placeSlug(p), wantsUpdates: b.updates === true } };
+}
+
+export interface LeadRow {
+  id: string;
+  email: string;
+  place_slug: string | null;
+  verdict: string | null;
+  wants_updates: boolean;
+  notified_at: string | null;
+  unsubscribe_token: string;
+}
+
+/**
+ * Whether a lead gets its one follow-up note now (scripts/coverage-notify.ts).
+ * Only someone who asked, only once, and only when the check now says yes:
+ *   "covered" (the default run): the block was a "no" and is now coverable.
+ *   "open" (run when reports open to everyone): anyone who asked, whose block
+ *   is coverable.
+ */
+export function followUpFor(row: LeadRow, canOrderNow: boolean, mode: "covered" | "open"): "now_covered" | "open" | null {
+  if (!row.wants_updates || row.notified_at || !row.place_slug || !canOrderNow) return null;
+  if (row.verdict === "no") return "now_covered";
+  return mode === "open" ? "open" : null;
 }

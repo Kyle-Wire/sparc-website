@@ -73,6 +73,10 @@ import CoverageCheck, {
   subject as coverageCheckSubject,
   type CoverageCheckProps,
 } from "@/emails/coverage-check";
+import CoverageNow, {
+  subject as coverageNowSubject,
+  type CoverageNowProps,
+} from "@/emails/coverage-now";
 import DemoRequestReceived, {
   subject as demoRequestReceivedSubject,
   type DemoRequestReceivedProps,
@@ -94,7 +98,8 @@ export type EmailTemplate =
   | { template: "report-updated"; props: ReportUpdatedProps }
   | { template: "report-waitlist-joined"; props: ReportWaitlistJoinedProps }
   | { template: "report-waitlist-invite"; props: ReportWaitlistInviteProps }
-  | { template: "coverage-check"; props: CoverageCheckProps };
+  | { template: "coverage-check"; props: CoverageCheckProps }
+  | { template: "coverage-now"; props: CoverageNowProps };
 
 type Registry = {
   [K in EmailTemplate as K["template"]]: {
@@ -164,6 +169,10 @@ const registry: Registry = {
   "coverage-check": {
     Component: CoverageCheck,
     subject: coverageCheckSubject,
+  },
+  "coverage-now": {
+    Component: CoverageNow,
+    subject: coverageNowSubject,
   },
 };
 

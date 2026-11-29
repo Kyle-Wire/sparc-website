@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 import type { CoverageResult } from "@/lib/coverage/rules";
-import { SEND_RESULT_NOTE, UPDATES_CONSENT } from "@/lib/coverage/lead";
+import { NOTIFY_NOTE, SEND_RESULT_NOTE, UPDATES_CONSENT } from "@/lib/coverage/lead";
 import { rememberPoint } from "@/components/place/place-point";
 
 type Answer = CoverageResult & { slug: string };
 
 const VERDICT_TAG: Record<CoverageResult["verdict"], string> = {
-  yes: "covered · already modelled",
-  new_place: "covered",
-  unknown: "very likely covered",
-  no: "not covered yet",
+  yes: "we can model this",
+  new_place: "we can model this",
+  unknown: "we can very likely model this",
+  no: "not yet · data limits",
 };
 
 const STATE_WORD = { in: "In the report", note: "In the report, with a note", out: "Not possible here yet" } as const;
@@ -174,16 +174,27 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
           <p className="cov-timing">{answer.timing}</p>
           <div className="cov-actions">
             {answer.canOrder ? (
-              <Link className="btn btn-accent" href={`/report/buy?place=${encodeURIComponent(answer.slug)}` as Route}>
-                Order the report <span className="arrow">→</span>
-              </Link>
-            ) : null}
-            <Link className={answer.canOrder ? "btn" : "btn btn-accent"} href="/report/sample">
-              Read a sample report
-            </Link>
-            <Link className="btn btn-ghost" href={`/place/${encodeURIComponent(answer.slug)}` as Route}>
-              Free block record
-            </Link>
+              <>
+                <Link className="btn btn-accent" href={`/report/buy?place=${encodeURIComponent(answer.slug)}` as Route}>
+                  Order the report <span className="arrow">→</span>
+                </Link>
+                <Link className="btn" href="/report/sample">
+                  Read a sample report
+                </Link>
+                <Link className="btn btn-ghost" href={`/place/${encodeURIComponent(answer.slug)}` as Route}>
+                  Free block record
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link className="btn btn-accent" href={`/place/${encodeURIComponent(answer.slug)}` as Route}>
+                  See the free public record for this block <span className="arrow">→</span>
+                </Link>
+                <Link className="btn btn-ghost" href="/data">
+                  Every free source we read
+                </Link>
+              </>
+            )}
           </div>
 
           <details className="cov-checked">
@@ -199,14 +210,82 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
             </p>
           </details>
 
-          <EmailMe slug={answer.slug} canOrder={answer.canOrder} />
+          {answer.canOrder ? <EmailMe slug={answer.slug} /> : <NotifyMe slug={answer.slug} />}
         </div>
       )}
     </div>
   );
 }
 
-function EmailMe({ slug, canOrder }: { slug: string; canOrder: boolean }) {
+async function sendLead(email: string, slug: string, updates: boolean): Promise<void> {
+  const res = await fetch("/api/coverage/lead", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, slug, updates }),
+  });
+  const a = (await res.json()) as { ok?: boolean; error?: string };
+  if (!res.ok || !a.ok) throw new Error(a.error ?? "We could not save that just now.");
+}
+
+/** For a "not yet": one form whose only purpose is the note when we can model
+ *  the place, so pressing its button is the opt-in. */
+function NotifyMe({ slug }: { slug: string }) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("sending");
+    setError(null);
+    try {
+      await sendLead(email, slug, true);
+      setState("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not save that just now.");
+      setState("idle");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <div className="cov-email cov-email-done" role="status">
+        <strong>Done.</strong> We&apos;ll write to {email} once, when we can model this place. Nothing else.
+      </div>
+    );
+  }
+  return (
+    <form className="cov-email" onSubmit={onSubmit}>
+      <label className="label" htmlFor="cov-notify">
+        Tell me when you can model it
+      </label>
+      <div className="cov-search-row">
+        <input
+          id="cov-notify"
+          className="input"
+          type="email"
+          required
+          maxLength={320}
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+        <button type="submit" className="btn" disabled={state === "sending"}>
+          {state === "sending" ? "Saving…" : "Let me know"}
+        </button>
+      </div>
+      <p className="cov-hint">{NOTIFY_NOTE}</p>
+      {error && (
+        <p className="journey-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function EmailMe({ slug }: { slug: string }) {
   const [email, setEmail] = useState("");
   const [updates, setUpdates] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -217,13 +296,7 @@ function EmailMe({ slug, canOrder }: { slug: string; canOrder: boolean }) {
     setState("sending");
     setError(null);
     try {
-      const res = await fetch("/api/coverage/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, slug, updates }),
-      });
-      const a = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !a.ok) throw new Error(a.error ?? "We could not save that just now.");
+      await sendLead(email, slug, updates);
       setState("sent");
     } catch (err) {
       setError(err instanceof Error ? err.message : "We could not save that just now.");
@@ -243,7 +316,7 @@ function EmailMe({ slug, canOrder }: { slug: string; canOrder: boolean }) {
   return (
     <form className="cov-email" onSubmit={onSubmit}>
       <label className="label" htmlFor="cov-email">
-        {canOrder ? "Not deciding today? Email me this result" : "Email me this result"}
+        Not deciding today? Email me this result
       </label>
       <div className="cov-search-row">
         <input

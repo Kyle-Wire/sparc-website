@@ -29,7 +29,7 @@ export default async function CheckPage({ searchParams }: Props) {
         <PageHero
           kicker="free · a few seconds · no sign-up"
           title="Can we make a report for your house?"
-          lead="Type the address. We check what our models need at that spot and tell you straight: yes, yes with a note, or not yet. You also get one line from the public record about the block."
+          lead="Type the address. We check whether the data our models need is there and tell you straight: yes, we can model it, or not yet. You also get one line from the public record about the block."
           accent="var(--flood)"
         />
         <div className="wrap-narrow" style={{ padding: "32px var(--wrap-pad) 24px" }}>

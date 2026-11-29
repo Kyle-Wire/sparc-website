@@ -129,7 +129,7 @@ function Lab({ source, planKey, sample }: { source: LabSource; planKey: string; 
             <Read
               title="Against the house"
               r={answer.wall}
-              text={`How high water stands against the walls, above the ground as it is today, in a ${storm}.`}
+              text={`How high water stands within 1 m of the walls, above the ground as it is today, in a ${storm}. Shallow pools in low spots count here.`}
             />
             <Read title="In the back yard" r={answer.rear} text="The deepest water anywhere in the yard, including any rain garden bowl you dig." />
             <div className="hx-card hx-read">

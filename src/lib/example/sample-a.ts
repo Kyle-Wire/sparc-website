@@ -109,7 +109,7 @@ export const LAYERS: Layer[] = [
     n: "03",
     name: "The street",
     hazard: "Flood",
-    headline: "Water stays at the curb.",
+    headline: "Water stays at the curb; 3 in pools by the back wall.",
     lead:
       "We rained six design storms on every roof and street of the block, drains and sewers included, four ways each, then replayed the real rain of Ida.",
     figures: [

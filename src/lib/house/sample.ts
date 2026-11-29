@@ -19,7 +19,7 @@ export const SAMPLE_HOUSE: HouseBundle = {
     {
       key: "flood",
       headline: head("street"),
-      line: "None of 24 design storms put water at the walls. The deepest beside the house is 3.5 in, at the rear.",
+      line: "Water stays at the curb, but about 3 in pools in a low spot by the back wall in every design storm. It is too shallow, and too cut off from the street, to count as water at the walls.",
       lab: "ready",
     },
     {

@@ -28,20 +28,20 @@ type Props = { searchParams: Promise<{ applied?: string; error?: string }> };
 
 const WHY = [
   {
-    t: "It fits the inspection window",
-    b: `A report is ready within ${REPORT.deliveryDays} working days of the order, and the order form asks for the inspection deadline so a tight one is flagged before a card is saved.`,
+    t: "You pointed them to it",
+    b: "If a buyer floods or swelters years later and asks why nobody mentioned it, you did. Pennsylvania's new disclosure law adds flood questions for sellers, so buyers will ask more.",
   },
   {
-    t: "It covers what the inspector does not",
-    b: "Your inspector checks the house. We check the block: where storm water runs and stands, how hot the street gets on a summer night, whether the ground moves, and the wind around the walls.",
+    t: "An answer for questions outside your job",
+    b: "Buyers ask inspectors and agents about flooding, heat and the ground, and it is not your job to model them. Now you have somewhere good to send them.",
   },
   {
-    t: "Anyone can start free",
-    b: "The block record is free for any address and needs no account. Your client can look before they decide anything, and many will stop there.",
+    t: "Thorough, at no cost to anyone",
+    b: `The block record is free for any address. The house report, if your client wants it, is ready within ${REPORT.deliveryDays} working days and the order form flags a tight inspection deadline.`,
   },
   {
-    t: "Plain words, for adults",
-    b: "Findings lead with what they mean, with the range and the sources one tap behind. No scare scores, no dollar figures, no sales pitch for repairs.",
+    t: "Believable, because it is unpaid",
+    b: "\"I get nothing for this\" makes your advice worth more. Findings lead with what they mean, in plain words, with no scare scores and no sales pitch.",
   },
 ];
 
@@ -97,6 +97,25 @@ export default async function PartnersPage({ searchParams }: Props) {
 
         <section>
           <div className="wrap">
+            <div className="kicker">a tool for your clients, not a deal for you</div>
+            <h2 style={{ margin: "8px 0 20px" }}>What recommending us does for you.</h2>
+            <div className="pt-grid">
+              {WHY.map((w) => (
+                <div key={w.t} className="card pt-cell">
+                  <h3>{w.t}</h3>
+                  <p>{w.b}</p>
+                </div>
+              ))}
+            </div>
+            <p className="pt-links">
+              <Link href="/report/sample">See a sample report →</Link>
+              <Link href="/map">Try the free block lookup →</Link>
+            </p>
+          </div>
+        </section>
+
+        <section style={{ background: "var(--paper-2)" }}>
+          <div className="wrap">
             <div className="pt-zero card">
               <div className="pt-zero-figure" aria-hidden>
                 $0
@@ -111,25 +130,6 @@ export default async function PartnersPage({ searchParams }: Props) {
                 </p>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section style={{ background: "var(--paper-2)" }}>
-          <div className="wrap">
-            <div className="kicker">why partners send clients</div>
-            <h2 style={{ margin: "8px 0 20px" }}>It answers the question buyers ask you after the inspection.</h2>
-            <div className="pt-grid">
-              {WHY.map((w) => (
-                <div key={w.t} className="card pt-cell">
-                  <h3>{w.t}</h3>
-                  <p>{w.b}</p>
-                </div>
-              ))}
-            </div>
-            <p className="pt-links">
-              <Link href="/report/sample">See a sample report →</Link>
-              <Link href="/map">Try the free block lookup →</Link>
-            </p>
           </div>
         </section>
 

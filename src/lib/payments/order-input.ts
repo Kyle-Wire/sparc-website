@@ -173,6 +173,8 @@ export const ORDER_ERRORS: Record<string, string> = {
     "This account has started several orders today without saving a card, so to protect against card fraud we pause new ones for a day. Nothing was charged. If that was you having trouble with the card page, write to us and we will help.",
   not_covered:
     "We cannot make a good report for that address yet, so we did not take the order. Nothing was charged. The free address check says why.",
+  not_residential:
+    "We only cover homes right now, and the map shows something other than a home at that address, so we did not take the order. Nothing was charged. If it is a home, or you have a project in mind, check the address and tell us about it there.",
   checkout: "We could not open the checkout. Nothing was charged. Please try again in a minute.",
   unavailable: "Reports are not on sale yet. Nothing was charged.",
   unconfigured: "Checkout is not set up yet. Nothing was charged.",

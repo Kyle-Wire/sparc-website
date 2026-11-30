@@ -3,8 +3,10 @@
 // The page address holds only the block (src/lib/place/coords.ts). To put the
 // property at the centre of the map for the person who typed the address, and
 // for nobody they share the link with, the exact point lives in
-// sessionStorage: this tab, this visit, gone when the tab closes. It is never
-// sent back to the server.
+// sessionStorage: this tab, this visit, gone when the tab closes. The one
+// exception is the free address check, which sends it to our own server to
+// pick the building for the homes-only check (src/lib/coverage/use.ts); it is
+// used in memory there and never kept or sent on.
 
 import type { LatLon } from "@/lib/place/coords";
 

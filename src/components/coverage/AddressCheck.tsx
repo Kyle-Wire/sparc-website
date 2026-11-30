@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { Route } from "next";
 import type { CoverageResult } from "@/lib/coverage/rules";
 import { NOTIFY_NOTE, SEND_RESULT_NOTE, UPDATES_CONSENT } from "@/lib/coverage/lead";
-import { rememberPoint } from "@/components/place/place-point";
+import { INQUIRY_KINDS, INQUIRY_NOTE, type InquiryKind } from "@/lib/coverage/inquiry";
+import { recallPoint, rememberPoint } from "@/components/place/place-point";
 
 type Answer = CoverageResult & { slug: string };
 
@@ -14,6 +15,7 @@ const VERDICT_TAG: Record<CoverageResult["verdict"], string> = {
   new_place: "we can model this",
   unknown: "we can very likely model this",
   no: "not yet · data limits",
+  not_home: "homes only",
 };
 
 const STATE_WORD = { in: "In the report", note: "In the report, with a note", out: "Not possible here yet" } as const;
@@ -34,19 +36,22 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
   const [answer, setAnswer] = useState<Answer | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  async function check(slug: string) {
+  async function check(slug: string, point?: { lat: number; lon: number } | null) {
     setPhase("checking");
     setError(null);
-    await ask(slug);
+    await ask(slug, point);
   }
 
-  /** Asks for the check; only sets state once the answer is back. */
-  async function ask(slug: string) {
+  /** Asks for the check; only sets state once the answer is back. The exact
+   *  point, when this tab has it, only picks the building for the homes-only
+   *  check; the server neither keeps it nor sends it on. */
+  async function ask(slug: string, point?: { lat: number; lon: number } | null) {
+    const p = point ?? recallPoint(slug);
     try {
       const res = await fetch("/api/coverage", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify({ slug, point: p ? { lat: p.lat, lon: p.lon } : undefined }),
       });
       const a = (await res.json()) as Answer & { error?: string };
       if (!res.ok || a.error) throw new Error(a.error ?? "The check did not finish.");
@@ -85,7 +90,7 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
       if (!res.ok || !g.slug) throw new Error(g.error ?? "We could not find that address.");
       if (g.point && g.precision === "house") rememberPoint({ slug: g.slug, ...g.point, matched: g.matched ?? "" });
       setFound({ slug: g.slug, matched: g.matched ?? text, street: g.precision === "street" });
-      await check(g.slug);
+      await check(g.slug, g.point && g.precision === "house" ? g.point : null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "We could not find that address.");
       setPhase("idle");
@@ -173,7 +178,16 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
 
           <p className="cov-timing">{answer.timing}</p>
           <div className="cov-actions">
-            {answer.canOrder ? (
+            {answer.verdict === "not_home" ? (
+              <>
+                <a className="btn btn-accent" href="#cov-inquiry">
+                  Tell us about your project <span className="arrow">→</span>
+                </a>
+                <Link className="btn btn-ghost" href={`/place/${encodeURIComponent(answer.slug)}` as Route}>
+                  Free block record
+                </Link>
+              </>
+            ) : answer.canOrder ? (
               <>
                 <Link className="btn btn-accent" href={`/report/buy?place=${encodeURIComponent(answer.slug)}` as Route}>
                   Order the report <span className="arrow">→</span>
@@ -210,10 +224,105 @@ export function AddressCheck({ initialSlug, initialLabel }: { initialSlug?: stri
             </p>
           </details>
 
-          {answer.canOrder ? <EmailMe slug={answer.slug} /> : <NotifyMe slug={answer.slug} />}
+          {answer.verdict === "not_home" ? (
+            <Inquiry slug={answer.slug} useTag={answer.useTag ?? null} />
+          ) : answer.canOrder ? (
+            <EmailMe slug={answer.slug} />
+          ) : (
+            <NotifyMe slug={answer.slug} />
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+/** "We only cover homes right now": a note to us instead of a dead end. A
+ *  school or firm is a future customer; someone whose home is mis-mapped gets
+ *  a person to look. */
+function Inquiry({ slug, useTag }: { slug: string; useTag: string | null }) {
+  const [kind, setKind] = useState<InquiryKind>("project");
+  const [form, setForm] = useState({ name: "", email: "", organization: "", message: "", website: "" });
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("sending");
+    setError(null);
+    try {
+      const res = await fetch("/api/coverage/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, kind, slug, useTag }),
+      });
+      const a = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !a.ok) throw new Error(a.error ?? "We could not send that just now.");
+      setState("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not send that just now.");
+      setState("idle");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <div className="cov-email cov-email-done" role="status" id="cov-inquiry">
+        <strong>Thanks, it&apos;s with us.</strong> A person reads every note and writes back to {form.email}, usually within two working days.
+      </div>
+    );
+  }
+  return (
+    <form className="cov-email cov-inquiry" onSubmit={onSubmit} id="cov-inquiry">
+      <fieldset className="cov-kind">
+        <legend className="label">What is this about?</legend>
+        {(Object.keys(INQUIRY_KINDS) as InquiryKind[]).map((k) => (
+          <label key={k} className="cov-optin">
+            <input type="radio" name="cov-kind" value={k} checked={kind === k} onChange={() => setKind(k)} />
+            <span>{INQUIRY_KINDS[k]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="cov-inquiry-grid">
+        <label>
+          <span className="label">Your name</span>
+          <input className="input" value={form.name} onChange={set("name")} maxLength={200} autoComplete="name" />
+        </label>
+        <label>
+          <span className="label">Email</span>
+          <input className="input" type="email" required value={form.email} onChange={set("email")} maxLength={320} autoComplete="email" placeholder="you@example.com" />
+        </label>
+        {kind === "project" && (
+          <label className="cov-inquiry-wide">
+            <span className="label">Organization (optional)</span>
+            <input className="input" value={form.organization} onChange={set("organization")} maxLength={200} autoComplete="organization" />
+          </label>
+        )}
+        <label className="cov-inquiry-wide">
+          <span className="label">{kind === "project" ? "What would you like to know about the site?" : "Tell us about the home"}</span>
+          <textarea
+            className="input"
+            required
+            rows={4}
+            maxLength={2000}
+            value={form.message}
+            onChange={set("message")}
+            placeholder={kind === "project" ? "For example: flood and heat across a campus of 12 buildings, for a resilience plan." : "For example: it's a single-family house; the map shows the old shop that used to be here."}
+          />
+        </label>
+        <input className="cov-trap" tabIndex={-1} autoComplete="off" aria-hidden value={form.website} onChange={set("website")} name="website" />
+      </div>
+      <button type="submit" className="btn" disabled={state === "sending"}>
+        {state === "sending" ? "Sending…" : "Send it"}
+      </button>
+      <p className="cov-hint">{INQUIRY_NOTE}</p>
+      {error && (
+        <p className="journey-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }
 

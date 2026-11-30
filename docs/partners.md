@@ -15,7 +15,7 @@ So: no fees, credits, gifts, free reports, lunches, contests, leaderboards, disc
 | Public page and application form (plain HTML form, honeypot, rate limit) | `src/app/partners/page.tsx`, `src/app/api/partners/apply/route.ts` |
 | Rules, pledge, codes, what partners see | `src/lib/partners/rules.ts` (tests `rules.test.ts`) |
 | Tables: `partners`, `partner_visits`, `record_partner_visit()`, `report_orders.partner_id`, `.share_status_with_partner` | `supabase/migrations/0016_partners.sql` (tests `partners-sql.test.ts`) |
-| Partner link `/r/<code>[?to=/report/sample]`: counts a visit, sets `sparc_ref` (httpOnly, Lax, 60 days), adds `utm_source=partner&utm_medium=referral&utm_campaign=<code>` | `src/app/r/[code]/route.ts` |
+| Partner link `/r/<code>[?to=/report/sample]`: lands on /check by default, counts a visit, sets `sparc_ref` (httpOnly, Lax, 60 days), adds `utm_source=partner&utm_medium=referral&utm_campaign=<code>` | `src/app/r/[code]/route.ts` |
 | Order page: "Suggested by" (only if the partner asked) and an unticked box to let the partner see the buyer's first name and ready date | `src/components/partners/PartnerShare.tsx`, `src/app/report/buy/page.tsx` |
 | Order: partner read from the cookie (never the form), stored on the order | `src/app/api/reports/order/route.ts` |
 | Partner's own page: link, visits by day, delivered count, consented first names and ready dates | `src/app/account/partner/page.tsx`, `src/components/partners/PartnerDashboard.tsx` |
@@ -36,3 +36,7 @@ A paused or closed code still lands on the site but counts nothing and sets no c
 - An email to the partner when a consenting client's report is delivered (the lifecycle email thread can add it; the data is `share_status_with_partner`).
 - A professional pack (partners buying reports for clients or listings): waits on the attorney.
 - A "Partner link" item in the account menu; the page is reached from the approval note.
+
+## 30 Nov 2026: reframed
+
+Kyle: leading with "we pay you nothing because the law says so" felt uninviting. The page now leads with what it does for clients (free address check, report inside the inspection window, forwardable summary) and for the professional (an answer for questions outside their job, being the one who raised it, disclosure questions, advice that is clearly theirs), then their workflow. The no-payment rule is unchanged: pledge line 5, the FAQ and the small print. Pledge version 2026-11-30. Links now land on /check.

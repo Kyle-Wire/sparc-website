@@ -62,13 +62,13 @@ export function makeCode(name: string, random: () => number = Math.random): stri
  * The partner pledge, ticked on the application. Bump the version when a line
  * changes; the row keeps the version the partner saw.
  */
-export const PLEDGE_VERSION = "2026-11-29";
+export const PLEDGE_VERSION = "2026-11-30";
 export const PLEDGE: readonly string[] = [
-  "I will not ask for, and SPARC Labs will not give me, any payment, gift, credit or favour for sending clients.",
-  "I will tell clients they are free to buy a report or not, and that I gain nothing either way.",
-  "I will never ask SPARC Labs to change, soften or hold back a finding, and I understand it would refuse.",
-  "I will not see a client's report unless the client shares it with me themselves.",
-  "I will not describe the report as a home inspection, an appraisal or an insurance quote.",
+  "Findings are the same for everyone. I will never ask SPARC Labs to change, soften or hold back a finding, and I understand it would refuse.",
+  "My clients choose freely. I will tell them they are free to order a report or not.",
+  "Reports stay with my clients. I will not see one unless the client shares it with me themselves.",
+  "I will describe it as what it is: a screening of the block, not a home inspection, an appraisal or an insurance quote.",
+  "No payment, gift, credit or favour changes hands for sending clients, in either direction.",
 ];
 
 /** What a partner can and cannot see, in the words the pages use. */
@@ -157,11 +157,11 @@ export function shownAs(p: { name: string; organization: string | null; show_nam
   return p.organization ? `${p.name}, ${p.organization}` : p.name;
 }
 
-/** The public pages a partner link may land on; anything else lands on the home page. */
-export const LANDINGS = ["/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/storm-ahead"] as const;
+/** The public pages a partner link may land on; anything else lands on the free address check. */
+export const LANDINGS = ["/check", "/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/storm-ahead"] as const;
 
 export function landingTarget(next?: string | null): string {
-  return next && (LANDINGS as readonly string[]).includes(next) ? next : "/";
+  return next && (LANDINGS as readonly string[]).includes(next) ? next : "/check";
 }
 
 /** The landing URL a live partner link sends to, with the tags the funnel counts read. */

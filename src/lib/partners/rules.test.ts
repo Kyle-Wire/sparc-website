@@ -56,10 +56,11 @@ test("the order page shows a partner's name only when they asked", () => {
 
 test("links land only on public pages, tagged for the funnel counts", () => {
   assert.equal(landingTarget("/report/sample"), "/report/sample");
-  assert.equal(landingTarget("https://evil.example"), "/");
-  assert.equal(landingTarget("//evil.example"), "/");
-  assert.equal(landingTarget("/account"), "/");
-  assert.equal(landingPath("jsmi7k2q"), "/?utm_source=partner&utm_medium=referral&utm_campaign=jsmi7k2q");
+  assert.equal(landingTarget("https://evil.example"), "/check");
+  assert.equal(landingTarget("//evil.example"), "/check");
+  assert.equal(landingTarget("/account"), "/check");
+  assert.equal(landingTarget("/"), "/");
+  assert.equal(landingPath("jsmi7k2q"), "/check?utm_source=partner&utm_medium=referral&utm_campaign=jsmi7k2q");
 });
 
 test("the visit chart fills empty days with zeros, oldest first", () => {

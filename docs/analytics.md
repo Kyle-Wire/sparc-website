@@ -39,4 +39,4 @@ Opening `/hq` also deletes event rows older than 400 days (`prune_funnel_events`
 2. In Vercel, set `HQ_EMAILS` to your sign-in email. Optional: `FUNNEL_HASH_SECRET` and `SURVEY_LINK_SECRET` (any long random strings); without them the service-role key is used.
 3. Merge. Open https://sparclabs.co/hq on your phone and sign in.
 
-Vercel Web Analytics stays as it is; this does not replace it. Its custom events need a paid plan, which is why the funnel lives here.
+This is the site's only analytics. Vercel Web Analytics and Speed Insights were removed on 30 Nov 2026: the legal pack (second pass, P10) found that third-party analytics, pixels and session replay are the risk under Pennsylvania's wiretap act (*Popa v. Harriet Carter Gifts*, 3d Cir. 2022), and this first-party count already covers what they gave us. Do not add a script that sends page activity to another company without a consent notice that the attorney has checked.

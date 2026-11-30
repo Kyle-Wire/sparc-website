@@ -29,7 +29,7 @@ test("the Spanish copy keeps the rules: no safe, no prediction, no score of ours
   const es = text(BLOCKS.map((b) => ES[b])).toLowerCase();
   // "precisión" appears only as the what-if's own accuracy check, as "accuracy" does in the English
   for (const w of ["predice", "pronostica", "es preciso", "es exacto", "probable que se inunde", "se inundará"]) assert.ok(!es.includes(w), w);
-  // the only "segura" is in "We will never tell you that a house is safe"
+  // the only "segura" is in "We never call a house safe" (the promises block)
   assert.equal((es.match(/\bsegura\b/g) ?? []).length, 1);
 });
 

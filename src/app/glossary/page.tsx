@@ -184,7 +184,7 @@ const ENTRIES: Entry[] = [
     body: [
       "The three shelves each hazard has on this site. On record is what public agencies have published, shown with its source and date; it is free. Modelled is the result of running our own flood or heat model for the neighbourhood. What if is the same model run again with a project added, such as a rain garden or more trees.",
     ],
-    here: "The modelled and what-if shelves are not on sale yet. Until a model has been run for a place, those panels are drawn as empty layouts and hold no numbers.",
+    here: "The modelled and what-if shelves are paid, and by invitation while we open. Until a model has been run for a place, those panels are drawn as empty layouts and hold no numbers.",
   },
   {
     id: "temperatures",

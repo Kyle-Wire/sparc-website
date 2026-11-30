@@ -11,10 +11,12 @@ export function MobileNav({
   links,
   groups,
   extraLinks,
+  langLink,
 }: {
   links: Item[];
   groups?: { head: string; links: Item[] }[];
   extraLinks?: Item[];
+  langLink?: Item & { lang: "en" | "es" };
 }) {
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
@@ -61,6 +63,11 @@ export function MobileNav({
       >
         <div className="drawer-head">
           <span className="kicker">Menu</span>
+          {langLink && (
+            <Link href={langLink.href} lang={langLink.lang} hrefLang={langLink.lang} className="lang-link drawer-lang" onClick={close}>
+              {langLink.label}
+            </Link>
+          )}
           <button
             ref={closeBtnRef}
             type="button"

@@ -45,6 +45,15 @@ export const REMEMBERS = {
   ],
 } as const;
 
+/** The core limit of the paid report, said once, beside the claim and before
+ *  purchase: on the sales pages, on the order page above the button, and on
+ *  page one of the report (legal pack, second pass, Q11: FTC guidance puts a
+ *  needed limit "as close as possible to the claim", not only in the Terms or
+ *  back pages). Wording from legal/07-checkout-wording-and-notices.md; keep it
+ *  in the same type as the claims, never as small print. */
+export const MODEL_LIMIT =
+  "This report is made by our models from public data. Nobody visits the house, and no result was measured at this house unless the page says so.";
+
 export const TWO_QUESTIONS = {
   kicker: "free, and paid",
   title: "Two different questions. So the free part never has to hold back.",
@@ -69,6 +78,7 @@ export const TWO_QUESTIONS = {
       "Findings first, each with its range and a label for how much evidence stands behind it, printed at full size.",
       "What to check at the house, and the limits of every finding, one click away.",
     ],
+    limit: MODEL_LIMIT,
     cta: "See a sample report",
   },
 };
@@ -168,15 +178,19 @@ export const RECEIPTS = {
     "including the parts that haven't passed yet. We'd rather you hear it from us.",
 };
 
+// Reworked 30 Nov 2026 (Kyle: the "fine print in big print / things we will
+// never tell you" block was good but read oddly). Same promises, said as what
+// a buyer can count on rather than a list of refusals; the rules behind them
+// (no "safe", no dollar losses, no score of ours, evidence labelled, the
+// address kept) are unchanged.
 export const NEVER = {
-  kicker: "the fine print, in big print",
-  title: "Things we will never tell you.",
+  kicker: "what you can count on",
+  title: "Straight answers. No scare tactics.",
   items: [
-    { t: "That a house is safe.", b: "No model can promise that, ours included. We tell you what the model showed in the storms we ran." },
-    { t: "A dollar figure for a disaster.", b: "No expected losses, no premiums, no payback. We show what happened and what the models show." },
-    { t: "A risk score we made up.", b: "FEMA's ratings are shown as FEMA's. We don't invent a number and paint it red." },
-    { t: "That a result is validated before it's measured.", b: "Every model result says how much evidence stands behind it." },
-    { t: "Your address, to anyone.", b: "Links carry the block, not the house. Saved places stay in your browser." },
+    { t: "What the models showed, not reassurance.", b: "We show what happened in the storms and heat we ran. We never call a house safe: nobody honestly can." },
+    { t: "Real findings, not scare numbers.", b: "No guessed losses or premiums, and no risk score of our own painted red. FEMA's ratings stay labelled as FEMA's." },
+    { t: "The evidence, beside every finding.", b: "Each result says how much stands behind it, and how every model is tested is public." },
+    { t: "Your address stays yours.", b: "Links carry the block, never the house, and we never sell what you tell us." },
   ],
 };
 

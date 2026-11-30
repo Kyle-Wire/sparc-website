@@ -91,8 +91,9 @@ export function BlockViewer() {
   const stageRef = useRef<HTMLDivElement>(null);
   const tagsRef = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
-  const [layer, setLayer] = useState<LayerId>("street");
-  const [k, setK] = useState(4);
+  // Opens on layer 1, the air (Kyle, 30 Nov 2026: it opened on flood, "rather than starting on number 1").
+  const [layer, setLayer] = useState<LayerId>("air");
+  const [k, setK] = useState(0);
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [read, setRead] = useState<Readout | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);

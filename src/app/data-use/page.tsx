@@ -62,7 +62,7 @@ export default function DataUsePage() {
           <p>
             An address you type is used to find the block and is not kept. The page you land on is named by a
             rounded point for the block, not the house. Saved places and notes stay in your browser and never
-            reach us. Page views and searches are counted without cookies, by Vercel Web Analytics and by our own count, which keeps a code that changes daily in place of who you are (<a href="/privacy">details</a>).
+            reach us. Page views and searches are counted without cookies, by our own count only, which keeps a code that changes daily in place of who you are (<a href="/privacy">details</a>).
           </p>
 
           <h2 style={h2}>If you order a house report</h2>

@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -111,15 +112,15 @@ export default async function BuyReportPage({ searchParams }: Props) {
       <Nav active="pricing" />
       <main id="main">
       <PageHero
-        kicker={onSale ? "the SPARC Labs Field Kit · bought once" : "the SPARC Labs Field Kit · not on sale yet"}
-        title={onSale ? "Order the SPARC Labs Field Kit." : "The SPARC Labs Field Kit is not on sale yet."}
+        kicker={onSale ? "the SPARC Labs Field Kit · bought once" : "the SPARC Labs Field Kit · by invitation"}
+        title={onSale ? "Order the SPARC Labs Field Kit." : "The SPARC Labs Field Kit is by invitation while we open."}
         lead={REPORT.tagline}
         accent="var(--flood)"
       />
       <div className="wrap buy-wrap">
         {!onSale ? (
           <div className="screening-note">
-            <strong>Nothing can be bought here yet.</strong> Until it can, a report is run by hand when someone asks.{" "}
+            <strong>Nothing can be bought on this page yet.</strong> While we open, each report is made by hand for the person who asks.{" "}
             <Link href={slug ? `/start?place=${slug}` : "/start"}>Ask for a report</Link> and a person will reply.
           </div>
         ) : (
@@ -224,6 +225,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     rush={rushFree ? { promisedBy: rushBy, promisedByText: formatDay(rushBy), workingDays: RUSH.workingDays, fee: formatPrice(RUSH.priceCents) } : null}
                   />
                   {partner && <PartnerShare partner={partner} />}
+                  <ModelLimit />
                   <label className="buy-agree">
                     <input type="checkbox" name="agree" value="yes" required />
                     <span>{AGREE_STATEMENT}</span>

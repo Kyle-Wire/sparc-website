@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { ENGINES, RUNS_ON_WORDS, SELF_SERVE_WORDS, type EngineId } from "@/lib/engines";
 import type { DeviceReport } from "@/lib/device";
 import { DeviceCheck } from "./DeviceCheck";
@@ -258,6 +259,7 @@ export function Journey({
             The SPARC Labs Field Kit can be ordered now. You pay once, when it is ready, and it lands in your account.{" "}
             <Link href="/report/sample">See how a report is laid out</Link> first if you like.
           </p>
+          <ModelLimit />
           <Link className="btn btn-accent" href={slug ? `/report/buy?place=${slug}` : "/report/buy"}>
             Order the SPARC Field Kit <span className="arrow">→</span>
           </Link>
@@ -265,10 +267,11 @@ export function Journey({
       ) : (
       <Step n={++n} title="Send the request">
         <p className="screening-note">
-          <strong>Nothing is on sale yet, and nothing is charged here.</strong> For now each report is run by hand.
+          <strong>Reports are by invitation while we open, and nothing is charged here.</strong> Each report is made by hand.
           A person reads your request, tells you what can and cannot be modelled at your place, and gives any price
           in writing before anything is agreed.
         </p>
+        <ModelLimit />
         {state === "ok" ? (
           <div className="journey-sent card" role="status">
             <strong>Thank you, we have it.</strong> A person will reply to {form.email}.

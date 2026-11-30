@@ -50,6 +50,9 @@ function LogoLockup({ height = 56 }: { height?: number }) {
 
 // The language link (29 Nov 2026): Spanish has its own landing page and sample report at /es. The link is written in
 // the language it leads to, with lang and hrefLang, so a screen reader says it in the right voice (WCAG 3.1.2).
+// 30 Nov 2026 (Kyle: the language link stacked above the account button "just looks a bit odd"): on a
+// wide screen it is a quiet pill the same height as the button, centred beside it; below 1100 px it moves
+// into the menu drawer, so the bar holds only the logo, "Get a report" and the menu button.
 function LanguageLink({ lang }: { lang: "en" | "es" }) {
   return lang === "es" ? (
     <Link href="/" lang="en" hrefLang="en" className="lang-link">English</Link>
@@ -80,13 +83,20 @@ export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "e
             </Link>
           ))}
         </nav>
-        <div className="nav-cta hide-tablet">
+        <div className="nav-cta nav-cta-desk">
           <LanguageLink lang={lang} />
           <NavUserStatus />
         </div>
-        <div className="nav-cta show-tablet" style={{ marginLeft: "auto" }}>
-          <LanguageLink lang={lang} />
-          <MobileNav links={DRAWER_TOP} groups={[{ head: "Models", links: DRAWER_MODELS }]} extraLinks={DRAWER_BOTTOM} />
+        <div className="nav-cta nav-cta-mob">
+          <Link href="/start" className="btn btn-accent btn-sm nav-get">
+            Get a report
+          </Link>
+          <MobileNav
+            links={DRAWER_TOP}
+            groups={[{ head: "Models", links: DRAWER_MODELS }]}
+            extraLinks={DRAWER_BOTTOM}
+            langLink={lang === "es" ? { href: "/", label: "English", lang: "en" } : { href: "/es" as Route, label: "Español", lang: "es" }}
+          />
         </div>
       </div>
       <div className="ramp-strip" aria-hidden />
@@ -94,57 +104,83 @@ export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "e
   );
 }
 
+// The footer (30 Nov 2026, Kyle: "the site list is long ... its height is large"). The one long "The site"
+// column became four short ones of four or five links, and the legal links moved to the bottom line, so the
+// footer is about half its old height on a wide screen and a third shorter on a phone. Every link it had is
+// still here.
+const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
+  {
+    head: "Your home",
+    links: [
+      { href: "/map", label: "Look up a home" },
+      { href: "/places", label: "Your places" },
+      { href: "/example", label: "Example report" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/storm-ahead", label: "Storm Ahead" },
+    ],
+  },
+  {
+    head: "How it works",
+    links: [
+      { href: "/", label: "How it works" },
+      { href: "/models", label: "The models" },
+      { href: "/how-we-test", label: "Methods and tests" },
+      { href: "/data", label: "Data sources" },
+      { href: "/glossary", label: "Plain glossary" },
+    ],
+  },
+  {
+    head: "Help",
+    links: [
+      { href: "/faq", label: "Questions" },
+      { href: "/next-steps", label: "After your report" },
+      { href: "/partners", label: "For agents and inspectors" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    head: "Company",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/about#principles" as Route, label: "Principles" },
+      { href: "/acorn", label: "Acorn sensor" },
+    ],
+  },
+];
+
 export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
   return (
     <footer aria-label="Site footer">
       <div className="wrap">
         <div className="foot-grid">
-          <div>
-            <Link className="nav-logo" href="/" style={{ marginBottom: 14 }}>
+          <div className="foot-brand">
+            <Link className="nav-logo" href="/" aria-label={`${COMPANY} — home`}>
               <LogoLockup height={32} />
             </Link>
-            <p className="foot-tag" style={{ marginTop: 14 }}>{TAGLINE_LONG}</p>
-            <p className="foot-tag" style={{ marginTop: 10 }}>A screening tool. Not for engineering decisions.</p>
-          </div>
-          <div>
-            <h2 className="foot-h">The site</h2>
-            <Link href="/">How it works</Link>
-            <Link href="/map">Look up a home</Link>
-            <Link href="/places">Your places</Link>
-            <Link href="/storm-ahead">Storm Ahead</Link>
-            <Link href="/acorn">Acorn sensor</Link>
-            <Link href="/example">Example report</Link>
-            <Link href="/glossary">Plain glossary</Link>
-            <Link href="/data">Data sources</Link>
-            <Link href="/models">The models</Link>
-            <Link href="/how-we-test">Methods and tests</Link>
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/faq">Questions</Link>
-            <Link href="/next-steps">After your report</Link>
-            <Link href="/partners">For agents and inspectors</Link>
+            <p className="foot-tag">{TAGLINE_LONG}</p>
             {lang === "es" ? (
-              <Link href="/" lang="en" hrefLang="en">English</Link>
+              <Link href="/" lang="en" hrefLang="en" className="lang-link foot-lang">English</Link>
             ) : (
-              <Link href={"/es" as Route} lang="es" hrefLang="es">En español</Link>
+              <Link href={"/es" as Route} lang="es" hrefLang="es" className="lang-link foot-lang">En español</Link>
             )}
           </div>
-          <div>
-            <h2 className="foot-h">Company</h2>
-            <Link href="/about">About</Link>
-            <Link href="/about#principles">Principles</Link>
-            <Link href="/contact">Contact</Link>
-          </div>
-          <div>
-            <h2 className="foot-h">Legal</h2>
+          {FOOT_COLS.map((c) => (
+            <nav key={c.head} aria-label={c.head}>
+              <h2 className="foot-h">{c.head}</h2>
+              {c.links.map((l) => (
+                <Link key={l.label} href={l.href}>{l.label}</Link>
+              ))}
+            </nav>
+          ))}
+        </div>
+        <div className="foot-bottom">
+          <span>© {COPYRIGHT_YEAR} {COMPANY.toUpperCase()} · {OFFICE_CITY} · {OFFICE_STATE}</span>
+          <nav className="foot-legal" aria-label="Legal">
             <Link href="/privacy">Privacy</Link>
             <Link href={{ pathname: "/privacy", hash: "cookies" }}>Cookies</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/data-use">Data use</Link>
-          </div>
-        </div>
-        <div className="foot-bottom">
-          <span>© {COPYRIGHT_YEAR} {COMPANY.toUpperCase()}</span>
-          <span>{OFFICE_CITY} · {OFFICE_STATE}</span>
+          </nav>
         </div>
       </div>
     </footer>

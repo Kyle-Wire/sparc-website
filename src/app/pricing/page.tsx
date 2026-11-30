@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
@@ -147,6 +148,7 @@ function Plans({ price, deliveryDays, rush }: { price?: string; deliveryDays?: n
             <li key={w}>{w}</li>
           ))}
         </ul>
+        <ModelLimit />
         {deliveryDays ? (
           <p style={{ fontSize: 13, color: "var(--ink-2)", lineHeight: 1.55, margin: 0 }}>
             Ready within {deliveryDays} working days. You pay when it is ready, and nothing if we cannot model your

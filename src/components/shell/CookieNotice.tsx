@@ -60,9 +60,9 @@ export function CookieNotice() {
       }}
     >
       <p style={{ margin: 0, flex: "1 1 280px" }}>
-        {/* Was "No tracking, no analytics." The site does count page views
-            (Vercel Web Analytics, loaded in src/app/layout.tsx), so that
-            sentence was untrue. The details are on /privacy. */}
+        {/* Page views are counted by our own cookie-free count only
+            (src/lib/funnel/); Vercel Web Analytics was removed on 30 Nov 2026.
+            The details are on /privacy. */}
         No advertising or tracking cookies. Page views are counted, and an
         address you search for is not kept.{" "}
         <Link href="/privacy#cookies" style={{ textDecoration: "underline" }}>

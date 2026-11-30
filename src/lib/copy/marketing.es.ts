@@ -43,6 +43,10 @@ export const REMEMBERS = {
   ],
 };
 
+/** MODEL_LIMIT in Spanish (the Spanish sales page carries its limits in Spanish, in the same place). */
+export const MODEL_LIMIT =
+  "Este informe lo hacen nuestros modelos a partir de datos públicos. Nadie visita la casa, y ningún resultado se midió en esta casa salvo que la página lo diga.";
+
 export const TWO_QUESTIONS = {
   kicker: "gratis, y de pago",
   title: "Dos preguntas distintas. Así la parte gratuita nunca tiene que guardarse nada.",
@@ -68,6 +72,7 @@ export const TWO_QUESTIONS = {
       "Qué revisar en la casa y los límites de cada hallazgo, a un clic.",
       "El informe en español, con las mismas cifras que el informe en inglés.",
     ],
+    limit: MODEL_LIMIT,
     cta: "Ver un informe de muestra",
   },
 };
@@ -150,14 +155,13 @@ export const STEPS = {
 };
 
 export const NEVER = {
-  kicker: "la letra pequeña, en letra grande",
-  title: "Cosas que nunca le diremos.",
+  kicker: "con qué puede contar",
+  title: "Respuestas claras. Sin alarmismo.",
   items: [
-    { t: "Que una casa es segura.", b: "Ningún modelo puede prometer eso, tampoco los nuestros. Le decimos lo que mostró el modelo en las tormentas que corrimos." },
-    { t: "Una cifra en dólares para un desastre.", b: "Ni pérdidas esperadas, ni primas, ni retorno. Mostramos lo que pasó y lo que muestran los modelos." },
-    { t: "Una puntuación de riesgo inventada.", b: "Las calificaciones de FEMA se muestran como de FEMA. No inventamos un número ni lo pintamos de rojo." },
-    { t: "Que un resultado está validado antes de medirse.", b: "Cada resultado de modelo dice cuánta evidencia lo respalda." },
-    { t: "Su dirección, a nadie.", b: "Los enlaces llevan la cuadra, no la casa. Los lugares guardados se quedan en su navegador." },
+    { t: "Lo que mostraron los modelos, no consuelo.", b: "Mostramos lo que pasó en las tormentas y el calor que corrimos. Nunca decimos que una casa es segura: nadie puede decirlo con honestidad." },
+    { t: "Hallazgos reales, no cifras para asustar.", b: "Ni pérdidas ni primas calculadas al tanteo, ni una puntuación de riesgo propia pintada de rojo. Las calificaciones de FEMA siguen marcadas como de FEMA." },
+    { t: "La evidencia, junto a cada hallazgo.", b: "Cada resultado dice cuánto lo respalda, y cómo se prueba cada modelo es público." },
+    { t: "Su dirección es suya.", b: "Los enlaces llevan la cuadra, nunca la casa, y nunca vendemos lo que nos dice." },
   ],
 };
 

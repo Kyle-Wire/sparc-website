@@ -1,6 +1,7 @@
 import { withPage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import Image from "next/image";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
@@ -67,7 +68,7 @@ const SECTIONS: { title: string; what: string }[] = [
 export default function SampleReportPage() {
   return (
     <>
-      <Nav active="models" />
+      <Nav active="example" />
       <main id="main">
       <PageHero
         kicker="sample reports · real homes · addresses withheld"
@@ -244,6 +245,7 @@ export default function SampleReportPage() {
           <strong>A screening report.</strong> Not an engineering study, an appraisal, an insurance quote or a home
           inspection, and not for engineering decisions.
         </p>
+        <ModelLimit />
         <div className="row" style={{ marginTop: 24 }}>
           <Link href="/start" className="btn btn-accent">
             Ask for a report <span className="arrow">→</span>

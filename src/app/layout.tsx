@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { SiteAnalytics } from "@/components/system/SiteAnalytics";
 import "../styles/globals.css";
 import "../styles/cabinet.css";
 import "../styles/quiet.css";
@@ -59,7 +58,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CookieNotice />
         <FunnelBeacon />
-        <SiteAnalytics />
       </body>
     </html>
   );

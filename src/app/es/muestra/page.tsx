@@ -1,6 +1,8 @@
 import { withPage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
+import { MODEL_LIMIT as MODEL_LIMIT_ES } from "@/lib/copy/marketing.es";
 import Image from "next/image";
 import type { Route } from "next";
 import { Nav, Footer } from "@/components/shell/Shell";
@@ -136,6 +138,7 @@ export default function MuestraPage() {
             <strong>Un informe de evaluación de riesgos.</strong> No es un estudio de ingeniería, una tasación, una cotización de
             seguro ni una inspección de la vivienda, y no sirve para decisiones de ingeniería.
           </p>
+          <ModelLimit text={MODEL_LIMIT_ES} lang="es" />
           <div className="row" style={{ marginTop: 24 }}>
             <Link href={"/start" as Route} className="btn btn-accent">
               Pedir un informe (formulario en inglés) <span className="arrow">→</span>

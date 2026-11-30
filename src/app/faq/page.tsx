@@ -157,9 +157,9 @@ export default function FaqPage() {
         </p>
       ) : (
         <p>
-          Reports are not on sale yet. The price, the delivery time and the refund terms will be published on the{" "}
-          <Link href="/pricing">pricing page</Link> and in the <Link href="/terms">Terms</Link> before any charge is
-          taken.
+          Reports are by invitation while we open. The price and the delivery date are given to you in writing, and the{" "}
+          <Link href="/terms">Terms</Link> set out refunds, before any charge is taken. See the{" "}
+          <Link href="/pricing">pricing page</Link>.
         </p>
       ),
     },

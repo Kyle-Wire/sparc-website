@@ -218,7 +218,7 @@ export function LockedShelf({ kind, cta = true, place }: { kind: ShelfKind; cta?
       </Placeholder>
       {cta && (
         <p className="shelf-cta">
-          Paid, and not on sale yet. For now a report is run by hand on request.{" "}
+          Paid, and by invitation while we open. Each report is made by hand.{" "}
           <Link href={{ pathname: "/start", query: place ? { place, hazard: SHELF_HAZARD[kind] } : { hazard: SHELF_HAZARD[kind] } }}>
             Ask for a report
           </Link>
@@ -335,7 +335,7 @@ export function RatingBar({ rank }: { rank: number }) {
 }
 
 export function ShelfHead({ name, state }: { name: string; state: "free" | "paid" | "coming" }) {
-  const words = { free: "Free", paid: "Paid · not on sale yet", coming: "Coming" }[state];
+  const words = { free: "Free", paid: "Paid · by invitation", coming: "Coming" }[state];
   return (
     <div className="shelf-head">
       <h3>{name}</h3>

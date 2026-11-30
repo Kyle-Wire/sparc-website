@@ -46,7 +46,7 @@ export default function ReportOrderReceived({ address, amount, deliveryDays, acc
       </Text>
       <Text style={{ margin: "0 0 14px" }}>
         What happens next: a person checks what our models can cover at this place, then runs them. If something
-        cannot be modelled there, we tell you before going on. When the report is ready, we charge the card you saved{" "}
+        cannot be modeled there, we tell you before going on. When the report is ready, we charge the card you saved{" "}
         {amount}
         {rushFee ? ` and the ${rushFee} rush fee` : ""} plus any sales tax, and the report opens in your account. That
         is within {deliveryDays} working days, or you can cancel and pay nothing.

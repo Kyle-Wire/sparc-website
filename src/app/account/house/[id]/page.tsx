@@ -46,7 +46,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
                 <Link href={"/example/account" as Route}>See what your account will look like</Link>, shown with a sample house.
               </li>
               <li>
-                <Link href={"/account/reports" as Route}>Your order</Link>: dates, the card on file and cancelling.
+                <Link href={"/account/reports" as Route}>Your order</Link>: dates, the card on file and canceling.
               </li>
             </ul>
           </div>

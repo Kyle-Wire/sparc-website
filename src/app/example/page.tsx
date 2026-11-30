@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { BlockViewer } from "@/components/example/BlockViewer";
@@ -30,7 +31,7 @@ const HAZARD_COLOUR: Record<string, string> = {
 export default function ExamplePage() {
   return (
     <>
-      <Nav active="models" />
+      <Nav active="example" />
       <main id="main">
         <section className="ex-hero">
           <div className="wrap">
@@ -117,6 +118,7 @@ export default function ExamplePage() {
                 <li key={n.record}>{n.text}</li>
               ))}
             </ul>
+            <ModelLimit />
             <div className="ex-pdf">
               <a href={SAMPLE_A.pdf} className="btn" download>
                 Download the printed sample (PDF)

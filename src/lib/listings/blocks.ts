@@ -42,7 +42,7 @@ export interface BlockReadings {
   [hazard: string]: unknown;
 }
 
-export const NOT_MODELLED = "Not modelled here yet";
+export const NOT_MODELLED = "Not modeled here yet";
 
 /** The storm the subscriber's default sort uses. */
 export const DEFAULT_STORM = "100-yr 24 h";
@@ -64,7 +64,7 @@ export function placeForBlock(slug: string, places: ModelPlace[]): ModelPlace | 
 
 /** The sort's name says what it sorts (D42 item 4). Never "safe" or "safest". */
 export function floodSortName(storm: string): string {
-  return `Lowest modelled flood depth at the block, ${storm} storm`;
+  return `Lowest modeled flood depth at the block, ${storm} storm`;
 }
 
 /**
@@ -95,7 +95,7 @@ export function hazardStates(place: ModelPlace | null): Record<string, HazardSta
 }
 
 export const HAZARD_STATE_WORDS: Record<HazardState, string> = {
-  modelled: "Modelled at this block",
+  modelled: "Modeled at this block",
   not_modelled: NOT_MODELLED,
   not_per_block: "Not read per block",
   not_built: "Not built yet",

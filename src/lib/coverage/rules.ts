@@ -190,7 +190,7 @@ function hazardLines(i: CoverageInput, flood: HazardState): HazardLine[] {
   const hilly = i.reliefFt !== null && i.reliefFt >= HILLY_FT;
   const coastal = !!i.coastal && i.coastal.rank > 0;
   const heatNotes = [
-    hilly ? `the ground here rises about ${n(Math.round(i.reliefFt! / 10) * 10)} ft across a square kilometre, and the heat model does not follow cool air draining downhill at night` : null,
+    hilly ? `the ground here rises about ${n(Math.round(i.reliefFt! / 10) * 10)} ft across a square kilometer, and the heat model does not follow cool air draining downhill at night` : null,
     coastal ? "on a coast, sea breezes can cool an afternoon in ways the heat model does not follow" : null,
   ].filter(Boolean) as string[];
   const fireLow = i.wildfire !== null && i.wildfire.rank <= 2;
@@ -244,7 +244,7 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
   const checked = [
     `Where: ${i.stateAbbr ? `${i.stateAbbr}, from the US Census Bureau` : "the address search's point"}`,
     `1 m lidar: ${i.lidar.answer === "not checked" ? "USGS did not answer" : i.lidar.answer === "yes" ? "USGS lists a survey here" : "USGS lists none here"}`,
-    `Ground relief across a square kilometre: ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
+    `Ground relief across a square kilometer: ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
     `FEMA wildfire rating: ${i.wildfire?.rating ?? "not known"}`,
   ];
   const base = { where: i.where, teaser, checked };

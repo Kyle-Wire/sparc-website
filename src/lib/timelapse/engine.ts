@@ -36,7 +36,7 @@ const STORY = 65.5;
 export const LOOP = STORY / SPEED;
 
 const STORY_SCENES: [SceneId, string, number, number, number][] = [
-  ["unfold", "A neighbourhood wakes", 0, 6, 5.2],
+  ["unfold", "A neighborhood wakes", 0, 6, 5.2],
   ["flood", "Flood", 6, 13.5, 10.4],
   ["hurricane", "Hurricane", 13.5, 20.5, 17],
   ["night", "Night", 20.5, 23, 21.8],

@@ -104,7 +104,7 @@ export const ENGINES: Engine[] = [
     runsOn: "your-gpu",
     where: "On your own computer's graphics card, in Chrome or Edge. Nothing heavy runs on our side.",
     summary:
-      "Builds a model of the neighbourhood at one-metre detail from public data (the terrain survey, building outlines, streets, land cover, soils and the official rainfall statistics) and follows the water through it, street by street. One metre is the detail of the map, not its accuracy, so every depth carries its range.",
+      "Builds a model of the neighborhood at one-meter detail from public data (the terrain survey, building outlines, streets, land cover, soils and the official rainfall statistics) and follows the water through it, street by street. One meter is the detail of the map, not its accuracy, so every depth carries its range.",
     findings: [
       "Whether water reaches the outside of the house",
       "How deep it stands beside the house and in the street",
@@ -140,15 +140,15 @@ export const ENGINES: Engine[] = [
     summary:
       "Models street-level air temperature hour by hour, and PET, an outdoor comfort index, in sun, in building shade and in tree shade. Each result carries its range. Surface temperature measured by satellite sits on the same shelf, as a measurement rather than a model.",
     findings: [
-      "Surface temperature of the block against the neighbourhood, measured from above",
+      "Surface temperature of the block against the neighborhood, measured from above",
       "Street air temperature in the afternoon",
       "Street air temperature at night",
-      "Outdoor comfort (PET) in sun against shade, modelled",
+      "Outdoor comfort (PET) in sun against shade, modeled",
     ],
     choices: ["A recent hot spell", "A typical summer month", "Day and night shown apart"],
     whatIf: ["Trees planted", "Paving taken up", "Cool roof", "Cool pavement"],
     whatIfNote:
-      "Shown as a change across the neighbourhood, not as a promise about one street. The model's own card rules out saying a measure cools a street by a set amount.",
+      "Shown as a change across the neighborhood, not as a promise about one street. The model's own card rules out saying a measure cools a street by a set amount.",
     never: [
       "A count of hot days",
       "Indoor temperature",
@@ -166,7 +166,7 @@ export const ENGINES: Engine[] = [
     where:
       "On our workstation. The radar for the place is gathered and processed for you; you then read and explore the result.",
     summary:
-      "Reads how the ground has moved over years from satellite radar, which passes over the same ground on a regular repeat schedule, through cloud and at night. Each reading describes the ground the house stands on, averaged over about a hundred metres around it, not the house itself. Readings are tied to GPS stations where the place has them, and each carries its range.",
+      "Reads how the ground has moved over years from satellite radar, which passes over the same ground on a regular repeat schedule, through cloud and at night. Each reading describes the ground the house stands on, averaged over about a hundred meters around it, not the house itself. Readings are tied to GPS stations where the place has them, and each carries its range.",
     free: [
       "Whether the ground the house stands on moves toward or away from the satellite, against the ground around it, from NASA's OPERA ground-motion product, with its range and its label",
       "The USGS map of ground prone to sinkholes",
@@ -174,7 +174,7 @@ export const ENGINES: Engine[] = [
     findings: [
       "Whether that ground moves with its surroundings or on its own, against a near ring and a wide ring",
       "Whether the rate is steady, or a change detectable from a given year, with the rates before and after",
-      "The seasonal swing, labelled research until it passes its test",
+      "The seasonal swing, labeled research until it passes its test",
       "Ten years ahead: the ground at the house against the wide ring, with a band that widens",
     ],
     choices: ["The years of radar to read", "Our own full processing of the place, beside NASA's product"],
@@ -198,11 +198,11 @@ export const ENGINES: Engine[] = [
     hazard: "Wind",
     ...MODEL_NAMES.wind,
     runsOn: "our-workstation",
-    where: "On our workstation. Wind is worked out for the neighbourhood from every direction, then shown to you as a map.",
+    where: "On our workstation. Wind is worked out for the neighborhood from every direction, then shown to you as a map.",
     summary:
       "Two layers. The first carries a storm's gusts in from the airport anemometers around a place, through the land cover upwind. The second models wind between the buildings, scored against wind-tunnel measurements.",
     findings: [
-      "How wind moves through the neighbourhood, season by season",
+      "How wind moves through the neighborhood, season by season",
       "Storm gusts for the block, carried in from nearby airport records, with their range",
       "Wind between the buildings around the house, with its range",
       "Past storm tracks nearby, from the public record",

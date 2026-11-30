@@ -70,7 +70,7 @@ export const LAYERS: Layer[] = [
         record: "W7",
       },
     ],
-    level: "Limited evidence: modelled, with no wind measured at this block to check it.",
+    level: "Limited evidence: modeled, with no wind measured at this block to check it.",
   },
   {
     id: "surface",
@@ -98,11 +98,11 @@ export const LAYERS: Layer[] = [
       {
         big: "15 %",
         what: "tree canopy within 100 m of the house",
-        yardstick: "against 19 % for the neighbourhood and 24 % for the city",
+        yardstick: "against 19 % for the neighborhood and 24 % for the city",
         record: "H4",
       },
     ],
-    level: "Canopy and surface heat are measured; feels-like and air temperature are modelled.",
+    level: "Canopy and surface heat are measured; feels-like and air temperature are modeled.",
   },
   {
     id: "street",

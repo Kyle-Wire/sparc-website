@@ -16,8 +16,7 @@ export const dynamic = "force-dynamic";
 //
 // The page it replaces was written for a site with no address search, and two
 // of its sentences had become false: it said the site ran no analytics, while
-// the layout loads Vercel Web Analytics and Speed Insights (and the live site
-// serves both scripts); and it said nothing about addresses, which the site
+// the layout loaded Vercel Web Analytics and Speed Insights; and it said nothing about addresses, which the site
 // now takes. This is a plain statement of what the code does, ahead of full
 // terms, which Kyle has said come later.
 //
@@ -28,11 +27,11 @@ export const dynamic = "force-dynamic";
 //   saved places         src/components/place/saved-places.ts
 //   map layers           src/components/place/PlaceMap.tsx, next.config.ts
 //   contact form         src/app/api/waitlist/route.ts
-//   analytics            src/app/layout.tsx; Vercel's statement that Web
-//                        Analytics uses no third-party cookies and discards
-//                        its visitor hash after 24 hours
-//                        (vercel.com/docs/analytics/privacy-policy, read
-//                        18 Nov 2026)
+//   no third-party       Vercel Web Analytics and Speed Insights were removed
+//   analytics            30 Nov 2026 (legal pack, second pass, P10: Pennsylvania's
+//                        wiretap act after Popa v. Harriet Carter Gifts, 3d Cir.
+//                        2022: no third-party analytics, pixels or session replay).
+//                        The only count is our own, below.
 //   our own count        src/lib/funnel/ (events.ts, hash.ts, track.ts),
 //                        src/app/api/funnel/route.ts, migration 0019
 //   survey               src/app/report/survey/, src/lib/survey/, migration 0019
@@ -153,13 +152,7 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>Counting visits</h2>
           <p>
-            The site uses Vercel Web Analytics to count page views and Vercel Speed Insights to measure how
-            fast pages load. Vercel says Web Analytics uses no third-party cookies and identifies a visit by
-            a hash that is discarded after 24 hours. The count includes which pages were viewed. A place
-            page&apos;s address holds a block, so a block can appear in that count; a street address cannot.
-          </p>
-          <p>
-            We also keep our own count, so we can see where people stop on the way to a report. For each page
+            We keep our own count, so we can see where people stop on the way to a report. For each page
             you open we record the page (without anything after a question mark), the site that sent you if
             there was one, and a code made from your internet address, browser and the date. The code changes
             every day and cannot be turned back into your internet address, so it tells us how many people
@@ -183,7 +176,8 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>What we do not do</h2>
           <p>
-            No advertising and no advertising trackers. We do not sell or share a list of visitors, addresses
+            No advertising, no advertising trackers, no session recording and no third-party analytics: no
+            script on this site sends what you do here to another company. We do not sell or share a list of visitors, addresses
             or places looked up, and we do not pass visitors to agents, lenders or insurers. We do not train
             anything on what you send us.
           </p>
@@ -209,7 +203,7 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>Who else is involved</h2>
           <ul>
-            <li>Vercel: hosts the website, and receives your internet address with each page you load, as any host does. Also the visit counting above.</li>
+            <li>Vercel: hosts the website, and receives your internet address with each page you load, as any host does.</li>
             <li>Supabase: the database for contact messages and accounts.</li>
             <li>Resend: sends the email that tells us a contact message has arrived{onSale ? ", and the emails about a report order" : ""}.</li>
             {onSale && <li>Stripe: saves your card for a report on its checkout page, charges it once when the report is finished, works out sales tax from your billing address, and sends the receipt. It receives your email, billing address and card details there.</li>}

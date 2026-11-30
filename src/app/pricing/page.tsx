@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
@@ -119,7 +120,7 @@ function ForScale({ priceCents }: { priceCents: number }) {
 // they shorten REPORT.includes in src/lib/payments/catalog.ts, which is the
 // full, contract version shown on /report/buy and in the Terms.
 const FIELD_KIT_LINES = [
-  "Flood, heat, ground movement and wind, modelled for the streets around the house",
+  "Flood, heat, ground movement and wind, modeled for the streets around the house",
   "The house report, with the evidence and range behind every finding",
   "An atlas that opens with no internet, print-ready maps and the data files",
   "Free corrections for good, and 12 months of updates",
@@ -147,6 +148,7 @@ function Plans({ price, deliveryDays, rush }: { price?: string; deliveryDays?: n
             <li key={w}>{w}</li>
           ))}
         </ul>
+        <ModelLimit />
         {deliveryDays ? (
           <p style={{ fontSize: 13, color: "var(--ink-2)", lineHeight: 1.55, margin: 0 }}>
             Ready within {deliveryDays} working days. You pay when it is ready, and nothing if we cannot model your

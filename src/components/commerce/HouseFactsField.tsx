@@ -76,7 +76,7 @@ export function HouseFactsField({ thisYear }: { thisYear: number }) {
           />
         </label>
         <label className="buy-fact">
-          <span>Storeys above ground</span>
+          <span>Stories above ground</span>
           <select name="storeys" className="input" defaultValue="">
             <option value="">Not sure</option>
             {Array.from({ length: MAX_STOREYS }, (_, i) => i + 1).map((n) => (

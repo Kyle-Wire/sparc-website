@@ -91,8 +91,9 @@ export function BlockViewer() {
   const stageRef = useRef<HTMLDivElement>(null);
   const tagsRef = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
-  const [layer, setLayer] = useState<LayerId>("street");
-  const [k, setK] = useState(4);
+  // Opens on layer 1, the air (Kyle, 30 Nov 2026: it opened on flood, "rather than starting on number 1").
+  const [layer, setLayer] = useState<LayerId>("air");
+  const [k, setK] = useState(0);
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [read, setRead] = useState<Readout | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
@@ -530,7 +531,7 @@ export function BlockViewer() {
   const legend =
     layer === "street" ? { title: "How deep, at human scale", rows: FLOOD_YARDSTICKS, colours: scene?.legends.flood.colours, note: "Under 2 in is not drawn. White: buildings, at their height." }
     : layer === "surface" ? { title: "How hot it feels outdoors (PET)", rows: HEAT_YARDSTICKS, colours: scene?.legends.heat.colours, note: "Not the air temperature. Shadows are drawn for that hour." }
-    : layer === "air" ? { title: "Wind at head height, share of the open wind", rows: WIND_YARDSTICKS, colours: scene?.wind.colours, note: "Arrows show which way the air moves. Read the colours as a pattern." }
+    : layer === "air" ? { title: "Wind at head height, share of the open wind", rows: WIND_YARDSTICKS, colours: scene?.wind.colours, note: "Arrows show which way the air moves. Read the colors as a pattern." }
     : null;
 
   const what =

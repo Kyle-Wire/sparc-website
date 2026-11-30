@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
 import type { Route } from "next";
 import * as React from "react";
 import { Nav, Footer } from "@/components/shell/Shell";
@@ -19,7 +20,7 @@ export interface LandingCopy {
     kicker: string;
     title: string;
     free: { name: string; tag: string; question: string; points: readonly string[]; cta: string };
-    paid: { name: string; tag: string; question: string; points: readonly string[]; cta: string };
+    paid: { name: string; tag: string; question: string; points: readonly string[]; limit: string; cta: string };
   };
   SIMULATE: { kicker: string; title: string; lead: string; lookup: { name: string; points: readonly string[] }; simulation: { name: string; points: readonly string[] }; items: readonly Item[]; more: string };
   AFTER: { kicker: string; title: string; lead: string; items: readonly Item[]; note: string };
@@ -113,6 +114,7 @@ export function Landing({ copy, lang = "en", top }: { copy: LandingCopy; lang?: 
                   <li key={p}>{p}</li>
                 ))}
               </ul>
+              <ModelLimit text={TWO_QUESTIONS.paid.limit} />
               <div className="actions">
                 <Link href={href("/report/sample", "/es/muestra")} className="btn btn-accent">
                   {TWO_QUESTIONS.paid.cta} <span className="arrow">→</span>

@@ -17,13 +17,17 @@
  *   hurricane  cloud carried by a spinning vortex that walks along its track
  *              toward the coast
  *   bristlecone tree rings laid down one by one, then read by a sweeping line
+ *   stormahead a squall line of rain cells, each growing and dying, carried by
+ *              the steering wind toward one house, with the official forecast
+ *              cone ahead of it and Storm Ahead's five stages lit as it comes
+ *              (added 30 Nov 2026 for the Storm Ahead page)
  *
  * They are illustrations, not results: no real place, no numbers, words only.
  * No circular map crops (Kyle, 23 Nov 2026). Everything is seeded, so every
  * reader sees the same block.
  */
 
-export type SceneSlug = "flood" | "heat" | "ground" | "wind" | "wildfire" | "hurricane" | "bristlecone";
+export type SceneSlug = "flood" | "heat" | "ground" | "wind" | "wildfire" | "hurricane" | "bristlecone" | "stormahead";
 
 /* ---------------- shared geometry ---------------- */
 export const W = 960;
@@ -646,11 +650,11 @@ function groundScene(): Scene {
         g.fillRect(7, -2.5, 11, 5);
         g.restore();
       }
-      chip(f, "A radar pass from orbit: colour bands where the ground moves", "#7a4f12", false, "Radar from orbit: ground motion");
+      chip(f, "A radar pass from orbit: color bands where the ground moves", "#7a4f12", false, "Radar from orbit: ground motion");
       if (lt > 5.5) {
         label(f, "tight bands: this patch is sinking faster", 930, 128, { align: "right", minW: 560, to: { x: 700, y: 196 }, alpha: smooth(5.5, 6.5, lt) * fade });
       }
-      legend(f, "one full cycle of colour", "a little more sinking", [[0, cyc(0)], [0.25, cyc(0.25)], [0.5, cyc(0.5)], [0.75, cyc(0.75)], [1, cyc(1)]]);
+      legend(f, "one full cycle of color", "a little more sinking", [[0, cyc(0)], [0.25, cyc(0.25)], [0.5, cyc(0.5)], [0.75, cyc(0.75)], [1, cyc(1)]]);
     },
   };
 }
@@ -1172,6 +1176,235 @@ function bristleScene(): Scene {
   };
 }
 
+/* ---- Storm Ahead: a storm on course for one house ---- */
+export const STORM_AHEAD_STAGES = ["Quiet", "Watching", "Preparing", "Storm here", "After"] as const;
+function stormAheadScene(): Scene {
+  const r = rng(11);
+  const HOUSE: Pt = { x: 650, y: 150 };
+  const TH = -0.2; // the steering wind: toward the east-north-east
+  const DIR: Pt = { x: Math.cos(TH), y: Math.sin(TH) };
+  const NRM: Pt = { x: -DIR.y, y: DIR.x };
+  const U0 = -980, U1 = 560, LOOP = 22;
+  const at = (u: number): Pt => ({ x: HOUSE.x + DIR.x * u, y: HOUSE.y + DIR.y * u });
+  // the land: gentle relief, a river, a few roads and towns
+  const riverY = (x: number) => 262 + 34 * Math.sin(x / 150) + 14 * Math.sin(x / 47 + 1);
+  const base = new FieldLayer();
+  base.paint((i, j) => {
+    const x = i * CELL, y = j * CELL;
+    const n = fbm(i / 24, j / 24, 21);
+    const dr = Math.abs(y - riverY(x));
+    const c = lerp(230, 247, n) - 10 * Math.exp(-dr / 30);
+    return [c - 4, c - 1, c - 9, 255];
+  });
+  const roads: Pt[][] = [
+    Array.from({ length: 25 }, (_, k) => ({ x: k * 40, y: 120 + 18 * Math.sin(k / 3) + (k * 40 - 650) * 0.02 })),
+    Array.from({ length: 12 }, (_, k) => ({ x: 610 + 30 * Math.sin(k / 2), y: k * 31 })),
+    Array.from({ length: 12 }, (_, k) => ({ x: 260 + k * 8, y: k * 31 })),
+  ];
+  const towns: Pt[] = [{ x: 140, y: 96 }, { x: 300, y: 200 }, { x: 470, y: 70 }, { x: 830, y: 214 }, { x: 900, y: 92 }];
+  // a squall line: rain cells set along a line across the track, each with its own life cycle
+  const cells = Array.from({ length: 11 }, (_, k) => ({
+    a: (k / 10 - 0.5) * 300 + (r() - 0.5) * 40, // across the track
+    b: (r() - 0.5) * 60 - Math.abs(k / 10 - 0.5) * 70, // along it: the line bows forward in the middle
+    sig: 30 + r() * 22,
+    amp: 0.55 + r() * 0.45,
+    life: 5 + r() * 4,
+    ph: r() * 9,
+  }));
+  const STOPS: [number, RGB][] = [[0, hex("#cfe7ef")], [0.35, hex("#5aa3c0")], [0.62, hex("#0b6a88")], [0.8, hex("#e0a93b")], [1, hex("#c8442c")]];
+  const STAGE_COL = ["#9a978d", "#b07a12", "#d0532a", "#0b6a88", "#4e7a4a"];
+  const field = new FieldLayer();
+  const Z = new Float32Array(GW * GH);
+  const drops = Array.from({ length: 220 }, () => ({ x: r() * W, y: r() * H, v: 300 + r() * 200 }));
+  const STAGE_LINE = [
+    "Nothing on course. We keep reading the official forecasts.",
+    "The forecast path now reaches your house.",
+    "Your house's own models run on the forecast storm.",
+    "What the models show, beside the official word.",
+    "We run the rain that actually fell, and compare.",
+  ];
+  const stageOf = (u: number) => (u < -720 ? 0 : u < -400 ? 1 : u < -150 ? 2 : u < 170 ? 3 : 4);
+  return {
+    still: 10.6,
+    frame(f) {
+      const { g, t, dt } = f;
+      const lt = t % LOOP;
+      const u = lerp(U0, U1, lt / LOOP);
+      const c = at(u);
+      // the storm deepens as it comes and weakens once past
+      const grow = smooth(U0, -520, u) * (1 - 0.55 * smooth(200, U1, u));
+      base.draw(g);
+      // the river, then roads and towns
+      g.strokeStyle = "rgba(110,170,196,.85)";
+      g.lineWidth = 6;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(-10, riverY(-10));
+      for (let x = -2; x <= W + 10; x += 8) g.lineTo(x, riverY(x));
+      g.stroke();
+      g.strokeStyle = "rgba(120,114,100,.45)";
+      g.lineWidth = 1.4;
+      for (const rd of roads) {
+        g.beginPath();
+        rd.forEach((p, k) => (k ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+        g.stroke();
+      }
+      g.fillStyle = "rgba(90,84,72,.5)";
+      for (const tw of towns) for (let k = 0; k < 9; k++) g.fillRect(tw.x + ((k * 11) % 23) - 11, tw.y + ((k * 7) % 15) - 7, 5, 4);
+      // radar reflectivity: the cells, with texture carried along with the storm
+      let x0 = 1e9, x1 = -1e9;
+      const pos = cells.map((cl) => {
+        const age = ((t + cl.ph) % cl.life) / cl.life; // each cell is born, matures and rains out
+        const a = cl.amp * grow * Math.sin(Math.PI * age) ** 1.4;
+        const x = c.x + NRM.x * cl.a + DIR.x * (cl.b + age * 30), y = c.y + NRM.y * cl.a + DIR.y * (cl.b + age * 30);
+        x0 = Math.min(x0, x - 3 * cl.sig);
+        x1 = Math.max(x1, x + 3 * cl.sig);
+        return { x, y, a, s2: 2 * cl.sig * cl.sig };
+      });
+      const i0 = clamp(Math.floor(x0 / CELL), 0, GW), i1 = clamp(Math.ceil(x1 / CELL), 0, GW);
+      field.paint((i, j, k) => {
+        if (i < i0 || i > i1) {
+          Z[k] = 0;
+          return [0, 0, 0, 0];
+        }
+        const x = i * CELL, y = j * CELL;
+        let z = 0;
+        for (const p of pos) {
+          const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+          if (d2 < 9 * p.s2) z += p.a * Math.exp(-d2 / p.s2);
+        }
+        if (z < 0.05) {
+          Z[k] = 0;
+          return [0, 0, 0, 0];
+        }
+        const lx = x - c.x, ly = y - c.y;
+        z *= 0.35 + 1.0 * fbm(lx / 30 + t * 0.15, ly / 30, 31, 3);
+        Z[k] = z;
+        const col = ramp(STOPS, clamp(z / 1.15));
+        return [col[0], col[1], col[2], 255 * smooth(0.08, 0.3, z) * 0.82];
+      });
+      field.draw(g);
+      const stage = stageOf(u);
+      // the official forecast cone, ahead of the storm
+      if (stage >= 1 && stage <= 3) {
+        const L = 560, w0 = 50, w1 = 150;
+        const p0 = c, p1 = { x: c.x + DIR.x * L, y: c.y + DIR.y * L };
+        g.save();
+        g.fillStyle = "rgba(20,20,20,.05)";
+        g.strokeStyle = "rgba(20,20,20,.5)";
+        g.lineWidth = 1.2;
+        g.setLineDash([6, 6]);
+        g.beginPath();
+        g.moveTo(p0.x + NRM.x * w0, p0.y + NRM.y * w0);
+        g.lineTo(p1.x + NRM.x * w1, p1.y + NRM.y * w1);
+        g.lineTo(p1.x - NRM.x * w1, p1.y - NRM.y * w1);
+        g.lineTo(p0.x - NRM.x * w0, p0.y - NRM.y * w0);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.setLineDash([]);
+        g.restore();
+        const ly = clamp(p1.y - w1 * 0.55, 64, H - 80);
+        label(f, "the official forecast path", Math.min(p1.x, W - 20), ly, { align: "right", minW: 640 });
+      }
+      // rain falling where the radar is heavy
+      if (!f.still) {
+        g.strokeStyle = "rgba(11,79,104,.5)";
+        g.lineWidth = 1;
+        g.beginPath();
+        for (const d of drops) {
+          d.y += d.v * dt;
+          d.x += d.v * dt * 0.25;
+          if (d.y > H || d.x > W) {
+            d.x = x0 + r() * Math.max(1, x1 - x0);
+            d.y = -10 + r() * H * 0.6;
+          }
+          const k = clamp(Math.floor(d.y / CELL), 0, GH - 1) * GW + clamp(Math.floor(d.x / CELL), 0, GW - 1);
+          if (Z[k] < 0.45) continue;
+          g.moveTo(d.x, d.y);
+          g.lineTo(d.x - 3, d.y - 11);
+        }
+        g.stroke();
+      }
+      // the house
+      const hk = Math.floor(HOUSE.y / CELL) * GW + Math.floor(HOUSE.x / CELL);
+      const wet = smooth(0.3, 0.8, Z[hk]);
+      g.save();
+      g.translate(HOUSE.x, HOUSE.y);
+      g.fillStyle = stage === 3 ? `rgba(${lerp(255, 224, wet) | 0},${lerp(255, 169, wet) | 0},${lerp(255, 59, wet) | 0},1)` : "#fff";
+      g.strokeStyle = INK;
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(-11, 2);
+      g.lineTo(0, -10);
+      g.lineTo(11, 2);
+      g.lineTo(8, 2);
+      g.lineTo(8, 12);
+      g.lineTo(-8, 12);
+      g.lineTo(-8, 2);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.restore();
+      label(f, "your house", HOUSE.x + 22, HOUSE.y - 22, { to: { x: HOUSE.x + 8, y: HOUSE.y - 6 } });
+      // Preparing and Storm here: the house's own models run on the forecast storm, lighter, middle and heavier
+      if (stage === 2 || stage === 3) {
+        const prog = stage === 3 ? 1 : smooth(-400, -170, u);
+        const bx = HOUSE.x + 24, by = HOUSE.y + 22;
+        const names = ["lighter", "middle", "heavier"];
+        const show = f.cssW >= 420;
+        if (show) {
+          g.save();
+          g.fillStyle = "rgba(255,255,255,.9)";
+          g.strokeStyle = "rgba(20,20,20,.3)";
+          g.lineWidth = 1 / f.s;
+          const bw = 168, bh = 64;
+          roundRect(g, bx, by, bw, bh, 6);
+          g.fill();
+          g.stroke();
+          for (let q = 0; q < 3; q++) {
+            const p = clamp(prog * 1.25 - q * 0.12);
+            g.fillStyle = "rgba(20,20,20,.1)";
+            g.fillRect(bx + 62, by + 12 + q * 17, 94, 8);
+            g.fillStyle = q === 2 ? "#c8442c" : q === 1 ? "#0b6a88" : "#5aa3c0";
+            g.fillRect(bx + 62, by + 12 + q * 17, 94 * p, 8);
+          }
+          g.restore();
+          names.forEach((nm, q) => label(f, nm, bx + 8, by + 16 + q * 17, { minW: 420 }));
+        }
+      }
+      // the five stages, lit as the storm comes
+      const sw = (W - 24) / 5, sy = H - 40, sh = 28;
+      for (let q = 0; q < 5; q++) {
+        const x = 12 + q * sw;
+        const on = q === stage;
+        g.save();
+        g.fillStyle = on ? STAGE_COL[q] : q < stage ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.92)";
+        g.strokeStyle = on ? STAGE_COL[q] : "rgba(20,20,20,.25)";
+        g.lineWidth = 1.2;
+        roundRect(g, x + 3, sy, sw - 6, sh, 7);
+        g.fill();
+        g.stroke();
+        const px = f.cssW < 520 ? 10.5 : 12.5;
+        g.font = `${on ? 700 : 600} ${px / f.s}px ${f.font}`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = on ? "#fff" : q < stage ? "rgba(20,20,20,.45)" : INK;
+        g.fillText(STORM_AHEAD_STAGES[q], x + sw / 2, sy + sh / 2 + 0.5);
+        g.restore();
+      }
+      const cover = f.still ? 0 : Math.max(1 - smooth(0, 0.7, lt), smooth(LOOP - 0.7, LOOP, lt));
+      if (cover > 0) {
+        g.fillStyle = `rgba(245,245,244,${cover})`;
+        g.fillRect(0, 0, W, H);
+      }
+      chip(f, "A storm on course for one house, and what Storm Ahead does at each stage", "#0b6a88", false, "A storm on course for one house");
+      if (grow > 0.3 && u < 300 && c.x > 200 && c.x < W - 40) label(f, "heaviest rain", c.x - 34, c.y - 78 < 70 ? c.y + 78 : c.y - 78, { align: "right", minW: 560, to: { x: c.x, y: c.y } });
+      label(f, STAGE_LINE[stage], 12 / f.s + 2, 58 / f.s + 4, { minW: 520 });
+    },
+  };
+}
+
 const MAKERS: Record<SceneSlug, () => Scene> = {
   flood: floodScene,
   heat: heatScene,
@@ -1180,6 +1413,7 @@ const MAKERS: Record<SceneSlug, () => Scene> = {
   wildfire: fireScene,
   hurricane: hurricaneScene,
   bristlecone: bristleScene,
+  stormahead: stormAheadScene,
 };
 
 /* ---------------- the runner ---------------- */

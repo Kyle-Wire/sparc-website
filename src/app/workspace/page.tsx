@@ -27,7 +27,7 @@ const FLOW: Record<EngineId, string[]> = {
     "The run is queued on our server. You can close the page.",
     "When it is ready it lands here, and you get an email if you asked for one.",
     "Read day and night apart, and sun against shade.",
-    "Try a project; it is shown as a change across the neighbourhood with its range.",
+    "Try a project; it is shown as a change across the neighborhood with its range.",
   ],
   ground: [
     "We read NASA's ground-motion product for the place, and our own full processing when it is ready.",
@@ -37,7 +37,7 @@ const FLOW: Record<EngineId, string[]> = {
     "See the movement ten years ahead against the wide ring, with its band.",
   ],
   wind: [
-    "We work out the wind through the neighbourhood from every direction.",
+    "We work out the wind through the neighborhood from every direction.",
     "It is put together with the local wind record, season by season.",
     "Explore the map at street level and at roof level.",
   ],
@@ -123,7 +123,7 @@ function HazardWorkspace({ id }: { id: EngineId }) {
             </Placeholder>
 
             {e.whatIf.length > 0 ? (
-              <Placeholder label={`${e.hazard.toLowerCase()} · what if`} note={`Layout only. Nothing has been modelled. ${e.whatIfNote}`}>
+              <Placeholder label={`${e.hazard.toLowerCase()} · what if`} note={`Layout only. Nothing has been modeled. ${e.whatIfNote}`}>
                 <Slots items={e.whatIf} />
               </Placeholder>
             ) : (

@@ -137,7 +137,7 @@ export function Dashboard({ board }: { board: Board }) {
         <p>
           Blue steps are counted on the site; black steps come from the order records. Orders placed in this window;
           a report is paid when it is delivered, so the last step lags by up to ten working days.
-          {s.side.cancelled || s.side.cannotModel ? ` Also: ${s.side.cancelled} cancelled, ${s.side.cannotModel} we could not model.` : ""}
+          {s.side.cancelled || s.side.cannotModel ? ` Also: ${s.side.cancelled} canceled, ${s.side.cannotModel} we could not model.` : ""}
           {s.side.testOrders ? ` ${s.side.testOrders} test-mode order${s.side.testOrders === 1 ? "" : "s"} left out.` : ""}
         </p>
       </section>

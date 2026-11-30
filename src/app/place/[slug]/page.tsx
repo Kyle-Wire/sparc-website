@@ -190,7 +190,7 @@ function GroundCard({ res }: { res: Lookup<Ground> }) {
       term="ground-height"
     >
       <p>
-        The block&apos;s ground is typically {Math.round(g.blockFt)} ft; across the square kilometre around it the
+        The block&apos;s ground is typically {Math.round(g.blockFt)} ft; across the square kilometer around it the
         typical figure is {Math.round(g.neighbourhoodFt)} ft. About {lower}% of that area lies lower than the
         block and about {100 - lower}% lies higher.
       </p>
@@ -210,7 +210,7 @@ function CoverCards({ res }: { res: Lookup<LandCover> }) {
   const { canopy, paving } = res.data;
   const aside = (
     <p className="record-aside">
-      An average of the survey&apos;s cells over the block and over the square kilometre around it. Open water
+      An average of the survey&apos;s cells over the block and over the square kilometer around it. Open water
       counts as neither trees nor paving. The map layer above shows the pattern.
     </p>
   );
@@ -392,7 +392,7 @@ export default async function PlacePage({ params }: Props) {
               <h1>A block in {where}</h1>
               <p className="lead">
                 What public registers hold about flood, heat, ground and wind around this place. The
-                page shows the neighbourhood, not a house, and its address carries the block only.
+                page shows the neighborhood, not a house, and its address carries the block only.
               </p>
             </div>
           </div>
@@ -497,7 +497,7 @@ export default async function PlacePage({ params }: Props) {
                   <p>NOAA&apos;s record has no tropical storm or hurricane track this close to the place.</p>
                 )}
                 <p className="record-aside">
-                  A track is the path of the storm&apos;s centre. Rain and wind reach far from it, so distance from
+                  A track is the path of the storm&apos;s center. Rain and wind reach far from it, so distance from
                   a track is not a measure of what this block got.
                 </p>
               </RecordCard>
@@ -506,7 +506,7 @@ export default async function PlacePage({ params }: Props) {
                 <p>
                   NOAA maps where the sea would reach at the highest tides if it stood 1, 3 or 6 feet above
                   today&apos;s high-tide line. Switch the layer on in the map above to see whether that water
-                  reaches this neighbourhood. Inland, the layer is empty.
+                  reaches this neighborhood. Inland, the layer is empty.
                 </p>
                 <p className="record-aside">
                   NOAA describes its map as a screening-level tool. It does not account for erosion, sinking
@@ -522,7 +522,7 @@ export default async function PlacePage({ params }: Props) {
             hazard="flood"
             place={slug}
             shelves={[
-              { name: "Modelled", kind: "flood-model" },
+              { name: "Modeled", kind: "flood-model" },
               { name: "What if", kind: "flood-whatif" },
             ]}
           />
@@ -552,7 +552,7 @@ export default async function PlacePage({ params }: Props) {
             hazard="heat"
             place={slug}
             shelves={[
-              { name: "Modelled", kind: "heat-model" },
+              { name: "Modeled", kind: "heat-model" },
               { name: "What if", kind: "heat-whatif" },
             ]}
           />
@@ -621,7 +621,7 @@ export default async function PlacePage({ params }: Props) {
             </div>
           </div>
           <OpenQuestion hazard="wind" />
-          <PaidStrip hazard="wind" place={slug} shelves={[{ name: "Modelled", kind: "wind-model" }]} />
+          <PaidStrip hazard="wind" place={slug} shelves={[{ name: "Modeled", kind: "wind-model" }]} />
         </div>
       </section>
 
@@ -699,12 +699,12 @@ export default async function PlacePage({ params }: Props) {
                   <tr>
                     <td>Tree canopy, paving</td>
                     <td>National Land Cover Database 2021 (MRLC)</td>
-                    <td>The block, and the square kilometre around it; also a map layer</td>
+                    <td>The block, and the square kilometer around it; also a map layer</td>
                   </tr>
                   <tr>
                     <td>Ground height</td>
                     <td>USGS, 3D Elevation Program</td>
-                    <td>The block, and the square kilometre around it</td>
+                    <td>The block, and the square kilometer around it</td>
                   </tr>
                   <tr>
                     <td>Census areas, base map</td>

@@ -48,7 +48,7 @@ const TONE: Record<StormHazard, string> = { flood: color.flood, wind: color.wind
 const DO: Record<StormHazard, string> = {
   flood: "Move the car off the low side of the street, clear the drain by the door, and take what matters out of the basement.",
   wind: "Bring in what can blow, park away from trees and the corners where your report shows the strongest gusts, and charge phones tonight.",
-  heat: "Plan the hottest hours indoors or in the shade the report shows, and check on neighbours who live alone.",
+  heat: "Plan the hottest hours indoors or in the shade the report shows, and check on neighbors who live alone.",
   winter: "Know where the drifts and plow banks land on the report's map, and keep the downspouts and the walk clear.",
 };
 

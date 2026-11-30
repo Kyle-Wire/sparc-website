@@ -79,9 +79,6 @@
 @keyframes ma-track { from { transform: translate(600px, 330px); } to { transform: translate(250px, 160px); } }
 @keyframes ma-draw { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
 @keyframes ma-pack { 0%, 30% { transform: translate(0, 0) scale(1); opacity: .9; } 70%, 100% { transform: translate(20px, 120px) scale(.15); opacity: 0; } }
-@keyframes ma-sa-move { from { transform: translate(60px, 120px); } to { transform: translate(800px, 120px); } }
-@keyframes ma-sa-light { 0%, 4% { fill: #fff; } 6%, 18% { fill: #141414; } 22%, 100% { fill: #fff; } }
-@keyframes ma-sa-text { 0%, 4% { fill: #141414; } 6%, 18% { fill: #fff; } 22%, 100% { fill: #141414; } }
 
 .ma-flood .ma-rain { animation: ma-fall 1.2s linear infinite; }
 .ma-flood .ma-pool { transform-box: fill-box; transform-origin: bottom; animation: ma-rise 6s ease-in-out infinite; }
@@ -99,12 +96,6 @@
 .ma-hurricane .ma-storm-spin { animation: ma-spin 3s linear infinite; }
 .ma-bristle .ma-ring { stroke-dasharray: 1400; animation: ma-draw 3s ease-out both; }
 .ma-bristle .ma-misses { animation: ma-pack 5s ease-in-out infinite; transform-box: fill-box; }
-.ma-storm .ma-sa-storm { animation: ma-sa-move 8s linear infinite; }
-.ma-storm .ma-sa-rain { animation: ma-fall 1s linear infinite; }
-.ma-sa-chip { fill: #fff; stroke: #141414; stroke-width: 1.5; animation: ma-sa-light 8s linear infinite; }
-.ma-sa-chip-text { stroke: none; animation: ma-sa-text 8s linear infinite; }
-.ma-sa-stage { animation: none; }
-.ma-sa-stage:nth-child(n) .ma-sa-chip, .ma-sa-stage:nth-child(n) .ma-sa-chip-text { animation-delay: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .model-art *, .model-art { animation: none !important; }
@@ -185,18 +176,6 @@
 .sa-price strong { font-size: 40px; letter-spacing: -0.03em; }
 
 /* ---------- Acorn ---------- */
-.acorn-stage { position: relative; aspect-ratio: 4 / 3.4; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #2c3138 0%, #14171b 70%); border: 1px solid var(--rule); }
-.acorn-stage canvas { display: block; width: 100%; height: 100%; }
-.acorn-stage .acorn-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #cfd6dd; font-size: 14px; }
-.acorn-tags { position: absolute; inset: 0; pointer-events: none; }
-.acorn-tag { position: absolute; transform: translate(-50%, -50%); font-size: 12px; font-weight: 600; color: #fff; background: rgba(20, 23, 27, .78); border: 1px solid rgba(255, 255, 255, .25); padding: 3px 8px; border-radius: 999px; white-space: nowrap; transition: opacity .3s; }
-.acorn-ctl { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
-.acorn-ctl button { font: inherit; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(20, 23, 27, .7); color: #fff; cursor: pointer; }
-.acorn-soon { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff; }
-.acorn-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.acorn-parts div { padding: 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg-elevated); }
-.acorn-parts h3 { margin: 0 0 4px; font-size: 16px; }
-.acorn-parts p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 
 /* ---------- plans ---------- */
 .plans { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
@@ -220,11 +199,10 @@
   .grove { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sa-stages { grid-template-columns: 1fr 1fr; }
   .plans { grid-template-columns: 1fr 1fr; }
-  .acorn-parts { grid-template-columns: 1fr 1fr; }
   .story-art { position: static; }
 }
 @media (max-width: 600px) {
-  .mp-steps, .grove, .sa-stages, .plans, .acorn-parts { grid-template-columns: 1fr; }
+  .mp-steps, .grove, .sa-stages, .plans { grid-template-columns: 1fr; }
   .mp-table td:first-child { white-space: normal; }
   .mp-hero { padding-top: 32px; }
 }
@@ -261,3 +239,76 @@ body:has(.home-under-nav) .nav-inner { max-width: none; }
 .model-scene-dark .model-scene-btn { background: rgba(12, 14, 22, .75); color: #fff; border-color: rgba(255, 255, 255, .3); }
 .model-scene-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grove-card.grove-dark .model-scene { align-self: center; }
+
+/* The right end of the menu bar (30 Nov 2026, Kyle: "Español" stacked above
+   the account button "just looks a bit odd"). The old wrapper took the
+   .hide-tablet helper's display: initial, which turned the flex row inline,
+   so under ~1050 px the link wrapped above the button. Now each end is its own
+   flex row: on a wide screen a quiet language pill the button's height,
+   centred beside it; at 1080 px and below the bar holds the logo, "Get a
+   report" and the menu, and the language link sits in the drawer's head. */
+.nav-cta-desk { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+.nav-cta-mob { display: none; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.nav-cta .lang-link {
+  height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--ink-2); background: transparent; line-height: 1;
+}
+.nav-cta .lang-link:hover { color: var(--ink); border-color: var(--rule); text-decoration: none; background: rgba(0,0,0,.03); }
+.nav-cta .nav-get { height: 34px; padding: 0 14px; }
+.drawer-head { gap: 12px; }
+.drawer-head .kicker { margin-right: auto; }
+.drawer-lang { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; }
+@media (max-width: 1080px) {
+  .nav-links { display: none; }
+  .nav-cta-desk { display: none; }
+  .nav-cta-mob { display: flex; }
+  .nav-cta-mob .mobile-menu-btn { display: inline-flex; }
+}
+@media (max-width: 380px) {
+  .nav-cta-mob .nav-get { padding: 0 10px; font-size: 13px !important; }
+}
+
+/* The footer, compact (30 Nov 2026): a brand column and four short link
+   columns, legal links on the bottom line. */
+footer { padding: 44px 0 28px; }
+.foot-grid { grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 28px 32px; }
+.foot-grid .foot-h { margin: 0 0 10px; }
+.foot-grid a { font-size: 14px; padding: 3px 0; line-height: 1.45; }
+.foot-brand { display: grid; gap: 12px; align-content: start; justify-items: start; }
+.foot-brand .foot-tag { margin: 0; }
+.foot-grid a.foot-lang { display: inline-flex; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.foot-bottom { margin-top: 32px; padding-top: 16px; gap: 12px 24px; flex-wrap: wrap; }
+.foot-legal { display: flex; gap: 18px; flex-wrap: wrap; }
+.foot-legal a { color: var(--muted); text-decoration: none; }
+.foot-legal a:hover { color: var(--accent); }
+@media (max-width: 900px) {
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  footer { padding: 32px 0 24px; }
+  .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+  .foot-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* Acorn: coming soon (30 Nov 2026). The Bristlecone page's dark palette, the
+   words, and a faint acorn drawn in its gold line behind them. */
+.acorn-page {
+  position: relative; overflow: hidden; display: grid; place-items: center;
+  min-height: calc(100vh - 64px); min-height: calc(100svh - 64px);
+  background: radial-gradient(ellipse at 50% 55%, #221d14 0%, #17150f 62%); color: #f3e7c4;
+}
+.acorn-drawing {
+  position: absolute; left: 50%; top: 50%; height: min(86%, 760px); width: auto; transform: translate(-50%, -50%) rotate(-9deg);
+  fill: none; stroke: #e2c68a; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .14; pointer-events: none;
+}
+.acorn-drawing .acorn-thin { stroke-width: 1.3; }
+.acorn-words { position: relative; text-align: center; padding: 48px var(--wrap-pad, 20px); }
+.acorn-name { margin: 0 0 14px; font: 600 12px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #d8c999; }
+.acorn-page h1 { margin: 0; font-size: clamp(52px, 9vw, 120px); line-height: .95; letter-spacing: -0.035em; color: #f7edd2; }
+
+/* The paid report's core limit, beside the claim (legal pack Q11): body type
+   and ink colour, never small print; a rule on the left so it reads as part of
+   the offer, not a footnote. */
+.model-limit { margin: 16px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--ink); font-size: 16px; line-height: 1.55; color: var(--ink); max-width: 68ch; }
+.plan .model-limit, .ex-pdf + .model-limit { font-size: 15px; }

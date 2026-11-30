@@ -41,6 +41,8 @@ export const TAGLINE_SHORT = `${BRAND_LONG} · ${VERSION}`;
 // are not on the site yet, so the line does not mention them as available.
 export const SITE_TITLE = "Environmental screening for home buyers";
 
+// 30 Nov 2026: the old line said only the free records, from before the models
+// were on the site. It now says both halves, as the landing page does.
 export const TAGLINE_LONG =
-  `Environmental screening for home buyers. Public flood, storm and sea level ` +
-  `records for the neighbourhood around any US address, free.`;
+  `Environmental screening for home buyers. Look up what's on record for any ` +
+  `US block, free, then get our flood, heat, wind and ground models' read on one house.`;

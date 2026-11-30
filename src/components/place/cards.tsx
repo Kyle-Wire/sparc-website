@@ -150,25 +150,25 @@ const SHELVES: Record<
 > = {
   "flood-model": {
     label: "flood model · storm run",
-    note: "Layout only. No flood model has been run for this place, so there are no numbers here. A run covers the neighbourhood around the property, street by street.",
-    plot: "Where a map of peak water depth would go. Nothing has been modelled, so nothing is drawn.",
+    note: "Layout only. No flood model has been run for this place, so there are no numbers here. A run covers the neighborhood around the property, street by street.",
+    plot: "Where a map of peak water depth would go. Nothing has been modeled, so nothing is drawn.",
     slots: ["Deepest water beside the house", "Water on the street in front", "Nearest deeper water", "How it changes from storm to storm"],
   },
   "flood-whatif": {
     label: "what if · projects you can do",
-    note: "Layout only. Nothing has been modelled. A what-if run shows what a project changes in the model, with the spread across its test runs. It is not a measurement or a promise.",
+    note: "Layout only. Nothing has been modeled. A what-if run shows what a project changes in the model, with the spread across its test runs. It is not a measurement or a promise.",
     slots: ["Rain garden", "French drain", "Paving removed", "Rain barrels"],
     tracks: true,
   },
   "heat-model": {
     label: "heat model · air and comfort",
-    note: "Layout only. No heat model has been run for this place, so there are no numbers here. A run covers the neighbourhood, by day and by night.",
-    plot: "Where a map of outdoor comfort in sun and shade would go. Nothing has been modelled, so nothing is drawn.",
-    slots: ["Surface temperature against the neighbourhood", "Street air, afternoon", "Street air, night", "Outdoor comfort, sun against shade"],
+    note: "Layout only. No heat model has been run for this place, so there are no numbers here. A run covers the neighborhood, by day and by night.",
+    plot: "Where a map of outdoor comfort in sun and shade would go. Nothing has been modeled, so nothing is drawn.",
+    slots: ["Surface temperature against the neighborhood", "Street air, afternoon", "Street air, night", "Outdoor comfort, sun against shade"],
   },
   "heat-whatif": {
     label: "what if · projects you can do",
-    note: "Layout only. Nothing has been modelled. A what-if run shows the change across the neighbourhood in the model, with its range. It is not a measurement or a promise.",
+    note: "Layout only. Nothing has been modeled. A what-if run shows the change across the neighborhood in the model, with its range. It is not a measurement or a promise.",
     slots: ["Trees planted", "Paving removed", "Cool roof", "Cool pavement"],
     tracks: true,
   },
@@ -187,7 +187,7 @@ const SHELVES: Record<
   "wind-model": {
     label: "wind model · through the seasons",
     note: "Layout only. No wind model has been run for this place, so there are no numbers here. A run shows how wind moves between the buildings, season by season.",
-    plot: "Where a map of wind through the neighbourhood would go. Nothing has been modelled, so nothing is drawn.",
+    plot: "Where a map of wind through the neighborhood would go. Nothing has been modeled, so nothing is drawn.",
     slots: ["Wind by season", "Where buildings may funnel it", "Gusts at street level", "Gusts at roof level"],
   },
 };
@@ -218,7 +218,7 @@ export function LockedShelf({ kind, cta = true, place }: { kind: ShelfKind; cta?
       </Placeholder>
       {cta && (
         <p className="shelf-cta">
-          Paid, and not on sale yet. For now a report is run by hand on request.{" "}
+          Paid, and by invitation while we open. Each report is made by hand.{" "}
           <Link href={{ pathname: "/start", query: place ? { place, hazard: SHELF_HAZARD[kind] } : { hazard: SHELF_HAZARD[kind] } }}>
             Ask for a report
           </Link>
@@ -274,10 +274,10 @@ export function PaidStrip({ shelves, place, hazard }: { shelves: { name: string;
 export function ShareBars({ block, around }: { block: number; around: number }) {
   const rows = [
     { label: "This block", value: block, self: true },
-    { label: "The square kilometre around it", value: around, self: false },
+    { label: "The square kilometer around it", value: around, self: false },
   ];
   return (
-    <div className="share-bars" role="img" aria-label={`This block ${Math.round(block)} percent; the square kilometre around it ${Math.round(around)} percent.`}>
+    <div className="share-bars" role="img" aria-label={`This block ${Math.round(block)} percent; the square kilometer around it ${Math.round(around)} percent.`}>
       {rows.map((r) => (
         <div key={r.label} className="share-bar">
           <span>{r.label}</span>
@@ -335,7 +335,7 @@ export function RatingBar({ rank }: { rank: number }) {
 }
 
 export function ShelfHead({ name, state }: { name: string; state: "free" | "paid" | "coming" }) {
-  const words = { free: "Free", paid: "Paid · not on sale yet", coming: "Coming" }[state];
+  const words = { free: "Free", paid: "Paid · by invitation", coming: "Coming" }[state];
   return (
     <div className="shelf-head">
       <h3>{name}</h3>

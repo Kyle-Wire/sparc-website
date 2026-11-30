@@ -224,7 +224,7 @@ export default function PrivacyPage() {
             email and what they do, and anything else they choose to add. We use it only to run their partnership.
             We pay partners nothing. When you order through a partner&apos;s link, the order records which partner it
             came from. The partner learns nothing about you unless you tick the box on the order page; then they see
-            your first name and the day your report is ready, never your address, your report or any finding.
+            your first name and the day your report is ready, never your address, your report or any finding. You can turn that off at any time from your account. Partners see no counts or lists of who used their link.
           </p>
 
           <h2 id="cookies" style={{ ...h2, scrollMarginTop: 96 }}>Cookies and browser storage</h2>

@@ -6,7 +6,18 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { REPORT, RUSH, rushEnabled } from "@/lib/payments";
 import { EMAIL_PRIMARY } from "@/lib/brand";
-import { APPLY_ERRORS, KIND_LABELS, PARTNER_COOKIE_DAYS, PARTNER_KINDS, PARTNER_NEVER_SEES, PARTNER_SEES, PLEDGE } from "@/lib/partners/rules";
+import {
+  APPLY_ERRORS,
+  APPROVED_DESCRIPTION,
+  DO_NOT_SAY,
+  KIND_LABELS,
+  NOBODY_PAID,
+  PARTNER_COOKIE_DAYS,
+  PARTNER_KINDS,
+  PARTNER_NEVER_SEES,
+  PARTNER_SEES,
+  PLEDGE,
+} from "@/lib/partners/rules";
 import "@/components/commerce/commerce.css";
 import "@/styles/partners.css";
 
@@ -20,7 +31,12 @@ export const metadata: Metadata = withPage("/partners", {
 // plan docs/partners.md). Reframed 30 Nov 2026 at Kyle's ask: lead with what
 // recommending us does for the professional and their clients, not with the
 // fact that we pay nothing. The no-payment rule (RESPA, 12 CFR 1024.14) is
-// unchanged and sits in the pledge, the FAQ and the small print. Every promise
+// unchanged and sits in one calm line, the pledge, the FAQ and the small print.
+// Checked 30 Nov against the legal research (project files legal/research2,
+// C2-realestate.md): what we may offer (Q7), the partner's name as plain text
+// (P2), status only with the buyer's revocable tick (P3), talks (P4), our-brand
+// handout (P5), list-price sales (P6), no fee to disclose (P7), the pledge
+// (P11) and the do-not-say list (P12). Every promise
 // here is enforced in code: the cookie and link in src/app/r/[code], what a
 // partner sees in src/app/account/partner, the pledge in src/lib/partners/rules.ts.
 
@@ -68,20 +84,27 @@ const FOR_YOU: Card[] = [
   },
   {
     t: "Advice that is clearly yours",
-    b: "Nobody pays you to mention us and nobody can change what a report says, so your recommendation reads as what it is: looking out for your client.",
+    b: `${NOBODY_PAID} It carries no conflict and needs no fee disclosure, and nobody can change what a report says, so it reads as what it is: looking out for your client.`,
   },
 ];
 
 const WORKFLOW: Card[] = [
-  { t: "Your own link and QR", b: "A short link (sparclabs.co/r/yourcode) and a one-page handout with your QR, to text, email or leave at a walkthrough." },
-  { t: "Know when it's ready", b: "If your client says yes, your partner page shows their first name and the day their report is ready, so you can plan the next step." },
+  { t: "Your own link and QR", b: "A short link (sparclabs.co/r/yourcode) and our one-page handout carrying your QR, to text, email or leave at a walkthrough." },
+  {
+    t: "Samples to show, not tell",
+    b: "Sample reports on demonstration houses and a short guide to reading one, so you can show a client what they would get before they decide.",
+    href: "/report/sample",
+    link: "Open the sample",
+  },
+  { t: "Know when it's ready", b: "If your client ticks the box, your partner page shows their first name and the day their report is ready, so you can plan the next step." },
   { t: "See it when they share it", b: "Clients can send you a view-only link to their report or its summary. They decide, and they can turn it off." },
-  { t: "A ten-minute talk for your office", b: "We'll walk your team through one block they know, the sample report and what it is not. Education only, on request." },
+  { t: "A talk for your office", b: "A short session on reading the block, the sample report and what it is not. Offered to any office or inspector group on request, on the same terms." },
+  { t: "A person to ask", b: "A named contact who answers your clients' questions quickly, and early word when we start covering a new place." },
 ];
 
 const STEPS = [
   { n: "1", t: "Apply", b: "Tell us who you are and where you work. A person reads every application." },
-  { n: "2", t: "Get your link", b: "Once approved you get your link, a QR code and the handout, and a page to see how it is used." },
+  { n: "2", t: "Get your link", b: "Once approved you get your link, a QR code, the handout, and a page that tells you when a client who said yes has their report." },
   { n: "3", t: "Your client looks", b: "The link opens the free address check. If they want the house report, they order it themselves." },
   { n: "4", t: "You hear it's ready", b: "Only if your client ticks the box: their first name and the day the report is ready. Never what it says." },
 ];
@@ -92,20 +115,24 @@ const FAQ = [
     a: "Nothing. Applying, your link, the handout, your partner page and the office talk are free, and your clients pay the same price as everyone else.",
   },
   {
-    q: "Is there a referral fee or a discount for my clients?",
-    a: "No. Fees, credits and gifts for sending business connected to a home purchase are not allowed under federal law (RESPA), and inspections are covered. So there is nothing for you to disclose, and one price for everyone keeps it simple.",
+    q: "Is there a referral fee?",
+    a: `No, in either direction. ${NOBODY_PAID} Because nobody is paid, there is no referral fee for you to disclose. Tell clients the report is optional and that you are not paid for suggesting it.`,
+  },
+  {
+    q: "Do my clients get a discount?",
+    a: "Not today. One price for everyone, whoever suggested us.",
   },
   {
     q: "What if a report finds something that hurts the sale?",
     a: "Then the report says so, in the same words it would use for anyone. No one can see, change, soften or delay a finding. A deal that survives the truth is a better deal, and your client will remember you gave them the chance to know.",
   },
   {
-    q: "Can I buy reports for my clients, or for a listing?",
-    a: "Not yet. A pack for professionals is planned once our attorney has reviewed how to offer it. Apply now and we will write when it is ready.",
+    q: "Can I buy a report as a closing gift?",
+    a: "That is planned at the public price, the same as anyone pays, once our attorney has confirmed it. There is no partner price or bulk rate. Apply now and we will write when it is ready.",
   },
   {
     q: "Is it a home inspection?",
-    a: "No. It is an environmental screening of the block and the house's place in it, from public data and our own models. It works alongside a home inspection and does not replace one, an elevation certificate, an appraisal or an insurance quote.",
+    a: "No. It is an environmental screening of the block and the house's place in it, from public data and our own models, and nobody visits the house. It works alongside a home inspection and does not replace one, an elevation certificate, an appraisal or an insurance quote.",
   },
   {
     q: "What does my link do in my client's browser?",
@@ -199,7 +226,7 @@ export default async function PartnersPage({ searchParams }: Props) {
         <section>
           <div className="wrap">
             <div className="kicker">what you see</div>
-            <h2 style={{ margin: "8px 0 20px" }}>Counts for you. The report stays with your client.</h2>
+            <h2 style={{ margin: "8px 0 20px" }}>A heads-up for you. The report stays with your client.</h2>
             <div className="pt-two">
               <div className="card pt-cell">
                 <h3>You see</h3>
@@ -216,7 +243,10 @@ export default async function PartnersPage({ searchParams }: Props) {
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
-                <p className="pt-small">A client can always send you their report themselves. That is their choice, not ours.</p>
+                <p className="pt-small">
+                  A client can always send you their report themselves, and can turn off the heads-up at any time. That
+                  is their choice, not ours.
+                </p>
               </div>
             </div>
           </div>
@@ -226,12 +256,22 @@ export default async function PartnersPage({ searchParams }: Props) {
           <div className="wrap pt-apply">
             <div>
               <div className="kicker">how we work together</div>
-              <h2 style={{ margin: "8px 0 16px" }}>Five promises that keep your name good.</h2>
+              <h2 style={{ margin: "8px 0 16px" }}>Promises that keep your name good.</h2>
               <ol className="pt-pledge">
                 {PLEDGE.map((x) => (
                   <li key={x}>{x}</li>
                 ))}
               </ol>
+              <div className="card pt-cell pt-words">
+                <h3>The approved words</h3>
+                <p>&ldquo;{APPROVED_DESCRIPTION}&rdquo;</p>
+                <h3>Please never say or imply</h3>
+                <ul>
+                  {DO_NOT_SAY.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
               <p className="pt-small">
                 Ours to you: we answer your clients ourselves, never sell their data, and treat a report that turns out
                 materially wrong as ours to fix or refund.
@@ -288,7 +328,7 @@ export default async function PartnersPage({ searchParams }: Props) {
                   </label>
                   <label className="buy-agree">
                     <input type="checkbox" name="pledge" value="yes" required />
-                    <span>I agree to the five promises above.</span>
+                    <span>I agree to the promises and the approved words above.</span>
                   </label>
                   <button type="submit" className="btn btn-accent">
                     Apply <span className="arrow">→</span>

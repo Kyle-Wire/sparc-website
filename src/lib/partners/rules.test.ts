@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CODE_RE, PLEDGE, checkApplication, cleanCode, firstName, landingPath, landingTarget, makeCode, shownAs, visitSeries } from "./rules";
+import { CODE_RE, DO_NOT_SAY, PARTNER_SEES, PLEDGE, checkApplication, cleanCode, firstName, landingPath, landingTarget, makeCode, shownAs, visitSeries } from "./rules";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -78,8 +78,17 @@ test("a partner sees one first name, never a full name", () => {
   assert.equal(firstName("", null), "A client");
 });
 
-test("the pledge says we pay nothing and findings never change", () => {
+test("the pledge says nothing of value passes, it is optional, and findings never change", () => {
   const text = PLEDGE.join(" ").toLowerCase();
-  assert.match(text, /payment, gift, credit or favour/);
+  assert.match(text, /nothing of value/);
+  assert.match(text, /optional/);
+  assert.match(text, /not paid/);
   assert.match(text, /change, soften or hold back a finding/);
+  assert.match(text, /not sparc labs' agent or employee/);
+});
+
+test("partners see status only: no counts, visits or charts (legal C2, P3)", () => {
+  const text = PARTNER_SEES.join(" ").toLowerCase();
+  assert.doesNotMatch(text, /visit|count|how many|delivered/);
+  assert.ok(DO_NOT_SAY.some((x) => /will or will not flood/.test(x)));
 });

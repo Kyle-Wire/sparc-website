@@ -3,7 +3,7 @@ import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/sup
 import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
-import { paymentProvider } from "@/lib/payments";
+import { paymentProvider, type LotBand } from "@/lib/payments";
 
 export const runtime = "nodejs";
 
@@ -40,9 +40,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const admin = createSupabaseAdminClient();
   const { data: o } = await admin
     .from("report_orders")
-    .select("id,status,provider_customer_id,pay_session_id,charge_attempts,rush_fee_cents")
+    .select("id,status,provider_customer_id,pay_session_id,charge_attempts,rush_fee_cents,lot_band,lot_fee_cents")
     .eq("id", mine.id)
-    .maybeSingle<{ id: string; status: string; provider_customer_id: string | null; pay_session_id: string | null; charge_attempts: number; rush_fee_cents: number | null }>();
+    .maybeSingle<{ id: string; status: string; provider_customer_id: string | null; pay_session_id: string | null; charge_attempts: number; rush_fee_cents: number | null; lot_band: LotBand | null; lot_fee_cents: number | null }>();
   if (!o || o.status !== "payment_failed" || !o.provider_customer_id) return back();
 
   const provider = paymentProvider();
@@ -61,6 +61,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       attempt: o.charge_attempts,
       // Set at delivery: the rush fee when the rush was on time, 0 when we were late.
       rushFeeCents: o.rush_fee_cents ?? 0,
+      // Set at delivery too: the confirmed lot band and its fee (D85).
+      lotBand: o.lot_band ?? "standard",
+      lotFeeCents: o.lot_fee_cents ?? 0,
       successUrl: `${SITE_URL}/account/reports?paying=${o.id}`,
       cancelUrl: `${SITE_URL}/account/reports`,
     });

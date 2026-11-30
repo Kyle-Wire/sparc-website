@@ -6,13 +6,14 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
-import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
+import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, lotSizesEnabled, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
 import { capacity, openInvite, rushPlaceFree, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
 import { formatDay, promisedBy, todayEastern } from "@/lib/payments/turnaround";
 import { DeadlineField } from "@/components/commerce/DeadlineField";
 import { HouseFactsField } from "@/components/commerce/HouseFactsField";
 import { LanguageField } from "@/components/commerce/LanguageField";
+import { LotSizeField } from "@/components/commerce/LotSizeField";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { ORDER_ERRORS } from "@/lib/payments/order-input";
 import { checkCoverage } from "@/lib/coverage/check";
@@ -215,6 +216,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     placeholder="For example: we close in three weeks and want to know which side of the house gets water."
                   />
                   <HouseFactsField thisYear={Number(today.slice(0, 4))} />
+                  <LotSizeField offered={lotSizesEnabled()} />
                   <LanguageField />
                   <DeadlineField
                     today={today}
@@ -235,7 +237,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   </button>
                   <p className="buy-hint">
                     <strong>Nothing is charged today.</strong> You save a card on Stripe&apos;s secure page. When your
-                    report is ready, we charge it {formatPrice(REPORT.priceCents)} plus any sales tax, and the report
+                    report is ready, we charge it {formatPrice(REPORT.priceCents)} (more for a lot over 2 acres, as above) plus any sales tax, and the report
                     opens in your account. Signed in as <span className="mono">{email}</span>; we never see your card.
                   </p>
                 </form>

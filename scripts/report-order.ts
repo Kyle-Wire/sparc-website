@@ -9,7 +9,7 @@
  *   npx tsx scripts/report-order.ts list [status]        # default: everything waiting on us
  *   npx tsx scripts/report-order.ts show <order-id>
  *   npx tsx scripts/report-order.ts start <order-id> ["note the buyer sees"]
- *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
+ *   npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>] [--lot=<band>]
  *   npx tsx scripts/report-order.ts cannot-model <order-id> "why, in words the buyer reads"
  *   npx tsx scripts/report-order.ts cancel <order-id> ["note"]
  *   npx tsx scripts/report-order.ts feedback <order-id>     # 7+ days after delivery: the honest feedback ask
@@ -67,7 +67,7 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { RUSH, formatPrice, promiseDays, rushFeeCents } from "../src/lib/payments/catalog";
+import { LOT_BANDS, RUSH, formatPrice, lotBand, lotFeeCents, promiseDays, rushFeeCents, type LotBand } from "../src/lib/payments/catalog";
 import { promisedBy, todayEastern } from "../src/lib/payments/turnaround";
 import { paymentProvider } from "../src/lib/payments/index";
 import { logEmail, notifyReportEvent, notifyStarted } from "../src/lib/payments/notify";
@@ -110,7 +110,7 @@ function quit(code: number): never {
 const USAGE = `npx tsx scripts/report-order.ts list [status]
 npx tsx scripts/report-order.ts show <order-id>
 npx tsx scripts/report-order.ts start <order-id> ["note"]
-npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>]
+npx tsx scripts/report-order.ts deliver <order-id> <report.pdf> ["note"] [--es=<report.es.pdf>] [--lot=<band>]
 npx tsx scripts/report-order.ts cannot-model <order-id> "reason"
 npx tsx scripts/report-order.ts cancel <order-id> ["note"]
 npx tsx scripts/report-order.ts feedback <order-id>
@@ -206,6 +206,10 @@ async function main() {
   // --es=<file> may sit anywhere; take it out so the positional arguments stay where they were.
   const esAt = process.argv.findIndex((x) => x.startsWith("--es="));
   const spanishPdf = esAt >= 0 ? process.argv.splice(esAt, 1)[0].slice(5) : null;
+  // --lot=<standard|large|estate>: the lot band Kyle confirmed at review (D85),
+  // when it is smaller than the one the buyer chose. Never a larger one.
+  const lotAt = process.argv.findIndex((x) => x.startsWith("--lot="));
+  const confirmedLot = lotAt >= 0 ? process.argv.splice(lotAt, 1)[0].slice(6) : null;
   const parsed = parseCommand(process.argv.slice(2), STEP_KEYS);
   if (!parsed.ok) {
     console.error(`${parsed.error}\n\n${USAGE}`);
@@ -218,7 +222,7 @@ async function main() {
     const statuses = k.status ? [k.status] : WAITING;
     const { data, error } = await db
       .from("report_orders")
-      .select("id,status,address,place_slug,test_mode,needs_review,card_saved_at,charge_error,inspection_deadline,deadline_acknowledged,rush")
+      .select("id,status,address,place_slug,test_mode,needs_review,card_saved_at,charge_error,inspection_deadline,deadline_acknowledged,rush,lot_band")
       .in("status", statuses)
       .order("card_saved_at", { ascending: true });
     if (error) throw error;
@@ -234,7 +238,7 @@ async function main() {
     rows.sort((a, b) => a.first.localeCompare(b.first));
     for (const { o, ordered, due, deadline } of rows) {
       console.log(
-        [o.id, o.status, o.test_mode ? "TEST" : "live", o.rush ? "RUSH" : "", `ordered ${ordered ?? "?"}`, `promised by ${due ?? "?"}`,
+        [o.id, o.status, o.test_mode ? "TEST" : "live", o.rush ? "RUSH" : "", o.lot_band && o.lot_band !== "standard" ? `LOT ${String(o.lot_band).toUpperCase()}` : "", `ordered ${ordered ?? "?"}`, `promised by ${due ?? "?"}`,
           deadline ? `INSPECTION DEADLINE ${deadline}${o.deadline_acknowledged ? " (before our promise; buyer said they understand)" : ""}` : "",
           o.address, o.charge_error ? `CARD: ${o.charge_error}` : "", o.needs_review ? `REVIEW: ${o.needs_review}` : ""]
           .filter(Boolean)
@@ -315,11 +319,38 @@ async function main() {
         ? `Rush on time (promised ${promised}): adding the ${formatPrice(RUSH.priceCents)} rush fee.`
         : `Rush was promised by ${promised} and is late: the rush fee is dropped.`);
     }
+    // Lot size (migration 0026, D85): the band's fee, at most the band the
+    // buyer chose. --lot can only lower it, after Kyle checks the lot. Decided
+    // once, at the first deliver, and kept for retries and the pay link.
+    const chosen = (lotBand(o.lot_band as string | null)?.band ?? "standard") as LotBand;
+    let lotBandNow: LotBand = chosen;
+    let lotFee: number;
+    if (typeof o.lot_fee_cents === "number") {
+      lotFee = o.lot_fee_cents;
+    } else {
+      if (confirmedLot) {
+        const order = LOT_BANDS.map((b) => b.band);
+        if (!lotBand(confirmedLot) || confirmedLot === "too_large") {
+          console.error(`--lot must be standard, large or estate. Nothing was charged.`);
+          quit(1);
+        }
+        if (order.indexOf(confirmedLot as LotBand) > order.indexOf(chosen)) {
+          console.error(`The buyer chose ${chosen}; a larger band (${confirmedLot}) needs their agreement first. Nothing was charged.`);
+          quit(1);
+        }
+        lotBandNow = confirmedLot as LotBand;
+      }
+      lotFee = lotFeeCents(lotBandNow);
+      const { error: lotError } = await db.from("report_orders").update({ lot_band: lotBandNow, lot_fee_cents: lotFee }).eq("id", o.id);
+      if (lotError) throw lotError;
+    }
+    if (lotFee > 0) console.log(`Lot of ${lotBand(lotBandNow)?.label.toLowerCase()}: adding the ${formatPrice(lotFee)} lot fee.`);
+    else if (chosen !== "standard") console.log(`The buyer chose ${chosen}; charged as ${lotBandNow}: no lot fee.`);
     await advance(db, k.order, "charging", path, k.note);
 
     // chargeSavedCard first asks Stripe whether this order is already paid
     // (W5) and returns that payment, marked alreadyPaid, instead of charging.
-    const r = await provider.chargeSavedCard({ orderId: o.id, userId: o.user_id, customerId: o.provider_customer_id, setupId: o.provider_setup_id, attempt: o.charge_attempts, rushFeeCents: rushFee });
+    const r = await provider.chargeSavedCard({ orderId: o.id, userId: o.user_id, customerId: o.provider_customer_id, setupId: o.provider_setup_id, attempt: o.charge_attempts, rushFeeCents: rushFee, lotBand: lotBandNow, lotFeeCents: lotFee });
     const outcome = r.ok
       ? await record(db, o, "order_paid", { paymentId: r.paymentId, amountCents: r.amountCents, currency: r.currency, receiptUrl: r.receiptUrl, testMode: r.testMode })
       : await record(db, o, "charge_failed", { paymentId: r.paymentId, error: r.error, testMode: r.testMode });

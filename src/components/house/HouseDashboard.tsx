@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { MODEL_NAMES } from "@/lib/model-names";
 import { HAZARD_ORDER, type HazardFinding, type HouseBundle, type HazardKey } from "@/lib/house/types";
+import { viewLine } from "@/lib/house/view";
 import { PlanCard } from "./PlanCard";
 import "./house.css";
 
@@ -76,6 +77,11 @@ export function HouseDashboard({
           <div className="kicker">{kicker}</div>
           <h2>{hello}</h2>
           <p>{house.about}</p>
+          {viewLine(house.view) && (
+            <p className="hx-view" style={{ fontSize: 13, color: "var(--muted)", marginTop: 8 }}>
+              {viewLine(house.view)}
+            </p>
+          )}
           {shareHref && (
             <div className="row" style={{ gap: 10, marginTop: 16, flexWrap: "wrap" }}>
               <Link className="btn btn-sm" href={shareHref as Route}>

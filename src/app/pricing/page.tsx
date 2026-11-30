@@ -5,7 +5,7 @@ import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
-import { REPORT, RUSH, formatPrice, rushEnabled, salesMode } from "@/lib/payments";
+import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",
@@ -127,11 +127,36 @@ const FIELD_KIT_LINES = [
   "A year of Storm Ahead, free",
 ];
 
+// Price by lot size (Kyle, 30 Nov 2026, CHI D85): bigger lots get a model of
+// their own and are read by hand as a new place. Bands over 2 acres read
+// "opening soon" until their Stripe Prices are set (lotSizesEnabled()).
+function LotBands({ open }: { open: boolean }) {
+  return (
+    <table className="lot-bands" style={{ fontSize: 13, color: "var(--ink-2)", borderCollapse: "collapse", margin: "4px 0 8px" }}>
+      <caption style={{ textAlign: "left", fontWeight: 600, color: "var(--ink)", paddingBottom: 4 }}>By lot size</caption>
+      <tbody>
+        {LOT_BANDS.map((b) => (
+          <tr key={b.band}>
+            <th scope="row" style={{ textAlign: "left", fontWeight: 400, padding: "2px 16px 2px 0" }}>{b.label}</th>
+            <td style={{ padding: "2px 0" }}>
+              {b.feeCents === null
+                ? "not offered yet"
+                : b.feeCents === 0 || open
+                  ? formatPrice(REPORT.priceCents + b.feeCents)
+                  : `${formatPrice(REPORT.priceCents + b.feeCents)}, opening soon`}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 // The four plans (Kyle, 25 Nov 2026): the SPARC Labs Field Kit report;
 // Storm Ahead ("first year free with report, and then 79 a year", price shown
 // here); and, marked coming soon, Storm Ahead with an Acorn sensor and the
 // Field Kit with an Acorn. No sensor price: nothing is built yet.
-function Plans({ price, deliveryDays, rush }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number } }) {
+function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number }; lotsOpen?: boolean }) {
   return (
     <div className="plans">
       <div className="plan plan-main">
@@ -143,6 +168,7 @@ function Plans({ price, deliveryDays, rush }: { price?: string; deliveryDays?: n
             <small>once, plus any sales tax</small>
           </div>
         ) : null}
+        {price ? <LotBands open={lotsOpen === true} /> : null}
         <ul>
           {FIELD_KIT_LINES.map((w) => (
             <li key={w}>{w}</li>
@@ -232,6 +258,7 @@ function OnSale() {
           price={formatPrice(REPORT.priceCents)}
           deliveryDays={REPORT.deliveryDays}
           rush={rushEnabled() ? { price: formatPrice(RUSH.priceCents), days: RUSH.workingDays } : undefined}
+          lotsOpen={lotSizesEnabled()}
         />
         <p style={{ marginTop: 20, fontSize: 14, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760 }}>
           The public record for any US address stays free, with no account: FEMA flood zones, claims nearby, storm

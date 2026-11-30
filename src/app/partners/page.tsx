@@ -312,7 +312,7 @@ export default async function PartnersPage({ searchParams }: Props) {
                   <input id="p-org" name="organization" className="input" maxLength={160} autoComplete="organization" />
                   <label className="label" htmlFor="p-area">Where you work (optional)</label>
                   <input id="p-area" name="area" className="input" maxLength={160} placeholder="For example: South Philly and Center City" />
-                  <label className="label" htmlFor="p-licence">Licence or member number (optional)</label>
+                  <label className="label" htmlFor="p-licence">License or member number (optional)</label>
                   <input id="p-licence" name="licence" className="input" maxLength={80} />
                   <label className="label" htmlFor="p-phone">Phone (optional)</label>
                   <input id="p-phone" name="phone" type="tel" className="input" maxLength={24} autoComplete="tel" />

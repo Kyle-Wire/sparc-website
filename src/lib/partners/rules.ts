@@ -66,7 +66,7 @@ export function makeCode(name: string, random: () => number = Math.random): stri
  */
 export const PLEDGE_VERSION = "2026-12-01";
 export const PLEDGE: readonly string[] = [
-  "I receive nothing of value from SPARC Labs for recommending it: no fee, gift, credit, free report or favour, and I give it nothing either.",
+  "I receive nothing of value from SPARC Labs for recommending it: no fee, gift, credit, free report or favor, and I give it nothing either.",
   "I will tell clients the report is optional, and never make it a condition of working with me.",
   "I will tell clients I am not paid for recommending it.",
   "I will describe it only in the approved words below, and never say any of the things on the do-not-say list.",
@@ -106,7 +106,7 @@ export const PARTNER_SEES = [
 export const PARTNER_NEVER_SEES = [
   "a client's address, full name, email or phone",
   "any finding, map or number from a client's report",
-  "who ordered, who cancelled, or who asked for a refund",
+  "who ordered, who canceled, or who asked for a refund",
   "counts, rankings or lists of the people who used your link",
 ] as const;
 

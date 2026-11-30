@@ -125,7 +125,7 @@ export default function PrivacyPage() {
                 A report is about one house, so ordering one, or joining the waitlist for one, is the only time the site
                 keeps a street address. When you order,
                 we store the address you give, your note, any answers you give about the house (basement, central air, year
-                built, storeys, first-floor height), your account and the order&apos;s progress in our database.
+                built, stories, first-floor height), your account and the order&apos;s progress in our database.
                 Only you (signed in) and the person making your report can read it. It is not put in any link.
               </p>
               <p>
@@ -215,7 +215,7 @@ export default function PrivacyPage() {
             {onSale && <li>Stripe: saves your card for a report on its checkout page, charges it once when the report is finished, works out sales tax from your billing address, and sends the receipt. It receives your email, billing address and card details there.</li>}
             <li>US Census Bureau: receives an address you search for, from our server.</li>
             <li>komoot (Photon, OpenStreetMap search): receives an address you search for, from our server, only when the Census Bureau does not find it.</li>
-            <li>FEMA, US Geological Survey, NOAA, the USDA soil survey (NRCS) and the national land cover server (MRLC): the sources of the records and map layers, as described above. A spot you click is sent to them, rounded to about a metre, and not stored.</li>
+            <li>FEMA, US Geological Survey, NOAA, the USDA soil survey (NRCS) and the national land cover server (MRLC): the sources of the records and map layers, as described above. A spot you click is sent to them, rounded to about a meter, and not stored.</li>
           </ul>
 
           <h2 id="partners" style={{ ...h2, scrollMarginTop: 96 }}>Partners and partner links</h2>

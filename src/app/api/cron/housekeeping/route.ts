@@ -5,6 +5,8 @@ import { cronAuthorised } from "@/lib/cron-auth";
 import { housekeeping, needsPerson, summary } from "@/lib/ops/housekeeping";
 import { providerStripe, supabaseStore } from "@/lib/ops/housekeeping-store";
 import { opsAlert } from "@/lib/ops/alert";
+import { retryPending } from "@/lib/email-outbox";
+import { supabaseOutbox } from "@/lib/email-outbox/supabase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +20,9 @@ export async function GET(req: NextRequest) {
   const admin = createSupabaseAdminClient();
   const provider = paymentProvider();
   const r = await housekeeping(supabaseStore(admin), process.env.STRIPE_SECRET_KEY ? providerStripe(provider) : null);
-  const lines = summary(r);
+  // the second daily pass over failed buyer emails (W3); the lifecycle cron is the first
+  const retried = await retryPending(supabaseOutbox(admin)).catch((e) => ({ error: (e as Error).message }));
+  const lines = [...summary(r), `emails retried: ${JSON.stringify(retried)}`];
   console.info(`[housekeeping] ${lines.join(" | ")}`);
   if (needsPerson(r)) {
     await opsAlert({ key: `housekeeping:${new Date().toISOString().slice(0, 10)}`, subject: "Daily housekeeping needs a look", lines }, { admin });

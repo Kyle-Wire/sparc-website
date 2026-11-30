@@ -650,11 +650,11 @@ function groundScene(): Scene {
         g.fillRect(7, -2.5, 11, 5);
         g.restore();
       }
-      chip(f, "A radar pass from orbit: colour bands where the ground moves", "#7a4f12", false, "Radar from orbit: ground motion");
+      chip(f, "A radar pass from orbit: color bands where the ground moves", "#7a4f12", false, "Radar from orbit: ground motion");
       if (lt > 5.5) {
         label(f, "tight bands: this patch is sinking faster", 930, 128, { align: "right", minW: 560, to: { x: 700, y: 196 }, alpha: smooth(5.5, 6.5, lt) * fade });
       }
-      legend(f, "one full cycle of colour", "a little more sinking", [[0, cyc(0)], [0.25, cyc(0.25)], [0.5, cyc(0.5)], [0.75, cyc(0.75)], [1, cyc(1)]]);
+      legend(f, "one full cycle of color", "a little more sinking", [[0, cyc(0)], [0.25, cyc(0.25)], [0.5, cyc(0.5)], [0.75, cyc(0.75)], [1, cyc(1)]]);
     },
   };
 }

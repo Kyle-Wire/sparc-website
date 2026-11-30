@@ -169,7 +169,7 @@ export default async function SurveyPage({ params, searchParams }: Props) {
 
       <div className="survey-q">
         <label className="label" htmlFor="s-who">6. Who else should have one?</label>
-        <p className="buy-hint">A kind of person, not a name: an agent, a neighbour, your insurer.</p>
+        <p className="buy-hint">A kind of person, not a name: an agent, a neighbor, your insurer.</p>
         <input id="s-who" name="who_else" className="input" maxLength={1000} defaultValue={v?.who_else ?? ""} />
       </div>
 
@@ -192,7 +192,7 @@ export default async function SurveyPage({ params, searchParams }: Props) {
             <input id="s-qname" name="quote_name" className="input" maxLength={60} defaultValue={v?.quote_name ?? ""} autoComplete="given-name" />
           </div>
           <div className="buy-fact">
-            <label htmlFor="s-qcity">City or neighbourhood</label>
+            <label htmlFor="s-qcity">City or neighborhood</label>
             <input id="s-qcity" name="quote_city" className="input" maxLength={80} defaultValue={v?.quote_city ?? ""} />
           </div>
         </div>

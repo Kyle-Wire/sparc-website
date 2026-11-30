@@ -62,7 +62,7 @@ export default function FaqPage() {
         <p>
           Your inspector checks the house: the roof, the wiring, the foundation they can see. We look at what happens
           around it: where water runs and stands in the streets in a heavy storm, how hot the block&apos;s air and
-          surfaces get, and how that compares with the neighbourhood. It does
+          surfaces get, and how that compares with the neighborhood. It does
           not replace an inspection. It covers what an inspection does not.
         </p>
       ),
@@ -74,7 +74,7 @@ export default function FaqPage() {
           A flood zone is one letter for a large area, drawn for flood insurance, and mostly about rivers and the
           coast. Water can also gather where the zone says little, when heavy rain fills the streets faster than the drains take it away.
           Our flood model runs storms on a 1 m grid, street by street, with the drains where we have their records, and shows where water
-          reaches around the house in each storm modelled. The flood zone is on the free block record and in the
+          reaches around the house in each storm modeled. The flood zone is on the free block record and in the
           report, named as FEMA&apos;s.
         </p>
       ),
@@ -105,7 +105,7 @@ export default function FaqPage() {
           {REPORT.isNot.map((x) => (
             <li key={x}>{x}.</li>
           ))}
-          <li>No overall score, grade or colour for the house. We give the findings and how sure each one is.</li>
+          <li>No overall score, grade or color for the house. We give the findings and how sure each one is.</li>
         </ul>
       ),
     },

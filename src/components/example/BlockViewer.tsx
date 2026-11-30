@@ -531,7 +531,7 @@ export function BlockViewer() {
   const legend =
     layer === "street" ? { title: "How deep, at human scale", rows: FLOOD_YARDSTICKS, colours: scene?.legends.flood.colours, note: "Under 2 in is not drawn. White: buildings, at their height." }
     : layer === "surface" ? { title: "How hot it feels outdoors (PET)", rows: HEAT_YARDSTICKS, colours: scene?.legends.heat.colours, note: "Not the air temperature. Shadows are drawn for that hour." }
-    : layer === "air" ? { title: "Wind at head height, share of the open wind", rows: WIND_YARDSTICKS, colours: scene?.wind.colours, note: "Arrows show which way the air moves. Read the colours as a pattern." }
+    : layer === "air" ? { title: "Wind at head height, share of the open wind", rows: WIND_YARDSTICKS, colours: scene?.wind.colours, note: "Arrows show which way the air moves. Read the colors as a pattern." }
     : null;
 
   const what =

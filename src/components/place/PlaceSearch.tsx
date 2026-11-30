@@ -155,7 +155,7 @@ export function PlaceSearch({
           {error ??
             note ??
             help ??
-            "Free, no account. The address is used to find the block and is not stored; the page you land on shows the neighbourhood, not the house."}
+            "Free, no account. The address is used to find the block and is not stored; the page you land on shows the neighborhood, not the house."}
         </p>
       )}
     </form>

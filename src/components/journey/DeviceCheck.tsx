@@ -111,7 +111,7 @@ export function DeviceCheck({ onResult }: { onResult?: (r: DeviceReport) => void
               <p className="device-aside">
                 The area a run needs depends on the land that drains to the place, so it is only known once the
                 place&apos;s terrain is read. The run&apos;s setup compares the two before anything is paid for.
-                At two and four metres the depths are mapped back onto the one-metre ground.
+                At two and four meters the depths are mapped back onto the one-meter ground.
               </p>
             </>
           )}

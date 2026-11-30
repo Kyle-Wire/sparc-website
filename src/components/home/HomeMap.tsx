@@ -195,7 +195,7 @@ function BlockModels({ answer }: { answer: BlockAnswer }) {
           <li key={h}>
             <span>{HAZARD_NAMES[h] ?? h}</span>
             <span>
-              {s === "modelled" && !answer.subscriber ? "Modelled at this block · for subscribers" : HAZARD_STATE_WORDS[s]}
+              {s === "modelled" && !answer.subscriber ? "Modeled at this block · for subscribers" : HAZARD_STATE_WORDS[s]}
             </span>
           </li>
         ))}
@@ -663,7 +663,7 @@ export function HomeMap({ start, underNav = false }: { start: StartView; underNa
                   {area.status === "loading" ? "Loading…" : "Show homes for sale here"}
                 </button>
               ) : (
-                <p className="spot-hint">Zoom in to a neighbourhood first.</p>
+                <p className="spot-hint">Zoom in to a neighborhood first.</p>
               )}
               {area.status === "done" && <p className="spot-hint">{areaLine(area.data)}</p>}
               {area.status === "failed" && <p className="spot-hint">{area.reason}</p>}
@@ -675,7 +675,7 @@ export function HomeMap({ start, underNav = false }: { start: StartView; underNa
                       <p className="listing-note">
                         Exploratory model output, deepest 5 % of each block&apos;s open ground at the peak.{" "}
                         {area.data.sort?.leftOut
-                          ? `${area.data.sort.leftOut} of ${area.data.listings.length} listings left out: their blocks have no modelled reading yet.`
+                          ? `${area.data.sort.leftOut} of ${area.data.listings.length} listings left out: their blocks have no modeled reading yet.`
                           : "No listing was left out."}
                       </p>
                       <ol>

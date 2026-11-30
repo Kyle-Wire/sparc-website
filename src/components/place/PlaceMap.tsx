@@ -674,7 +674,7 @@ export function PlaceMap({
             ref={boxRef}
             className="place-map"
             role="region"
-            aria-label="Map of the neighbourhood with public map layers. Click a spot to read what is on record there."
+            aria-label="Map of the neighborhood with public map layers. Click a spot to read what is on record there."
           />
           {failed && (
             <p className="place-map-failed">The map could not start in this browser. The records below do not depend on it.</p>
@@ -694,7 +694,7 @@ export function PlaceMap({
           {hover && (
             <div className="pm-hover" style={{ left: hover.x, top: hover.y }} data-exact={hover.exact ? "true" : undefined} aria-hidden>
               <strong>{hover.text}</strong>
-              {hover.exact && <small>Read from the map&apos;s colour · click for the record</small>}
+              {hover.exact && <small>Read from the map&apos;s color · click for the record</small>}
             </div>
           )}
           <div className="pm-key">
@@ -716,7 +716,7 @@ export function PlaceMap({
                 <div className="mk-legend-head">
                   <strong>Aerial photograph only</strong>
                 </div>
-                <p className="mk-what">Pick a layer above to colour the map.</p>
+                <p className="mk-what">Pick a layer above to color the map.</p>
                 <p className="mk-source">USDA and USGS, The National Map orthoimagery, in black and white.</p>
               </div>
             )}
@@ -736,7 +736,7 @@ export function PlaceMap({
           </div>
         </div>
         <p className="pm-screening">
-          <strong>Screening, not a survey.</strong> Every layer is a public map, drawn and coloured by the agency that
+          <strong>Screening, not a survey.</strong> Every layer is a public map, drawn and colored by the agency that
           publishes it. None of it is SPARC Labs model output, and none of it describes a single house.
         </p>
       </div>

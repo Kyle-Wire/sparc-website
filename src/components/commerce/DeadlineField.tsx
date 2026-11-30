@@ -82,7 +82,7 @@ export function DeadlineField({
         <div className="buy-deadline-warn" role="status">
           <p>
             <strong>Your deadline comes before the date we promise{speed === "rush" ? ", even with rush" : ""}.</strong> We may not finish in time. A block we have
-            modelled before can take a day or two; a new place takes longer. Before ordering you can write to{" "}
+            modeled before can take a day or two; a new place takes longer. Before ordering you can write to{" "}
             <a href={`mailto:${email}?subject=${encodeURIComponent(`House report before ${deadline}`)}`}>{email}</a> and
             we will tell you honestly whether we can make it. If you order and we are late, you can cancel and pay
             nothing.

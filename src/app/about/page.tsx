@@ -34,7 +34,7 @@ const PRINCIPLES = [
   },
   {
     k: "03",
-    t: "Measured beats modelled, every time.",
+    t: "Measured beats modeled, every time.",
     b: "Where an agency or a satellite measured something, we show the measurement and say so. A model result carries its range, and a panel with no run behind it shows no numbers. The build checks that, not our good intentions.",
   },
   {
@@ -45,7 +45,7 @@ const PRINCIPLES = [
   {
     k: "05",
     t: "A block, not a house.",
-    b: "An address is used to find the place and is then dropped. Pages, links and maps carry the neighbourhood. Only a report someone has asked for is tied to a property, and it stays with them.",
+    b: "An address is used to find the place and is then dropped. Pages, links and maps carry the neighborhood. Only a report someone has asked for is tied to a property, and it stays with them.",
   },
 ];
 
@@ -97,7 +97,7 @@ export default function AboutPage() {
       <main id="main">
       <PageHero
         kicker={`about · ${COMPANY.toLowerCase()}`}
-        title="Built by a neighbour who has seen what nature can do."
+        title="Built by a neighbor who has seen what nature can do."
         lead={`${COMPANY} is a small environmental science company in ${OFFICE_CITY}, ${OFFICE_STATE}. We build our own models of flood, heat, ground, wind and fire, and put what they show in front of people making the biggest decision of their lives.`}
         accent="var(--purple)"
       />
@@ -122,7 +122,7 @@ export default function AboutPage() {
                 home buyers never get to see. {COMPANY} exists to change that.
               </p>
               <p>
-                Our mission is to protect our neighbours: to give people the tools and the knowledge they should have
+                Our mission is to protect our neighbors: to give people the tools and the knowledge they should have
                 before an important decision, so nobody is taken advantage of or left to guess. And because we love the
                 natural world, we want to help people and nature understand each other a little better, so both can
                 thrive.

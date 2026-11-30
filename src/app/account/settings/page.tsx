@@ -45,7 +45,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <h2 style={{ fontSize: 20, fontWeight: 700, margin: "8px 0 6px" }}>Delete account</h2>
         {close ? <p role="alert" style={{ color: "var(--accent)", fontSize: 14, margin: "0 0 10px" }}>{CLOSE_MESSAGES[close] ?? CLOSE_MESSAGES.error}</p> : null}
         <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.55, margin: "0 0 10px" }}>
-          This deletes your login, your settings and any order that was never paid for. An order still being made has to be cancelled or finished first.
+          This deletes your login, your settings and any order that was never paid for. An order still being made has to be canceled or finished first.
         </p>
         <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.55, margin: "0 0 14px" }}>
           A report you paid for stays on our books as a payment record (amount, tax, date), because the law and refunds need it. Its address and report files are erased 120 days after you paid. Questions: <a href={`mailto:${EMAIL_PRIMARY}?subject=Delete%20my%20account`}>{EMAIL_PRIMARY}</a>.

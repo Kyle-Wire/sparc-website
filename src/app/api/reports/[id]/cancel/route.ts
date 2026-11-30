@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     p_order_id: o.id,
     p_to: "cancelled",
     p_report_path: null,
-    p_status_note: "Cancelled by you from your account.",
+    p_status_note: "Canceled by you from your account.",
   });
   if (error || moved !== "cancelled") {
     console.error("[reports/cancel] not moved:", error ?? moved);

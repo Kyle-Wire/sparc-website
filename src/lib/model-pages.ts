@@ -80,10 +80,10 @@ export const MODEL_PAGES: ModelPage[] = [
     color: "var(--flood)",
     line: "Where the water goes on your street in a hard storm.",
     title: "Every raindrop, followed down your street.",
-    lead: "Alder builds the neighbourhood at one-metre detail from public data, rains a storm on it, and follows the water through the streets, yards and pipes until it stops. Then it reads the depth at the walls of the house.",
+    lead: "Alder builds the neighborhood at one-meter detail from public data, rains a storm on it, and follows the water through the streets, yards and pipes until it stops. Then it reads the depth at the walls of the house.",
     why: MODEL_NAMES.flood.why,
     steps: [
-      { t: "Build the block", b: "Ground height from the lidar survey, every building, the kerbs, the soils and what covers the ground, at one metre." },
+      { t: "Build the block", b: "Ground height from the lidar survey, every building, the curbs, the soils and what covers the ground, at one meter." },
       { t: "Rain on it", b: "Storms expected about once in 10, 100 and 500 years, as a hard hour or a long day, plus a real past storm replayed from radar." },
       { t: "Follow the water", b: "Water runs downhill, around buildings, into drains and pipes, and pools in the low spots, second by second." },
       { t: "Read the walls", b: "How deep it stands beside the house and in the street, in each storm, with a range on every depth." },
@@ -98,7 +98,7 @@ export const MODEL_PAGES: ModelPage[] = [
     variables: [
       { v: "Ground height", why: "Water runs downhill, so this decides almost everything", from: "USGS 3DEP lidar survey" },
       { v: "Buildings", why: "Water flows around them and roofs drain off them", from: "OpenStreetMap and national building outlines" },
-      { v: "Streets and kerbs", why: "Streets are the channels water follows in a storm", from: "OpenStreetMap" },
+      { v: "Streets and curbs", why: "Streets are the channels water follows in a storm", from: "OpenStreetMap" },
       { v: "Land cover", why: "Grass slows water and soaks it up; paving speeds it on", from: "USGS National Land Cover Database" },
       { v: "Soils", why: "How fast rain soaks into the ground", from: "USDA soil survey (SSURGO)" },
       { v: "Storm rainfall", why: "How hard a 10, 100 or 500-year storm rains", from: "NOAA Atlas 14" },
@@ -132,7 +132,7 @@ export const MODEL_PAGES: ModelPage[] = [
     tells: [
       "Street air temperature in the afternoon and at night",
       "How hot it feels in sun, in building shade and under trees",
-      "How the block compares with the neighbourhood",
+      "How the block compares with the neighborhood",
       "What trees, less paving or a cool roof change, in the model",
     ],
     variables: [
@@ -157,13 +157,13 @@ export const MODEL_PAGES: ModelPage[] = [
     hazard: "Ground movement",
     color: "var(--ground)",
     line: "Whether the ground under the house is moving, from space.",
-    title: "Millimetres of movement, measured from orbit.",
+    title: "Millimeters of movement, measured from orbit.",
     lead: "Yew reads years of satellite radar that passes over the same ground every few days, through cloud and at night. It measures whether the ground the house stands on is rising or sinking, and whether it moves with the land around it or on its own.",
     why: MODEL_NAMES.ground.why,
     steps: [
       { t: "Listen from orbit", b: "A radar satellite passes over the same ground on a regular schedule and records the distance to it." },
       { t: "Stack the years", b: "Years of passes are lined up, so tiny changes in distance become a rate of movement." },
-      { t: "Compare with the neighbours", b: "The ground at the house is read against a near ring and a wide ring of ground around it." },
+      { t: "Compare with the neighbors", b: "The ground at the house is read against a near ring and a wide ring of ground around it." },
       { t: "Tie it down", b: "Readings are tied to GPS stations where the place has them, and each carries its range." },
     ],
     tells: [
@@ -178,7 +178,7 @@ export const MODEL_PAGES: ModelPage[] = [
       { v: "Surrounding ground", why: "A near ring and a wide ring to compare the house's ground with", from: "Worked out from the same radar" },
       { v: "GPS stations", why: "Fixed points that tie the radar to true movement", from: "Public GNSS stations" },
       { v: "Sinkhole-prone ground", why: "Where the rock below can dissolve", from: "USGS karst map" },
-      { v: "Time", why: "Years of passes turn millimetres into a rate", from: "Every pass since the satellite started" },
+      { v: "Time", why: "Years of passes turn millimeters into a rate", from: "Every pass since the satellite started" },
     ],
     never: [
       "That ground is stable, has stopped or is safe",
@@ -249,7 +249,7 @@ export const MODEL_PAGES: ModelPage[] = [
       { v: "Slope", why: "Fire runs faster uphill", from: "LANDFIRE elevation" },
       { v: "Wind", why: "Pushes the front and carries embers", from: "NOAA HRRR wind, shaped by the terrain" },
       { v: "Dryness", why: "Dry fuel catches and spreads faster", from: "Weather stations nearby" },
-      { v: "Embers", why: "Start new fires ahead of the front", from: "Carried by the modelled wind" },
+      { v: "Embers", why: "Start new fires ahead of the front", from: "Carried by the modeled wind" },
       { v: "Houses", why: "How close they stand, and what they face", from: "Public building outlines" },
     ],
     never: [
@@ -271,7 +271,7 @@ export const MODEL_PAGES: ModelPage[] = [
     why: "Palms bend almost flat in a hurricane and stand back up after it. Palm follows the storms that bend them.",
     steps: [
       { t: "Learn the sky", b: "Our own weather model learns how winds and pressure move, from decades of global weather." },
-      { t: "Find the storm", b: "It tracks the storm's centre, its pressure and its winds as it moves." },
+      { t: "Find the storm", b: "It tracks the storm's center, its pressure and its winds as it moves." },
       { t: "Bring it ashore", b: "Where the storm crosses the coast, and how hard its winds blow over land." },
       { t: "Check it", b: "Its winds over land are scored against the gusts airport gauges actually measured." },
     ],

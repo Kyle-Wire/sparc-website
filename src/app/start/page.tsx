@@ -28,7 +28,7 @@ export default async function StartPage({ searchParams }: Props) {
       <PageHero
         kicker={checkoutEnabled() ? "the models · paid" : "the models · paid · by invitation"}
         title="Get a report, or run the models yourself."
-        lead="Flood, heat, ground movement and wind, for the neighbourhood around one home. Pick what you want and we will tell you what can be done at your place. Nothing is charged on this page."
+        lead="Flood, heat, ground movement and wind, for the neighborhood around one home. Pick what you want and we will tell you what can be done at your place. Nothing is charged on this page."
         accent="var(--flood)"
       />
       <div className="wrap-narrow" style={{ padding: "40px var(--wrap-pad) 72px" }}>

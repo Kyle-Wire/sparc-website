@@ -52,15 +52,15 @@ export function questionsFor(r: PlaceRecord): Group[] {
 
   if (r.claims.ok && r.claims.data.total > 0) {
     seller.push({
-      ask: "Which streets and which houses nearby take water in a heavy storm? Ask the neighbours too.",
+      ask: "Which streets and which houses nearby take water in a heavy storm? Ask the neighbors too.",
       because: `${r.claims.data.total.toLocaleString("en-US")} flood insurance ${r.claims.data.total === 1 ? "claim is" : "claims are"} on record in this census tract.`,
     });
   }
 
   if (r.ground.ok && r.ground.data.lowerSharePct < 35) {
     inspector.push({
-      ask: "In a heavy storm, where does water from the street and from the neighbouring lots end up? Does any of it run toward this house?",
-      because: `About ${100 - Math.round(r.ground.data.lowerSharePct)}% of the square kilometre around this block lies higher than the block.`,
+      ask: "In a heavy storm, where does water from the street and from the neighboring lots end up? Does any of it run toward this house?",
+      because: `About ${100 - Math.round(r.ground.data.lowerSharePct)}% of the square kilometer around this block lies higher than the block.`,
     });
   }
 

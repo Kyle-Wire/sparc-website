@@ -42,7 +42,7 @@ export default function ModelsPage() {
       <PageHero
         kicker="the models · in every house report"
         title="What the public record can’t tell you."
-        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighbourhood. We built six, and a seventh that checks them."
+        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighborhood. We built six, and a seventh that checks them."
         accent="var(--flood)"
       />
 
@@ -99,12 +99,12 @@ export default function ModelsPage() {
             </p>
             <p>Every what-if result will say three things beside the number:</p>
             <ul>
-              <li>It is modelled. It has not been checked at this place.</li>
+              <li>It is modeled. It has not been checked at this place.</li>
               <li>What kind of model produced it, and where that model has been tested.</li>
               <li>The margin: how far off the model has been where it could be checked.</li>
             </ul>
             <p>
-              For heat, a project is shown as a change across the neighbourhood, not as a
+              For heat, a project is shown as a change across the neighborhood, not as a
               promise about one street. We are not promising an outcome. We are giving you a way to
               see the problem and what each option changes in the model.
             </p>
@@ -117,7 +117,7 @@ export default function ModelsPage() {
         <div className="prose">
           <ul>
             <li>
-              <strong>The neighbourhood, then the house.</strong> What is modelled is the streets and buildings
+              <strong>The neighborhood, then the house.</strong> What is modeled is the streets and buildings
               around the property, read at its walls. Nothing is said about the inside of a home: not the
               basement, not the first floor, not indoor temperature.
             </li>

@@ -66,7 +66,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Ground height against the area around it",
-    area: "the block, set against a square kilometre",
+    area: "the block, set against a square kilometer",
     cell: (r) => {
       if (!r.ground.ok) return DASH;
       const diff = r.ground.data.blockFt - r.ground.data.neighbourhoodFt;
@@ -88,7 +88,7 @@ const ROWS: Row[] = [
       ) : (
         <>
           <strong>{Math.round(r.cover.data.canopy.block)}%</strong>
-          <small>{Math.round(r.cover.data.canopy.neighbourhood)}% across the square kilometre around it</small>
+          <small>{Math.round(r.cover.data.canopy.neighbourhood)}% across the square kilometer around it</small>
         </>
       ),
   },
@@ -101,7 +101,7 @@ const ROWS: Row[] = [
       ) : (
         <>
           <strong>{Math.round(r.cover.data.paving.block)}%</strong>
-          <small>{Math.round(r.cover.data.paving.neighbourhood)}% across the square kilometre around it</small>
+          <small>{Math.round(r.cover.data.paving.neighbourhood)}% across the square kilometer around it</small>
         </>
       ),
   },

@@ -272,7 +272,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                       and if we miss the rush date we drop that fee.{" "}
                     </>
                   ) : null}
-                  We check what can be modelled at your place before we start. If something cannot be, we tell you;
+                  We check what can be modeled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
                   from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>
                 </p>

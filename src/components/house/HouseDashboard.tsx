@@ -165,7 +165,7 @@ function HazardCard({ h, labHref }: { h: HazardFinding; labHref: string | null }
         ? "Fixes ready to test"
         : "What-if lab not offered for this house"
       : h.lab === "explore"
-        ? "Measured, not modelled: nothing to test"
+        ? "Measured, not modeled: nothing to test"
         : h.lab === "soon"
           ? `Fixes to test from ${h.when ?? "later"}`
           : "Shown for every house";

@@ -28,7 +28,7 @@ const MODES: { id: Mode; name: string; who: string; how: string[] }[] = [
     name: "The SPARC Labs Field Kit",
     who: "For someone buying a home. Bought once.",
     how: [
-      "We run every model you pick for the neighbourhood around the property",
+      "We run every model you pick for the neighborhood around the property",
       "You get one report: findings first, each with its range, then what to check at the house and how sure the findings are",
       "Nothing to install, and any computer will do",
     ],
@@ -135,7 +135,7 @@ export function Journey({
           </p>
         )}
         <p className="journey-aside">
-          The property sits in the middle; what is modelled is the neighbourhood around it. We never need the
+          The property sits in the middle; what is modeled is the neighborhood around it. We never need the
           street address to show you the public record. A report needs it, and we ask for it by email.
         </p>
       </Step>
@@ -268,7 +268,7 @@ export function Journey({
       <Step n={++n} title="Send the request">
         <p className="screening-note">
           <strong>Reports are by invitation while we open, and nothing is charged here.</strong> Each report is made by hand.
-          A person reads your request, tells you what can and cannot be modelled at your place, and gives any price
+          A person reads your request, tells you what can and cannot be modeled at your place, and gives any price
           in writing before anything is agreed.
         </p>
         <ModelLimit />

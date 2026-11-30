@@ -31,7 +31,7 @@ const MODEL_IMAGES: Partial<Record<ModelSlug, { src: string; w: number; h: numbe
 const MODEL_ALT: Record<ModelSlug, string> = {
   flood: "Illustration: rain falls on a sloping block of row houses; streaks of runoff flow downhill and water pools, deepest in the low corner.",
   heat: "Illustration: a block of row houses through a day and a night. By day paving and roofs warm while tree shade stays cooler and shadows swing with the sun; at night the dense blocks hold their heat.",
-  ground: "Illustration: a radar pass from orbit sweeps across a block and paints bands of colour where the ground moves; the bands crowd together over a patch that is sinking faster.",
+  ground: "Illustration: a radar pass from orbit sweeps across a block and paints bands of color where the ground moves; the bands crowd together over a patch that is sinking faster.",
   wind: "Illustration: wind blows from the west through a block of row houses; it speeds up down the open streets and goes calm in the sheltered yards behind the buildings.",
   wildfire: "Illustration: a fire front burns east through a forest toward a row of houses; embers blow ahead of it and start small fires in the yards.",
   hurricane: "Illustration: a hurricane seen from above, its cloud spinning around a clear eye, moves along its track toward the coast.",

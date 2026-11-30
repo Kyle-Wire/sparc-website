@@ -120,7 +120,7 @@ function ForScale({ priceCents }: { priceCents: number }) {
 // they shorten REPORT.includes in src/lib/payments/catalog.ts, which is the
 // full, contract version shown on /report/buy and in the Terms.
 const FIELD_KIT_LINES = [
-  "Flood, heat, ground movement and wind, modelled for the streets around the house",
+  "Flood, heat, ground movement and wind, modeled for the streets around the house",
   "The house report, with the evidence and range behind every finding",
   "An atlas that opens with no internet, print-ready maps and the data files",
   "Free corrections for good, and 12 months of updates",

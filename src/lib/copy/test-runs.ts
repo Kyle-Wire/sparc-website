@@ -30,7 +30,7 @@ export const KIND_WORDS: Record<TestKind, { label: string; shows: string; doesNo
     label: "Public benchmarks",
     shows:
       "Tests published by others, where established professional programs have already been scored: the UK Environment Agency's flood benchmarks and the Architectural Institute of Japan's wind-tunnel cases. This shows how we compare with tools engineers already use.",
-    doesNot: "Laboratory and benchmark scenes are simpler than a real neighbourhood.",
+    doesNot: "Laboratory and benchmark scenes are simpler than a real neighborhood.",
   },
   "held-out": {
     label: "Held-out measurements",
@@ -130,7 +130,7 @@ export const PLAIN = {
   lead:
     "Before a model says anything about a street, it has to give back answers we already know: made-up scenes with exact solutions, public benchmarks other modellers are scored on, and real measurements it never saw. This is every test we ran on one day, failures at the same size as passes.",
   stance: [
-    "We are an environmental screening service, not an engineering firm. Our models have been built and tested on synthetic storms, exact physics and public benchmarks, and what they show about a property is what that tested physics says about the neighbourhood around it.",
+    "We are an environmental screening service, not an engineering firm. Our models have been built and tested on synthetic storms, exact physics and public benchmarks, and what they show about a property is what that tested physics says about the neighborhood around it.",
     "That is not a promise that a flood, a heatwave or a storm will do any particular thing to a house. It is not a survey, an inspection or a stamped engineering study, and it does not replace one.",
     "What it can give you is a level of confidence and the right questions to ask, before you've signed anything, from someone with no stake in the sale.",
   ],

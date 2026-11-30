@@ -3,7 +3,7 @@ import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, OFFICE_FULL, COPYRIGHT_YEAR } from "@/lib/brand";
-import { REPORT, RUSH, checkoutEnabled, formatPrice, rushEnabled } from "@/lib/payments";
+import { LOT_BANDS, REPORT, RUSH, checkoutEnabled, formatPrice, lotSizesEnabled, rushEnabled } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/terms", {
   title: "Terms of Service",
@@ -35,9 +35,12 @@ export default function TermsPage() {
                   is read from src/lib/payments/catalog.ts. */}
               <h2 id="reports" style={{ fontSize: 24, fontWeight: 700, color: "var(--ink)", margin: 0 }}>The house report: billing, canceling and refunds</h2>
               <p><strong>Price.</strong> {REPORT.name} costs {formatPrice(REPORT.priceCents)} for one property, plus any sales tax that applies where you are, which Stripe works out from your billing address. There is no subscription and nothing renews.</p>
-              <p><strong>When you are charged.</strong> Nothing is charged when you order. You save a card on Stripe&apos;s checkout page, and by ordering you agree that we charge that card once, {formatPrice(REPORT.priceCents)} plus that tax, when your report is finished. The report opens in your account when the charge goes through. If the card does not go through, we email you, and the report opens once you pay from your account with that card or another. Your card is not charged at any other time or for any other amount{rushEnabled() ? <>, except the rush fee below if you chose rush</> : null}.</p>
+              <p><strong>When you are charged.</strong> Nothing is charged when you order. You save a card on Stripe&apos;s checkout page, and by ordering you agree that we charge that card once, {formatPrice(REPORT.priceCents)} plus that tax, when your report is finished. The report opens in your account when the charge goes through. If the card does not go through, we email you, and the report opens once you pay from your account with that card or another. Your card is not charged at any other time or for any other amount{rushEnabled() ? <>, except the rush fee below if you chose rush</> : null}{lotSizesEnabled() ? <>{rushEnabled() ? " or" : ", except"} the lot fee below if your lot is over 2 acres</> : null}.</p>
               <p><strong>What you get.</strong> A screening report for the property you name: {REPORT.includes.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join("; ")}. Before we start, we check what our models can cover at that place. If a section cannot be made there, we tell you and the report says so. No model result in the report is checked against a measurement at your house; that is true of any report on a single home. Each number comes with its range, the report explains once, on its back pages, how each model was tested and how much evidence stands behind each finding, and a note beside a number marks anything unusual about it.</p>
               <p><strong>When.</strong> We aim to finish the report within {REPORT.deliveryDays} working days of your order. Working days are Monday to Friday, US Eastern time, except US federal holidays. If it is not finished by then, we tell you, and you may cancel and we charge nothing.</p>
+              {lotSizesEnabled() ? (
+                <p><strong>Large lots.</strong> A lot over 2 acres gets a flood and wind model of its own, so it costs more: {LOT_BANDS.filter((b) => b.feeCents).map((b) => `${b.label.toLowerCase()}, ${formatPrice(b.feeCents!)} more`).join("; ")}, plus any sales tax on it, charged with the report. We do not offer reports for lots over 100 acres. You tell us the lot size when you order; if we find the lot is smaller, we charge the smaller lot&apos;s price, and we never charge a larger one without asking you first.</p>
+              ) : null}
               {rushEnabled() ? (
                 <p><strong>Rush.</strong> When rush is offered on the order page, you may choose it: we aim to finish the report within {RUSH.workingDays} working days, for {formatPrice(RUSH.priceCents)} more, plus any sales tax on it, charged with the report. If the report is not finished by the rush date, we do not charge the rush fee, and you may still cancel and we charge nothing. We take a limited number of rush orders each week.</p>
               ) : null}

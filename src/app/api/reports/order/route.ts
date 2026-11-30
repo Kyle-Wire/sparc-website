@@ -4,7 +4,7 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
-import { rushEnabled } from "@/lib/payments/catalog";
+import { lotSizesEnabled, rushEnabled } from "@/lib/payments/catalog";
 import { capacity, claimPlace, countsTestOrders, openInvite, rushPlaceFree } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
@@ -55,7 +55,8 @@ export async function POST(req: NextRequest) {
   // Rush is offered only when switched on and a rush place is free this week
   // (Kyle, 29 November 2026: 2 working days, $99, at most 2 a week).
   const rushOffered = form.get("speed") === "rush" && rushEnabled() && (await rushPlaceFree(admin));
-  const checked = checkOrder(form, undefined, rushOffered);
+  // Lots over 2 acres (D85, Kyle 30 November 2026) only once their Stripe Prices are set.
+  const checked = checkOrder(form, undefined, rushOffered, lotSizesEnabled());
   if (!checked.ok) {
     const place = typeof form.get("place") === "string" ? String(form.get("place")) : null;
     return back(checked.error, place);
@@ -104,6 +105,9 @@ export async function POST(req: NextRequest) {
       house_facts: input.houseFacts,
       // Rush (migration 0018). The fee is decided at delivery: charged when on time, dropped when late.
       rush: input.rush,
+      // Lot size band (migration 0026, D85). Its fee is set at delivery, after
+      // Kyle confirms the lot; never more than the band the buyer chose.
+      lot_band: input.lotBand,
       partner_id: partner?.id ?? null,
       share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
       // Known now from the keys, so a test order never fills a live week
@@ -143,6 +147,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       email: user.email,
       rush: input.rush,
+      lotBand: input.lotBand,
       successUrl: `${SITE_URL}/account/reports?ordered=${order.id}`,
       cancelUrl: `${SITE_URL}/report/buy${input.placeSlug ? `?place=${input.placeSlug}` : ""}`,
     });

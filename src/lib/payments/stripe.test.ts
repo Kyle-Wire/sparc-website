@@ -427,3 +427,43 @@ test("an already-paid rush order counts only the tax as tax, not the rush fee", 
     f.restore();
   }
 });
+
+test("a big lot adds its band's fee as a taxed line, checked against that band's Stripe price (D85)", async () => {
+  const lenv = { ...env, STRIPE_PRICE_LOT_LARGE: "price_lot_l", STRIPE_PRICE_LOT_ESTATE: "price_lot_e" };
+  const f = fakeStripe({
+    "/v1/prices/price_lot_e": () => [200, { unit_amount: 30000, currency: "usd" }],
+    ...happy(() => [200, { id: "pi_l", status: "succeeded", amount: 52900, currency: "usd" }]),
+    "/v1/tax/calculations": () => [200, { id: "taxcalc_l", amount_total: 52900, tax_amount_exclusive: 3000 }],
+  });
+  try {
+    const r = await stripe(lenv).chargeSavedCard({ ...chargeReq, lotBand: "estate", lotFeeCents: 30000 });
+    assert.ok(r.ok && r.taxCents === 3000);
+    const tax = f.calls.find((c) => c.path === "/v1/tax/calculations")!.body;
+    assert.equal(tax.get("line_items[1][amount]"), "30000");
+    assert.equal(tax.get("line_items[1][reference]"), "home-report-lot-estate");
+  } finally {
+    f.restore();
+  }
+  // A fee that is not the band's, or a Stripe price that disagrees, never charges.
+  const g = fakeStripe({ "/v1/prices/price_lot_l": () => [200, { unit_amount: 5000, currency: "usd" }], ...happy(() => [200, {}]) });
+  try {
+    await assert.rejects(stripe(lenv).chargeSavedCard({ ...chargeReq, lotBand: "large", lotFeeCents: 30000 }), /not the catalogue's 10000/);
+    await assert.rejects(stripe(lenv).chargeSavedCard({ ...chargeReq, lotBand: "large", lotFeeCents: 10000 }), /catalogue says 10000/);
+    await assert.rejects(stripe(env).chargeSavedCard({ ...chargeReq, lotBand: "large", lotFeeCents: 10000 }), /STRIPE_PRICE_LOT_LARGE/);
+    assert.equal(g.calls.some((c) => c.path === "/v1/payment_intents"), false);
+  } finally {
+    g.restore();
+  }
+});
+
+test("the pay link carries the lot line only when a lot fee is owed, and the card page names the fee", () => {
+  const lenv = { ...env, STRIPE_PRICE_LOT_LARGE: "price_lot_l", STRIPE_PRICE_LOT_ESTATE: "price_lot_e" };
+  const base = { orderId: ORDER, userId: "u-1", customerId: "cus_1", attempt: 1, successUrl: "https://s/ok", cancelUrl: "https://s/back" };
+  const big = payLinkBody({ ...base, lotBand: "large", lotFeeCents: 10000 }, lenv) as { line_items: { price: string }[] };
+  assert.deepEqual(big.line_items.map((l) => l.price), ["price_123", "price_lot_l"]);
+  const small = payLinkBody({ ...base, lotBand: "standard", lotFeeCents: 0 }, lenv) as { line_items: { price: string }[] };
+  assert.deepEqual(small.line_items.map((l) => l.price), ["price_123"]);
+  const words = (setupSessionBody({ orderId: ORDER, userId: "u-1", email: "a@b.c", successUrl: "s", cancelUrl: "c", lotBand: "estate" }, "cus_1") as { custom_text: { submit: { message: string } } }).custom_text.submit.message;
+  assert.match(words, /\$300 fee for a lot of 20 to 100 acres/);
+  assert.match(words, /smaller lot's price/);
+});

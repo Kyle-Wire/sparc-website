@@ -57,7 +57,7 @@
 
 import crypto from "node:crypto";
 import type { ChargeRequest, ChargeResult, CheckoutRequest, PaidPayment, PayLinkRequest, PaymentEvent, PaymentProvider } from "./provider";
-import { REPORT, RUSH, formatPrice } from "./catalog";
+import { REPORT, RUSH, formatPrice, lotBand, lotPriceVar, type LotBand } from "./catalog";
 
 const API = "https://api.stripe.com";
 export const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -70,6 +70,9 @@ export interface StripeEnv {
   STRIPE_PRICE_REPORT?: string;
   /** The rush fee's Price id (price_…), for rush orders. Its amount must equal RUSH.priceCents. */
   STRIPE_PRICE_RUSH?: string;
+  /** The lot fees' Price ids (D85): $100 for 2 to 20 acres, $300 for 20 to 100. Each must equal its LOT_BANDS fee. */
+  STRIPE_PRICE_LOT_LARGE?: string;
+  STRIPE_PRICE_LOT_ESTATE?: string;
   /** Local stand-in for tests only. Ignored unless it is a localhost URL. */
   STRIPE_API_BASE?: string;
 }
@@ -239,7 +242,7 @@ export function setupSessionBody(req: CheckoutRequest, customerId: string, nowSe
     // The SetupIntent carries the order too, so the Dashboard and Radar see it.
     setup_intent_data: { description: `${REPORT.name}: card saved, charged on delivery`, metadata: tags(req.orderId, req.userId) },
     // The buyer agrees to the later charge on the page where they save the card.
-    custom_text: { submit: { message: chargeAgreement(req.rush === true) } },
+    custom_text: { submit: { message: chargeAgreement(req.rush === true, req.lotBand) } },
     // The card page holds a place in the week for an hour (claim_report_capacity,
     // migration 0022), so it closes then. A later visit starts a new order.
     expires_at: nowSec + SETUP_TTL_SEC,
@@ -249,12 +252,24 @@ export function setupSessionBody(req: CheckoutRequest, customerId: string, nowSe
 }
 
 /** The words on the setup page above the Save button: what we charge, when, and when we don't. */
-export function chargeAgreement(rush = false): string {
+export function chargeAgreement(rush = false, lot?: LotBand | null): string {
   const price = formatPrice(REPORT.priceCents);
-  if (rush) {
-    return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus the ${formatPrice(RUSH.priceCents)} rush fee, plus any sales tax. If the report is late for the rush date, the rush fee is not charged. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
-  }
-  return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus any sales tax. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
+  const band = lotBand(lot);
+  const lotFee = band?.feeCents ?? 0;
+  const fees = [
+    ...(lotFee > 0 ? [`the ${formatPrice(lotFee)} fee for a lot of ${band!.label.toLowerCase()}`] : []),
+    ...(rush ? [`the ${formatPrice(RUSH.priceCents)} rush fee`] : []),
+  ];
+  const what = fees.length ? `${price} plus ${fees.join(" and ")}, plus any sales tax` : `${price} plus any sales tax`;
+  const late = rush ? " If the report is late for the rush date, the rush fee is not charged." : "";
+  const lotLine = lotFee > 0 ? " If the lot turns out smaller, we charge the smaller lot's price." : "";
+  return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${what}.${late}${lotLine} If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
+}
+
+/** The Stripe Price id for a lot fee, or undefined when none is owed or none is set. */
+function lotPriceId(env: StripeEnv, band: LotBand | undefined, fee: number | undefined): string | undefined {
+  const v = lotPriceVar(band);
+  return fee && fee > 0 && v ? env[v] : undefined;
 }
 
 /** How long the card page stays open: an hour, which is how long it holds a place in the week. */
@@ -277,6 +292,8 @@ export function payLinkBody(req: PayLinkRequest, env: StripeEnv, nowSec: number 
       { price: env.STRIPE_PRICE_REPORT, quantity: 1 },
       // A rush delivered on time owes its fee; one we were late on does not (RUSH in catalog.ts).
       ...(req.rushFeeCents && req.rushFeeCents > 0 && env.STRIPE_PRICE_RUSH ? [{ price: env.STRIPE_PRICE_RUSH, quantity: 1 }] : []),
+      // A lot over 2 acres owes its band's fee (LOT_BANDS in catalog.ts, D85).
+      ...(lotPriceId(env, req.lotBand, req.lotFeeCents) ? [{ price: lotPriceId(env, req.lotBand, req.lotFeeCents), quantity: 1 }] : []),
     ],
     client_reference_id: req.orderId,
     metadata: t,
@@ -407,7 +424,7 @@ export function stripe(env: StripeEnv): PaymentProvider {
       // record that payment rather than take a second one.
       const already = await findPaidPayment(req.orderId);
       if (already) {
-        return { ok: true, paymentId: already.paymentId, amountCents: already.amountCents, taxCents: Math.max(0, already.amountCents - REPORT.priceCents - Math.max(0, req.rushFeeCents ?? 0)), currency: already.currency, receiptUrl: already.receiptUrl, testMode, alreadyPaid: true };
+        return { ok: true, paymentId: already.paymentId, amountCents: already.amountCents, taxCents: Math.max(0, already.amountCents - REPORT.priceCents - Math.max(0, req.rushFeeCents ?? 0) - Math.max(0, req.lotFeeCents ?? 0)), currency: already.currency, receiptUrl: already.receiptUrl, testMode, alreadyPaid: true };
       }
       // The price as Stripe holds it must be the price the buyer was shown.
       const price = await must<{ unit_amount?: number; currency?: string; product?: { tax_code?: string | { id?: string } | null } }>(
@@ -423,6 +440,19 @@ export function stripe(env: StripeEnv): PaymentProvider {
         const rp = await must<{ unit_amount?: number; currency?: string }>("GET", `/v1/prices/${encodeURIComponent(env.STRIPE_PRICE_RUSH)}`);
         if (rp.unit_amount !== RUSH.priceCents || rp.currency?.toUpperCase() !== REPORT.currency) {
           throw new Error(`STRIPE_PRICE_RUSH is ${rp.unit_amount} ${rp.currency}; the catalogue says ${RUSH.priceCents} ${REPORT.currency}. Fix one before charging.`);
+        }
+      }
+      // A lot fee (D85), when owed, is checked the same way against its band's Price.
+      const lotFee = req.lotFeeCents ?? 0;
+      const lot = lotBand(req.lotBand);
+      if (lotFee > 0) {
+        const v = lotPriceVar(req.lotBand);
+        if (!lot || !v || lot.feeCents !== lotFee) throw new Error(`Lot fee ${lotFee} for band ${req.lotBand} is not the catalogue's ${lot?.feeCents ?? "none"}.`);
+        const id = env[v];
+        if (!id) throw new Error(`Stripe is not configured (lot price): set ${v}, or deliver without the fee.`);
+        const lp = await must<{ unit_amount?: number; currency?: string }>("GET", `/v1/prices/${encodeURIComponent(id)}`);
+        if (lp.unit_amount !== lotFee || lp.currency?.toUpperCase() !== REPORT.currency) {
+          throw new Error(`${v} is ${lp.unit_amount} ${lp.currency}; the catalogue says ${lotFee} ${REPORT.currency}. Fix one before charging.`);
         }
       }
       const setup = await must<{ payment_method?: unknown; status?: string }>("GET", `/v1/setup_intents/${encodeURIComponent(req.setupId)}`);
@@ -441,6 +471,7 @@ export function stripe(env: StripeEnv): PaymentProvider {
         line_items: [
           { amount: REPORT.priceCents, reference: REPORT.id, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined },
           ...(rushFee > 0 ? [{ amount: rushFee, reference: RUSH.reference, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }] : []),
+          ...(lotFee > 0 && lot ? [{ amount: lotFee, reference: lot.reference, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }] : []),
         ],
         customer_details: {
           address: { line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, postal_code: addr.postal_code, country: addr.country },
@@ -476,7 +507,7 @@ export function stripe(env: StripeEnv): PaymentProvider {
           ok: true,
           paymentId: r.json.id,
           amountCents: r.json.amount ?? calc.amount_total,
-          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents - rushFee,
+          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents - rushFee - lotFee,
           currency: (r.json.currency ?? REPORT.currency).toUpperCase(),
           receiptUrl: ch && typeof ch === "object" ? ch.receipt_url ?? null : null,
           testMode,

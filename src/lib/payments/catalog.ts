@@ -115,6 +115,66 @@ export function rushFeeCents(rush: boolean | null | undefined, promisedBy: strin
   return deliveredOn <= promisedBy ? RUSH.priceCents : 0;
 }
 
+/**
+ * Lot size: big lots pay more (Kyle, 30 November 2026, decision card in the
+ * thread "Crop reports to the buyer's house"; CHI decision D85). Up to 2 acres
+ * is the normal report. A lot of 2 to 20 acres needs a flood and wind model of
+ * its own and is always read by hand as a new place, so it is the report plus
+ * $100 ($299). 20 to 100 acres also takes in the land that drains onto it:
+ * plus $300 ($499). Over 100 acres is not offered yet, because one 1 m flood
+ * model cannot cover the land draining onto a lot that size.
+ *
+ * The bands must match CHI's tools/report/view.py SIZE_BANDS (2, 20 and 100
+ * acres). Larger lots are off unless STRIPE_PRICE_LOT_LARGE and
+ * STRIPE_PRICE_LOT_ESTATE name Stripe Prices of exactly the fees below: the
+ * deliver step refuses a fee the catalogue and Stripe disagree on.
+ */
+export type LotBand = "standard" | "large" | "estate" | "too_large";
+
+export interface LotBandInfo {
+  band: LotBand;
+  /** What the buyer reads on the form and the pricing page. */
+  label: string;
+  /** Largest lot in the band, in acres; null for none. */
+  maxAcres: number | null;
+  /** The fee on top of the report, in cents; null when the band is not sold. */
+  feeCents: number | null;
+  /** The Stripe tax line's reference for the fee. */
+  reference: string;
+}
+
+export const LOT_BANDS: readonly LotBandInfo[] = [
+  { band: "standard", label: "Up to 2 acres", maxAcres: 2, feeCents: 0, reference: "home-report" },
+  { band: "large", label: "2 to 20 acres", maxAcres: 20, feeCents: 10000, reference: "home-report-lot-large" },
+  { band: "estate", label: "20 to 100 acres", maxAcres: 100, feeCents: 30000, reference: "home-report-lot-estate" },
+  { band: "too_large", label: "Over 100 acres", maxAcres: null, feeCents: null, reference: "home-report-lot-too-large" },
+] as const;
+
+export function lotBand(band: string | null | undefined): LotBandInfo | null {
+  return LOT_BANDS.find((b) => b.band === band) ?? null;
+}
+
+/** The band a lot of this many acres falls in (each band includes its upper edge). */
+export function lotBandFor(acres: number): LotBand {
+  for (const b of LOT_BANDS) if (b.maxAcres === null || acres <= b.maxAcres) return b.band;
+  return "too_large";
+}
+
+/** The fee for a band, in cents: 0 for a normal lot or an unknown band. Never called for too_large (refused at order). */
+export function lotFeeCents(band: string | null | undefined): number {
+  return lotBand(band)?.feeCents ?? 0;
+}
+
+/** Whether lots over 2 acres can be ordered: both Stripe Prices are set. */
+export function lotSizesEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return Boolean(env.STRIPE_PRICE_LOT_LARGE) && Boolean(env.STRIPE_PRICE_LOT_ESTATE);
+}
+
+/** The env var holding a band's Stripe Price id, or null for a band with no fee. */
+export function lotPriceVar(band: string | null | undefined): "STRIPE_PRICE_LOT_LARGE" | "STRIPE_PRICE_LOT_ESTATE" | null {
+  return band === "large" ? "STRIPE_PRICE_LOT_LARGE" : band === "estate" ? "STRIPE_PRICE_LOT_ESTATE" : null;
+}
+
 export const PRODUCTS: Record<ProductId, Product> = { "home-report": REPORT };
 
 /** "$149" for whole dollars, "$149.50" otherwise. */

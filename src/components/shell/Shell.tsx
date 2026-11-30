@@ -135,6 +135,8 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
       { href: "/faq", label: "Questions" },
       { href: "/next-steps", label: "After your report" },
       { href: "/partners", label: "For agents and inspectors" },
+      { href: "/for" as Route, label: "Who it's for" },
+      { href: "/free-scores" as Route, label: "Free scores vs this report" },
       { href: "/contact", label: "Contact" },
     ],
   },

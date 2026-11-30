@@ -8,6 +8,7 @@
 .cov-pending p { margin: 0; }
 .cov-result { padding: 26px; display: grid; gap: 12px; outline: none; border-top: 4px solid var(--flood); }
 .cov-result[data-verdict="no"] { border-top-color: var(--muted); }
+.cov-result[data-verdict="not_home"] { border-top-color: var(--muted); }
 .cov-result[data-verdict="unknown"] { border-top-color: var(--amber); }
 .cov-headline { margin: 0; font-size: clamp(22px, 3.2vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
 .cov-where { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
@@ -35,13 +36,24 @@
 .cov-email-done { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 .cov-optin { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .cov-optin input { margin-top: 3px; }
-.cov-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+.cov-how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
 @media (max-width: 760px) { .cov-how { grid-template-columns: 1fr; } }
 .cov-how > div { padding: 18px 20px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 .cov-how h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
 .cov-how p { margin: 0; }
 .cov-banner { border-left: 3px solid var(--flood); padding: 10px 14px; margin: 0 0 18px; background: var(--paper-2); font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 .cov-banner[data-verdict="no"] { border-left-color: var(--muted); }
+.cov-banner[data-verdict="not_home"] { border-left-color: var(--muted); }
 .cov-banner p { margin: 0; }
 .cov-banner strong { color: var(--ink); }
 .cov-result .stamp { justify-self: start; }
+
+/* Homes only: the project inquiry (Kyle, 30 Nov 2026). */
+.cov-kind { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.cov-inquiry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.cov-inquiry-grid label { display: grid; gap: 4px; }
+.cov-inquiry-wide { grid-column: 1 / -1; }
+.cov-inquiry textarea { resize: vertical; min-height: 96px; font: inherit; }
+.cov-inquiry > .btn { justify-self: start; }
+.cov-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 560px) { .cov-inquiry-grid { grid-template-columns: 1fr; } }

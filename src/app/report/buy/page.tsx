@@ -138,6 +138,12 @@ export default async function BuyReportPage({ searchParams }: Props) {
               {error && (
                 <p className="journey-error" role="alert">
                   {error}
+                  {sp.error === "not_residential" && (
+                    <>
+                      {" "}
+                      <Link href={(slug ? `/check?place=${slug}` : "/check") as Route}>Check the address</Link>
+                    </>
+                  )}
                 </p>
               )}
               {notCovered ? (

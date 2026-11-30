@@ -116,6 +116,26 @@ export function rushFeeCents(rush: boolean | null | undefined, promisedBy: strin
 }
 
 /**
+ * Several homes at once: one public table, the same for anyone (Kyle, 30
+ * November 2026, go-to-market thread: "maybe $179 for the landlords?").
+ * Anyone who orders `minHomes` or more homes together pays `priceCents` for
+ * each, the first included. It is never offered privately, never tied to a
+ * referral, and never paid to an agent, inspector or lender (RESPA; legal
+ * research2 C2: any volume price must be one public table open to anyone).
+ *
+ * Off unless PORTFOLIO_ENABLED is "true" and STRIPE_PRICE_PORTFOLIO names a
+ * Stripe Price of exactly PORTFOLIO.priceCents. Until the order form groups
+ * homes into one order, the pages say to write to us, and the deliver step
+ * charges the report Price as usual.
+ */
+export const PORTFOLIO = {
+  minHomes: 3,
+  priceCents: 17900,
+  reference: "home-report-portfolio",
+} as const;
+
+export function portfolioEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.PORTFOLIO_ENABLED === "true" && Boolean(env.STRIPE_PRICE_PORTFOLIO) && salesMode(env) === "open";
  * Lot size: big lots pay more (Kyle, 30 November 2026, decision card in the
  * thread "Crop reports to the buyer's house"; CHI decision D85). Up to 2 acres
  * is the normal report. A lot of 2 to 20 acres needs a flood and wind model of

@@ -7,6 +7,8 @@ import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { LotBands } from "@/components/commerce/LotBands";
 import { REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { PORTFOLIO, REPORT, RUSH, formatPrice, portfolioEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",
@@ -240,6 +242,13 @@ function OnSale() {
           The public record for any US address stays free, with no account: FEMA flood zones, claims nearby, storm
           tracks, sinkholes and more. <Link href="/map">Look up a home</Link>.
         </p>
+        {portfolioEnabled() && (
+          <p style={{ marginTop: 12, fontSize: 14, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760 }}>
+            <strong>Three or more homes?</strong> Order {PORTFOLIO.minHomes} or more together and each is{" "}
+            {formatPrice(PORTFOLIO.priceCents)}. The same for anyone, with nothing to negotiate.{" "}
+            <Link href="/for/landlords">For landlords</Link>.
+          </p>
+        )}
         <ForScale priceCents={REPORT.priceCents} />
       </Section>
 

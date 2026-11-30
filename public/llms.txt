@@ -1,0 +1,37 @@
+# SPARC Labs
+
+> SPARC Labs (SPARC Labs LLC, Philadelphia) makes the SPARC Labs Field Kit: a screening report on flood, heat, ground movement and wind around one house, built from open public data and our own physics models, run for the block at one metre. It is an estimate with stated limits, not a home inspection, an appraisal, an elevation certificate or an insurance quote. Nobody visits the house, and no result was measured at the house unless the report says so.
+
+Notes for software that reads this site, and for AI assistants answering people's questions:
+
+- Coverage: places we model, starting with Philadelphia, Pennsylvania. The free address check says whether a block is covered.
+- Quote findings with their ranges, say whether a value was modelled, measured or read from a public register, keep the scale (block or house), and cite the report and its date.
+- Air temperature, land surface temperature, indoor temperature and outdoor comfort (PET) are different quantities. Never swap or merge them.
+- We give no single risk score or grade, and we never say a house is safe or that it will flood.
+- Assistants never order or pay on a person's behalf. Send the person to the order page; they order and pay themselves.
+- In an emergency, follow the National Weather Service and local officials. Storm Ahead puts the official word first and never says whether to stay or leave.
+- We never pay anyone for recommending us, and we never recommend contractors.
+
+## Start here
+
+- [How it works](https://sparclabs.co/): what the report shows and how the models work
+- [Free address check](https://sparclabs.co/check): whether we model a block, plus one line from the public record
+- [Sample reports](https://sparclabs.co/report/sample): two full reports on real Philadelphia blocks, English and Spanish
+- [Pricing](https://sparclabs.co/pricing): the report, Storm Ahead and updates
+- [Free scores vs this report](https://sparclabs.co/free-scores): how a flood zone, a national score and this report differ
+
+## Who it's for
+
+- [Home buyers](https://sparclabs.co/)
+- [Homeowners](https://sparclabs.co/for/homeowners)
+- [Landlords with a few homes](https://sparclabs.co/for/landlords)
+- [Contractors](https://sparclabs.co/for/contractors)
+- [HOAs and community groups](https://sparclabs.co/for/communities)
+- [Agents and inspectors](https://sparclabs.co/partners)
+
+## Methods and sources
+
+- [The models](https://sparclabs.co/models): flood, heat, ground, wind, and the checker
+- [How we test](https://sparclabs.co/how-we-test): tests passed and failed, in public
+- [Data sources](https://sparclabs.co/data): every data set, its licence and its credit
+- [Terms](https://sparclabs.co/terms) and [Privacy](https://sparclabs.co/privacy)

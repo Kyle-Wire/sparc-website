@@ -28,6 +28,7 @@
 // Pure: no network. src/lib/coverage/check.ts gathers the inputs.
 
 import type { LatLon } from "../place/coords";
+import type { UseAnswer } from "./use";
 
 export type LidarAnswer = { answer: "yes" | "no" | "not checked"; tiles: number | null };
 
@@ -39,7 +40,9 @@ export type Verdict =
   /** Probably coverable; lidar could not be confirmed just now. */
   | "unknown"
   /** We cannot make a good report here. */
-  | "no";
+  | "no"
+  /** Not a home (campus, school, office...): homes only for now (Kyle, 30 Nov 2026). */
+  | "not_home";
 
 export type HazardId = "flood" | "heat" | "ground" | "wind" | "fire";
 export type HazardState = "in" | "note" | "out";
@@ -58,6 +61,8 @@ export interface CoverageInput {
   /** "Fishtown, Philadelphia, PA" style, or null. */
   where: string | null;
   lidar: LidarAnswer;
+  /** What OpenStreetMap says is at the point (use.ts); null when not asked. */
+  use: UseAnswer | null;
   /** Name of the modelled place holding the block, if any. */
   modelledPlace: string | null;
   /** Lowest to highest ground across the square kilometre, feet; null when USGS did not answer. */
@@ -88,6 +93,8 @@ export interface CoverageResult {
   checked: string[];
   /** True when the buy button may show. */
   canOrder: boolean;
+  /** For "not_home": the OpenStreetMap tag that decided it, carried to the inquiry. */
+  useTag?: string | null;
 }
 
 /** The order runner's new-place box (intake.py draft_box): South Street's size,
@@ -139,6 +146,8 @@ export function inLower48(p: LatLon, stateAbbr: string | null): boolean {
  *  330 ft) across the square kilometre is ours, chosen so a river bluff or a
  *  hill town is flagged and a gently rolling suburb is not. */
 export const HILLY_FT = 330;
+
+const OSM = "© OpenStreetMap contributors";
 
 const n = (v: number) => v.toLocaleString("en-US");
 
@@ -246,6 +255,7 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
     `1 m lidar: ${i.lidar.answer === "not checked" ? "USGS did not answer" : i.lidar.answer === "yes" ? "USGS lists a survey here" : "USGS lists none here"}`,
     `Ground relief across a square kilometer: ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
     `FEMA wildfire rating: ${i.wildfire?.rating ?? "not known"}`,
+    ...(i.use && i.use.kind !== "not_home" ? [`What is here: ${i.use.kind === "not_checked" ? "OpenStreetMap did not answer" : `${i.use.reason} (${OSM})`}`] : []),
   ];
   const base = { where: i.where, teaser, checked };
 
@@ -265,6 +275,22 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
         "It's a data limit: the national radar rain record and land cover map our flood model needs stop at the lower 48 states.",
       hazards: [],
       timing: NO_NEXT,
+      canOrder: false,
+    };
+  }
+
+  // Homes only (Kyle, 30 Nov 2026). Only a clear "not a home" stops here;
+  // an unclear building goes through and the order runner shows Kyle the flag.
+  if (i.use?.kind === "not_home") {
+    return {
+      ...base,
+      checked: [...checked, `What is here: ${i.use.reason} (${OSM})`],
+      verdict: "not_home",
+      useTag: i.use.tag,
+      headline: "We only cover homes right now.",
+      detail: `${i.use.reason} The report is built for one home and the people buying or living in it. Schools, campuses, offices and other sites need a different study, and we'd like to hear about yours.`,
+      hazards: [],
+      timing: "Tell us about your project below and we'll write back. If this is a home and the map is wrong, say so and we'll look at it ourselves.",
       canOrder: false,
     };
   }

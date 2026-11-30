@@ -8,7 +8,7 @@ import { lotSizesEnabled, rushEnabled } from "@/lib/payments/catalog";
 import { capacity, claimPlace, countsTestOrders, openInvite, rushPlaceFree } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
-import { refuseOrderAt } from "@/lib/coverage/check";
+import { orderGuard } from "@/lib/coverage/check";
 import { geocodeAddress } from "@/lib/place/census";
 import { parsePlaceSlug } from "@/lib/place/coords";
 import { trackServerEvent } from "@/lib/funnel/track";
@@ -67,13 +67,15 @@ export async function POST(req: NextRequest) {
   if (!provider.configured()) return back("unconfigured", input.placeSlug);
 
   // The free address check's refusals (src/lib/coverage): outside the lower 48,
-  // or no 1 m lidar. Checked here too, so no card is saved for a report we
-  // cannot make. The address's own point (what the runner will model), else
-  // the block from the page; an unanswered question never refuses.
+  // no 1 m lidar, or clearly not a home (Kyle, 30 Nov 2026: homes only).
+  // Checked here too, so no card is saved for a report we cannot or will not
+  // make. The address's own point (what the runner will model), else the block
+  // from the page; an unanswered question never refuses.
   const point =
     (await geocodeAddress(input.address).then((g) => (g.ok && g.data ? g.data.point : null))) ??
     (input.placeSlug ? parsePlaceSlug(input.placeSlug) : null);
-  if (point && (await refuseOrderAt(point))) return back("not_covered", input.placeSlug);
+  const guard = point ? await orderGuard(point) : { refuse: null, use: null };
+  if (guard.refuse) return back(guard.refuse, input.placeSlug);
 
   if (!invite && (await capacity(admin)).full) return back("full", input.placeSlug);
   if (await tooManyAttempts(admin, user.id)) return back("attempts", input.placeSlug);
@@ -115,6 +117,9 @@ export async function POST(req: NextRequest) {
       test_mode: countsTestOrders(),
       // English, or English plus Spanish (migration 0021, CHI D78).
       report_language: input.reportLanguage,
+      // What OpenStreetMap says is at the address (migration 0026): the order
+      // runner flags "unclear" for Kyle. Tags and words only, no geometry.
+      use_check: guard.use,
     })
     .select("id")
     .single<{ id: string }>();

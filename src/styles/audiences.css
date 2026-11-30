@@ -1,0 +1,25 @@
+/* The pages for each group (src/lib/audiences.ts) and /free-scores. Builds on partners.css. */
+.au-never { margin: 0; padding-left: 20px; }
+.au-never li { color: var(--ink-2); line-height: 1.55; margin: 0 0 8px; }
+.au-hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.au-hub a.card { display: block; padding: 20px; text-decoration: none; color: inherit; border-top: 4px solid var(--au, var(--flood)); }
+.au-hub a.card:hover h3 { text-decoration: underline; }
+.au-hub h3 { margin: 6px 0 8px; font-size: 20px; }
+.au-hub p { margin: 0; color: var(--ink-2); line-height: 1.55; font-size: 15px; }
+.au-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.au-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.au-table th, .au-table td { text-align: left; vertical-align: top; padding: 12px 10px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.au-table thead th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.au-table tbody th { font-weight: 600; width: 16%; }
+.au-table td.au-ours { background: var(--paper-2); }
+@media (max-width: 760px) {
+  /* On a phone each question becomes a small card: the three answers stack, each with its label. */
+  .au-table { min-width: 0; font-size: 14px; }
+  .au-table thead { position: absolute; left: -10000px; }
+  .au-table caption { display: block; width: auto; }
+  .au-table, .au-table tbody, .au-table tr, .au-table th, .au-table td { display: block; width: auto; }
+  .au-table tr { border: 1px solid var(--line); margin: 0 0 12px; background: var(--paper); }
+  .au-table tbody th { width: auto; font-size: 16px; padding: 12px 12px 4px; border: 0; }
+  .au-table td { border: 0; padding: 6px 12px 10px; }
+  .au-table td::before { content: attr(data-label); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+}

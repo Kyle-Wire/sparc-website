@@ -37,23 +37,23 @@ const SAMPLES = DATA.samples.map((x) => ({ ...x, place: PLACES[x.id] ?? x.name }
 const SECTIONS: { title: string; what: string }[] = [
   {
     title: "How your land works",
-    what: "The block in 3D on the title page, with one plain answer for each of the air, the surface, the street and the ground. Then the main findings, each with its range.",
+    what: "The block in 3D on the title page, with one plain answer for each of the air, the surface, the street and the ground, and a line on what the report is: made by our models from public data, with nobody visiting the house. Then the main findings, each with its range.",
   },
   {
-    title: "Flood",
-    what: "The design storms, with a map of where the water goes. Then harder tests of the model, and what the public record shows: the flood zone, the ground's height, inspections after a real storm, and how the model compares with other records.",
+    title: "Wind",
+    what: "The tropical storms that have passed near the place, storm gusts at the house from long weather-station records, and what the buildings around the house do to that wind, from our street model. Each with its range.",
   },
   {
     title: "Heat",
     what: "What was measured from above, with a map. Then what the model gives: street air temperature, and outdoor comfort (PET) in sun and in shade, under its own heading.",
   },
   {
-    title: "Ground movement",
-    what: "Whether the ground under the house is moving against the ground around it, read from satellite radar, as a rate with its range. Then whether it moves on its own or with its surroundings, whether the rate has changed, the seasonal swing, and ten years ahead if the past rate holds.",
+    title: "Flood",
+    what: "The design storms, with a map of where the water goes. Then harder tests of the model, and what the public record shows: the flood zone, the ground's height, inspections after a real storm, and how the model compares with other records.",
   },
   {
-    title: "Wind",
-    what: "The tropical storms that have passed near the place, storm gusts at the house from long weather-station records, and what the buildings around the house do to that wind, from our street model. Each with its range.",
+    title: "Ground movement",
+    what: "Whether the ground under the house is moving against the ground around it, read from satellite radar, as a rate with its range. Then whether it moves on its own or with its surroundings, whether the rate has changed, the seasonal swing, and ten years ahead if the past rate holds.",
   },
   {
     title: "Winter",

@@ -19,30 +19,6 @@
      "title": "Main findings"
     },
     {
-     "section": "Flood · design storms",
-     "title": "Does storm water reach the house?"
-    },
-    {
-     "section": "Flood · harder tests and the record",
-     "title": "Harder tests, and what the public record shows"
-    },
-    {
-     "section": "Heat · measured from above",
-     "title": "How hot do the block's surfaces run?"
-    },
-    {
-     "section": "Heat · modelled",
-     "title": "How warm is the air, and how does it feel outdoors?"
-    },
-    {
-     "section": "Ground · measured from space",
-     "title": "Is the ground under the house moving?"
-    },
-    {
-     "section": "Ground · in detail",
-     "title": "Does it move on its own, and has it changed?"
-    },
-    {
      "section": "Wind · past storms",
      "title": "Which tropical storms have passed near here?"
     },
@@ -53,6 +29,30 @@
     {
      "section": "Wind · around the house",
      "title": "What do the buildings around it do to that wind?"
+    },
+    {
+     "section": "Heat · measured from above",
+     "title": "How hot do the block's surfaces run?"
+    },
+    {
+     "section": "Heat · modeled",
+     "title": "How warm is the air, and how does it feel outdoors?"
+    },
+    {
+     "section": "Flood · design storms",
+     "title": "Does storm water reach the house?"
+    },
+    {
+     "section": "Flood · harder tests and the record",
+     "title": "Harder tests, and what the public record shows"
+    },
+    {
+     "section": "Ground · measured from space",
+     "title": "Is the ground under the house moving?"
+    },
+    {
+     "section": "Ground · in detail",
+     "title": "Does it move on its own, and has it changed?"
     },
     {
      "section": "Winter · the cold here",
@@ -142,7 +142,7 @@
     }
    ],
    "pdf": "/samples/sample-report-a.pdf",
-   "dir": "/samples/pages/2026-11-30"
+   "dir": "/samples/pages/2026-11-30b"
   },
   {
    "id": "b",
@@ -162,6 +162,22 @@
      "title": "Main findings"
     },
     {
+     "section": "Wind · past storms",
+     "title": "Which tropical storms have passed near here?"
+    },
+    {
+     "section": "Wind · storm gusts at the house",
+     "title": "How strong do storm gusts get at the house?"
+    },
+    {
+     "section": "Heat · measured from above",
+     "title": "How hot do the block's surfaces run?"
+    },
+    {
+     "section": "Heat · modeled",
+     "title": "How warm is the air, and how does it feel outdoors?"
+    },
+    {
      "section": "Flood · design storms",
      "title": "Does storm water reach the house?"
     },
@@ -170,28 +186,12 @@
      "title": "Harder tests, and what the public record shows"
     },
     {
-     "section": "Heat · measured from above",
-     "title": "How hot do the block's surfaces run?"
-    },
-    {
-     "section": "Heat · modelled",
-     "title": "How warm is the air, and how does it feel outdoors?"
-    },
-    {
      "section": "Ground · measured from space",
      "title": "Is the ground under the house moving?"
     },
     {
      "section": "Ground · in detail",
      "title": "Does it move on its own, and has it changed?"
-    },
-    {
-     "section": "Wind · past storms",
-     "title": "Which tropical storms have passed near here?"
-    },
-    {
-     "section": "Wind · storm gusts at the house",
-     "title": "How strong do storm gusts get at the house?"
     },
     {
      "section": "Reading this report",
@@ -250,7 +250,7 @@
     }
    ],
    "pdf": "/samples/sample-report-b.pdf",
-   "dir": "/samples/pages/2026-11-30"
+   "dir": "/samples/pages/2026-11-30b"
   }
  ]
 }

@@ -16,6 +16,7 @@
  *   npx tsx scripts/report-order.ts package <order-id> <atlas.zip>   # the offline atlas, plates and data (D47)
  *   npx tsx scripts/report-order.ts update <order-id> <correction|change|hazard> <report.pdf> "what changed, plainly"
  *   npx tsx scripts/report-order.ts reissue <order-id> <report.pdf> "what was wrong"   # a correction, free for good
+ *   npx tsx scripts/report-order.ts emails                                            # retry buyer emails that failed (W3)
  *   npx tsx scripts/report-order.ts refund <order-id> [--amount 49.50] "why"   # through Stripe, once
  *   npx tsx scripts/report-order.ts reconcile [--minutes 15]   # orders stuck in charging: what Stripe holds
  *   npx tsx scripts/report-order.ts stop-updates <order-id>  # the buyer replied "no more updates"
@@ -70,6 +71,8 @@ import { RUSH, formatPrice, promiseDays, rushFeeCents } from "../src/lib/payment
 import { promisedBy, todayEastern } from "../src/lib/payments/turnaround";
 import { paymentProvider } from "../src/lib/payments/index";
 import { logEmail, notifyReportEvent, notifyStarted } from "../src/lib/payments/notify";
+import { retryPending, sendOnce } from "../src/lib/email-outbox";
+import { supabaseOutbox } from "../src/lib/email-outbox/supabase";
 import { keyFor } from "../src/lib/lifecycle/schedule";
 import { noticeFor } from "../src/lib/payments/webhook";
 import { sendEmail } from "../src/lib/email";
@@ -114,6 +117,7 @@ npx tsx scripts/report-order.ts feedback <order-id>
 npx tsx scripts/report-order.ts package <order-id> <atlas.zip>
 npx tsx scripts/report-order.ts update <order-id> <correction|change|hazard> <report.pdf> "what changed"
 npx tsx scripts/report-order.ts reissue <order-id> <report.pdf> "what was wrong"
+npx tsx scripts/report-order.ts emails
 npx tsx scripts/report-order.ts refund <order-id> [--amount 49.50] "why"
 npx tsx scripts/report-order.ts reconcile [--minutes 15]
 npx tsx scripts/report-order.ts stop-updates <order-id>
@@ -474,27 +478,36 @@ async function main() {
     const up = await db.storage.from("reports").upload(path, bytes, { contentType: "application/pdf", upsert: false });
     if (up.error) throw up.error;
     console.log(`Uploaded ${basename(c)} as v${v.label} (reports/${path}). Earlier versions: ${have.map((x) => "v" + x.label).join(", ") || "none"}.`);
-    const email = u?.user?.email;
-    if (!email) {
+    if (!u?.user?.email) {
       console.log("The account has no email; the new version is in the account only.");
       return;
     }
     const until = new Date(new Date(o.delivered_at as string).getTime() + UPDATE_WINDOW_DAYS * 86_400_000);
-    const r = await sendEmail({
-      to: email,
+    // through the outbox (W3): retried by the crons if Resend fails, once per version
+    const st = await sendOnce(supabaseOutbox(db), {
+      key: keyFor("updated", o.id as string, `v${v.label}`),
+      kind: "updated",
+      order: { id: o.id as string, user_id: o.user_id as string, test_mode: o.test_mode as boolean | null },
       replyTo: process.env.WAITLIST_NOTIFY_EMAIL ?? "hello@sparclabs.co",
-      template: "report-updated",
-      props: {
-        address: o.address as string,
-        accountUrl: `${SITE}/account/reports`,
-        version: v.label,
-        kind,
-        whatChanged,
-        updatesUntil: until.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
+      email: {
+        template: "report-updated",
+        props: {
+          address: o.address as string,
+          accountUrl: `${SITE}/account/reports`,
+          version: v.label,
+          kind,
+          whatChanged,
+          updatesUntil: until.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" }),
+        },
       },
-      refId: `report-updated-${o.id}-v${v.label}`,
     });
-    console.log(r.ok ? `Emailed ${email} (${r.id}). Note it in the order time log.` : `Email not sent: ${r.error}`);
+    console.log(st === "sent" ? `Emailed the buyer. Note it in the order time log.` : `Email ${st}: the daily crons retry it (see email_log).`);
+    return;
+  }
+
+  if (k.cmd === "emails") {
+    // Retry buyer emails that failed (the crons do this twice a day).
+    console.log(JSON.stringify(await retryPending(supabaseOutbox(db))));
     return;
   }
 

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { runLifecycle, sendingOn, summary } from "@/lib/lifecycle/run";
+import { retryPending } from "@/lib/email-outbox";
+import { supabaseOutbox } from "@/lib/email-outbox/supabase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +25,11 @@ function authorised(req: NextRequest): boolean {
 export async function GET(req: NextRequest) {
   if (!authorised(req)) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   const opts = { send: true };
-  const rows = await runLifecycle(createSupabaseAdminClient(), opts);
+  const db = createSupabaseAdminClient();
+  // Order emails that failed earlier (W3). Not gated by LIFECYCLE_SEND: they are about something the buyer
+  // bought and went out the first time without it.
+  const retried = await retryPending(supabaseOutbox(db)).catch((e) => ({ error: (e as Error).message }));
+  const rows = await runLifecycle(db, opts);
   const live = sendingOn(opts);
 
   // One line to the inbox when anything was due, so a person sees what went.
@@ -41,5 +47,5 @@ export async function GET(req: NextRequest) {
       }),
     }).catch(() => undefined);
   }
-  return NextResponse.json({ live, count: rows.length, rows: rows.map((r) => ({ kind: r.kind, key: r.key, subject: r.subject, test: r.test, sent: r.sent, error: r.error })) });
+  return NextResponse.json({ live, retried, count: rows.length, rows: rows.map((r) => ({ kind: r.kind, key: r.key, subject: r.subject, test: r.test, sent: r.sent, error: r.error })) });
 }

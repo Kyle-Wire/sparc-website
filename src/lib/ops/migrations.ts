@@ -28,6 +28,7 @@ export const PROBES: Record<string, Probe> = {
   "0013": { table: "report_orders", columns: "progress" },
   "0016": { table: "partners", columns: "id" },
   "0022": { table: "report_orders", columns: "pay_session_id,cap_claimed_at" },
+  "0024": { table: "email_log", columns: "status,template,props,attempts,next_try_at" },
 };
 
 export type State = "applied" | "missing" | "unknown" | "error";

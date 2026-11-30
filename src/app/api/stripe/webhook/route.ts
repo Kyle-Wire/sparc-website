@@ -3,6 +3,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { paymentProvider } from "@/lib/payments";
 import { decide } from "@/lib/payments/webhook";
 import { notifyDispute, notifyReportEvent } from "@/lib/payments/notify";
+import { retryPending } from "@/lib/email-outbox";
+import { supabaseOutbox } from "@/lib/email-outbox/supabase";
 import { opsAlert, outcomeNeedsPerson } from "@/lib/ops/alert";
 
 export const runtime = "nodejs";
@@ -72,6 +74,8 @@ export async function POST(req: NextRequest) {
     // Never fail the webhook on an email: the order has already moved.
     if (orderId) await notifyReportEvent(admin, orderId, d.notify).catch((e) => console.warn("[payments] notify failed:", e));
   }
+  // a webhook is a good moment to retry a few buyer emails whose time has come (W3); never fails the webhook
+  await retryPending(supabaseOutbox(admin), 5).catch((e) => console.warn("[outbox] retry failed:", e));
   return NextResponse.json({ received: true, outcome: d.outcome }, { status: d.status });
 }
 

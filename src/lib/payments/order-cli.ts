@@ -23,6 +23,7 @@ export type Command =
   | { cmd: "progress"; order: string; step: string; state: string }
   | { cmd: "house"; order: string; bundle: string; model: string | null; engine: string | null }
   | { cmd: "reconcile"; minutes: number }
+  | { cmd: "emails" }
   | { cmd: "refund"; order: string; amountCents: number | null; reason: string }
   | { cmd: "playground"; order: string; file: string }
   | { cmd: "runs"; request: string | null; status: string | null; note: string | null }
@@ -49,7 +50,7 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
   const bad = (error: string): Parsed => ({ ok: false, error });
   const need = (n: number) => rest.length >= n;
   const order = rest[0];
-  const withOrder = cmd !== "list" && cmd !== "reconcile" && cmd !== "runs" && cmd !== "catalog" && cmd !== "notes";
+  const withOrder = cmd !== "list" && cmd !== "reconcile" && cmd !== "emails" && cmd !== "runs" && cmd !== "catalog" && cmd !== "notes";
   if (!cmd) return bad("Give a command.");
   if (withOrder && !isOrderId(order)) return bad(`${cmd}: the first argument is an order id (a uuid), got ${order ? JSON.stringify(order) : "nothing"}.`);
 
@@ -91,6 +92,8 @@ export function parseCommand(argv: string[], stepKeys: readonly string[] = []): 
       if ((model || engine) && (!model || !engine || !engine.endsWith(".js"))) return bad("house: give both the what-if model (.json) and the engine (.js), or neither.");
       return { ok: true, command: { cmd, order: order!, bundle: rest[1], model, engine } };
     }
+    case "emails":
+      return { ok: true, command: { cmd } };
     case "reconcile": {
       const m = rest[0] === "--minutes" ? Number(rest[1]) : 15;
       if (!Number.isFinite(m) || m < 1) return bad("reconcile: --minutes takes a whole number of minutes.");

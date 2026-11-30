@@ -12,7 +12,9 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sendEmail } from "@/lib/email";
+import type { EmailTemplate } from "@/lib/email";
+import { sendOnce } from "@/lib/email-outbox";
+import { supabaseOutbox } from "@/lib/email-outbox/supabase";
 import { SITE_URL } from "@/lib/brand";
 import { RUSH, formatPrice, promiseDays } from "./catalog";
 import { STEPS } from "../house/progress";
@@ -57,28 +59,25 @@ export async function logEmail(db: Db, key: string, kind: string, o: { id: strin
 export async function notifyStarted(admin: SupabaseClient, orderId: string, opts: { site?: string; note?: string | null } = {}) {
   const { data: o } = await admin.from("report_orders").select(COLS).eq("id", orderId).maybeSingle<OrderRow>();
   if (!o) return;
-  const key = keyFor("in_progress", o.id);
-  const { data: seen } = await admin.from("email_log").select("key").eq("key", key).maybeSingle();
-  if (seen) return;
-  const { data: u } = await admin.auth.admin.getUserById(o.user_id);
-  const email = u?.user?.email;
-  if (!email) return;
   const by = promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), promiseDays(o.rush));
-  const r = await sendEmail({
-    to: email,
-    template: "report-in-progress",
-    props: {
-      address: o.address,
-      readyBy: formatDay(by),
-      rush: o.rush === true,
-      accountUrl: `${opts.site ?? SITE_URL}/account/reports`,
-      steps: STEPS.map((s) => ({ label: s.label, what: s.what })),
-      note: opts.note ?? undefined,
-      testMode: o.test_mode === true,
+  // through the outbox (W3): logged before sending, retried by the crons if Resend fails
+  await sendOnce(supabaseOutbox(admin), {
+    key: keyFor("in_progress", o.id),
+    kind: "in_progress",
+    order: o,
+    email: {
+      template: "report-in-progress",
+      props: {
+        address: o.address,
+        readyBy: formatDay(by),
+        rush: o.rush === true,
+        accountUrl: `${opts.site ?? SITE_URL}/account/reports`,
+        steps: STEPS.map((s) => ({ label: s.label, what: s.what })),
+        note: opts.note ?? undefined,
+        testMode: o.test_mode === true,
+      },
     },
-    refId: `report-started-${o.id}`,
   });
-  if (r.ok) await logEmail(admin, key, "in_progress", o, r.id);
 }
 
 const NEXT: Record<Notice, (id: string) => string | null> = {
@@ -135,12 +134,14 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
   const accountUrl = `${opts.site ?? SITE_URL}/account/reports`;
   const testMode = o.test_mode === true;
 
-  if (email && what === "card_saved") {
+  // The buyer's email goes through the outbox (W3): logged before it is sent, retried by the crons if Resend
+  // fails, and never sent twice for one key. A declined card can happen more than once, so its key has the day.
+  let buyerEmail: { key: string; kind: string; email: EmailTemplate } | null = null;
+  if (what === "card_saved") {
     // The promise counts from the day the card was saved, in US Eastern, as in scripts/report-order.ts list.
     const by = promisedBy(todayEastern(new Date(o.card_saved_at ?? o.created_at)), promiseDays(o.rush));
     const dl = o.inspection_deadline && isDay(o.inspection_deadline.slice(0, 10)) ? o.inspection_deadline.slice(0, 10) : null;
-    await sendEmail({
-      to: email,
+    buyerEmail = { key: keyFor("order_received", o.id), kind: "order_received", email: {
       template: "report-order-received",
       props: {
         address: o.address,
@@ -153,11 +154,9 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
         deadline: dl ? formatDay(dl) : undefined,
         tight: dl !== null && dl < by,
       },
-      refId: `report-ordered-${o.id}`,
-    });
-  } else if (email && what === "delivered") {
-    await sendEmail({
-      to: email,
+    } };
+  } else if (what === "delivered") {
+    buyerEmail = { key: keyFor("delivered", o.id), kind: "delivered", email: {
       template: "report-delivered",
       props: {
         address: o.address,
@@ -170,16 +169,14 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
         rushDropped: o.rush === true && o.rush_fee_cents === 0 ? formatPrice(RUSH.priceCents, o.currency) : undefined,
         updatesUntil: o.delivered_at ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" }).format(new Date(new Date(o.delivered_at).getTime() + 365 * 86_400_000)) : undefined,
       },
-      refId: `report-delivered-${o.id}`,
-    });
-  } else if (email && what === "payment_failed") {
-    await sendEmail({
-      to: email,
+    } };
+  } else if (what === "payment_failed") {
+    buyerEmail = { key: keyFor("payment_needed", o.id, todayEastern(new Date())), kind: "payment_needed", email: {
       template: "report-payment-needed",
       props: { address: o.address, amount: price, reason: o.charge_error ?? "The card was declined.", accountUrl, testMode },
-      refId: `report-payment-needed-${o.id}`,
-    });
+    } };
   }
+  if (buyerEmail) await sendOnce(supabaseOutbox(admin), { ...buyerEmail, order: o });
 
   const inbox = process.env.WAITLIST_NOTIFY_EMAIL;
   const key = process.env.RESEND_API_KEY;

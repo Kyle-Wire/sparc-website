@@ -5,7 +5,7 @@ import { FloodLab } from "@/components/house/FloodLab";
 import { MODEL_NAMES } from "@/lib/model-names";
 import type { HazardKey } from "@/lib/house/types";
 import { toLattice, type LabSource, type Lattice } from "@/lib/house/flood-lab";
-import { relevant, seriesFor, type Playground as PG, type Reach } from "@/lib/playground/types";
+import { relevant, seriesFor, type Playground as PG } from "@/lib/playground/types";
 import { offlineData, offlineHtml } from "@/lib/playground/offline";
 import { PlayChart } from "./PlayChart";
 import { SketchPad } from "./SketchPad";
@@ -15,7 +15,6 @@ import "./playground.css";
 
 const COLOUR: Record<HazardKey, string> = { flood: "var(--flood)", heat: "var(--heat)", ground: "var(--ground)", wind: "var(--wind)", fire: "var(--fire)" };
 const WORD: Record<HazardKey, string> = { flood: "Flood", heat: "Heat", ground: "Ground", wind: "Wind", fire: "Wildfire" };
-const REACH: Record<Reach, string> = { live: "test now", ran: "runs ready", next: "next update", advice: "advice", none: "" };
 
 type FloodProps = { lattice: Lattice } | { files: { engine: string; model: string } } | null;
 

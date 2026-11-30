@@ -192,17 +192,6 @@ const SHELVES: Record<
   },
 };
 
-/** Which hazard each shelf belongs to, for the request link. */
-const SHELF_HAZARD: Record<ShelfKind, string> = {
-  "flood-model": "flood",
-  "flood-whatif": "flood",
-  "heat-model": "heat",
-  "heat-whatif": "heat",
-  "ground-model": "ground",
-  "ground-whatif": "ground",
-  "wind-model": "wind",
-};
-
 /** A paid shelf, drawn as layout. `cta` adds the request link under it. */
 export function LockedShelf({ kind, cta = true, place }: { kind: ShelfKind; cta?: boolean; place?: string }) {
   const s = SHELVES[kind];
@@ -219,7 +208,7 @@ export function LockedShelf({ kind, cta = true, place }: { kind: ShelfKind; cta?
       {cta && (
         <p className="shelf-cta">
           Paid, and by invitation while we open. Each report is made by hand.{" "}
-          <Link href={{ pathname: "/start", query: place ? { place, hazard: SHELF_HAZARD[kind] } : { hazard: SHELF_HAZARD[kind] } }}>
+          <Link href={{ pathname: "/start", query: place ? { place } : {} }}>
             Ask for a report
           </Link>
         </p>
@@ -237,7 +226,7 @@ export function LockedShelf({ kind, cta = true, place }: { kind: ShelfKind; cta?
  * The strip holds no figure and is not a placeholder panel: it describes a
  * product, it does not depict a readout. See docs/design/cabinet-frame.md.
  */
-export function PaidStrip({ shelves, place, hazard }: { shelves: { name: string; kind: ShelfKind }[]; place: string; hazard: string }) {
+export function PaidStrip({ shelves, place }: { shelves: { name: string; kind: ShelfKind }[]; place: string; hazard?: string }) {
   return (
     <div className="paid-strip">
       <div className="paid-strip-row" style={{ "--shelves": shelves.length } as React.CSSProperties}>
@@ -250,7 +239,7 @@ export function PaidStrip({ shelves, place, hazard }: { shelves: { name: string;
             <p>{SHELVES[sh.kind].slots.join(" · ")}</p>
           </div>
         ))}
-        <Link href={{ pathname: "/start", query: { place, hazard } }} className="btn btn-accent btn-sm">
+        <Link href={{ pathname: "/start", query: { place } }} className="btn btn-accent btn-sm">
           Ask for a report <span className="arrow">→</span>
         </Link>
       </div>

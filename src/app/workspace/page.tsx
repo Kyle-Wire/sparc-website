@@ -189,7 +189,7 @@ export default function WorkspacePage() {
           </Placeholder>
           <div className="row" style={{ marginTop: 24 }}>
             <Link href="/start" className="btn btn-accent">
-              Get a report or run it yourself <span className="arrow">→</span>
+              Get the SPARC Labs Field Kit <span className="arrow">→</span>
             </Link>
             <Link href="/report/sample" className="btn">
               How a report is laid out

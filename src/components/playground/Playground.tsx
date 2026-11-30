@@ -110,8 +110,8 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
           Draw your projects
         </div>
         <p className="pg-hint">
-          Sketch a French drain, a rain garden, a tree or a fence where you would put it. Each one starts with typical numbers, and every model below shows what
-          it does.
+          Sketch a French drain, a rain garden, a tree or a fence where you would put it. Each one starts with typical published values, and every model
+          below shows what it estimates.
         </p>
         <SketchPad plan={plan} sketch={sketch} onChange={change} planNote={planNote} />
       </section>

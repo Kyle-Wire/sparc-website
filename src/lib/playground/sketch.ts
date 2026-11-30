@@ -187,7 +187,7 @@ const S = {
     url: "https://epa.gov/system/files/documents/2021-11/bmp-infiltration-trench.pdf",
   },
   umd: {
-    text: "University of Maryland Extension, Rain gardens: sizing",
+    text: "University of Maryland Extension, Rain gardens (Rainscaping)",
     url: "https://extension.umd.edu/sites/extension.umd.edu/files/2021-03/FC-MGPub%20Rain%20Gardens%20Sizing%20Rainscaping.pdf",
   },
   vt: {

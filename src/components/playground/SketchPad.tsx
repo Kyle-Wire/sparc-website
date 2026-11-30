@@ -137,8 +137,7 @@ function ItemCard({
         <details className="sk-more">
           <summary>Change the numbers</summary>
           <p className="sk-small">
-            These start at typical numbers for a home project. If you know your build, put in your own; the models take what you enter, within what they can
-            run. A sketch is a rough plan, not a construction drawing: check with a contractor or your town before you dig.
+            These are typical published values. Changing them does not make the result a design. The models take what you enter, within what they can run.
           </p>
           <div className="sk-fields">
             {k.fields.map((f) => (
@@ -146,7 +145,7 @@ function ItemCard({
                 <span className="sk-label">{f.label}</span>
                 <NumberField f={f} value={vals[f.key]} onChange={(v) => onChange({ ...item, vals: { ...item.vals, [f.key]: v } })} />
                 <small>
-                  {f.help} Typical: {showValue(f, f.def)} ({f.from}).
+                  {f.help} Typical published value: {showValue(f, f.def)} ({f.from}).
                 </small>
               </label>
             ))}
@@ -332,6 +331,12 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
         })}
       </div>
 
+      <p className="sk-notice">
+        This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
+        engineering or landscape architecture advice, and it is not enough to build from. Before you build: have a licensed professional design it; call 811 at
+        least three business days before any digging (Pennsylvania law); check your municipality&rsquo;s permit rules; keep rain gardens at least 10 feet from a
+        below-ground basement (Philadelphia Water Department guidance); and do not send water onto a neighbour&rsquo;s land.
+      </p>
       <div className="sk-body">
         <div className="sk-planwrap">
           {plan ? (

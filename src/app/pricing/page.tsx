@@ -5,7 +5,8 @@ import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
-import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { LotBands } from "@/components/commerce/LotBands";
+import { REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",
@@ -126,31 +127,6 @@ const FIELD_KIT_LINES = [
   "Free corrections for good, and 12 months of updates",
   "A year of Storm Ahead, free",
 ];
-
-// Price by lot size (Kyle, 30 Nov 2026, CHI D85): bigger lots get a model of
-// their own and are read by hand as a new place. Bands over 2 acres read
-// "opening soon" until their Stripe Prices are set (lotSizesEnabled()).
-function LotBands({ open }: { open: boolean }) {
-  return (
-    <table className="lot-bands" style={{ fontSize: 13, color: "var(--ink-2)", borderCollapse: "collapse", margin: "4px 0 8px" }}>
-      <caption style={{ textAlign: "left", fontWeight: 600, color: "var(--ink)", paddingBottom: 4 }}>By lot size</caption>
-      <tbody>
-        {LOT_BANDS.map((b) => (
-          <tr key={b.band}>
-            <th scope="row" style={{ textAlign: "left", fontWeight: 400, padding: "2px 16px 2px 0" }}>{b.label}</th>
-            <td style={{ padding: "2px 0" }}>
-              {b.feeCents === null
-                ? "not offered yet"
-                : b.feeCents === 0 || open
-                  ? formatPrice(REPORT.priceCents + b.feeCents)
-                  : `${formatPrice(REPORT.priceCents + b.feeCents)}, opening soon`}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 // The four plans (Kyle, 25 Nov 2026): the SPARC Labs Field Kit report;
 // Storm Ahead ("first year free with report, and then 79 a year", price shown

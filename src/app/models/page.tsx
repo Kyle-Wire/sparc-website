@@ -73,8 +73,8 @@ export default function ModelsPage() {
         <div className="grid-3" style={{ gap: 18 }}>
           <Link href="/start" className="card engine-way">
             <span className="kicker">start here</span>
-            <strong>Get a report, or run it yourself</strong>
-            <span>Pick the place and the hazards, check your computer, and send a request. Nothing is charged.</span>
+            <strong>Get the SPARC Labs Field Kit</strong>
+            <span>Check the address free, see the price for your lot, and order. Every hazard is included.</span>
           </Link>
           <Link href="/workspace" className="card engine-way">
             <span className="kicker">preview</span>

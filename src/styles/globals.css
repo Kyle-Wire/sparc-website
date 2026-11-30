@@ -968,3 +968,12 @@ div.place-layer { grid-template-columns: 1fr; cursor: default; }
 /* A heading that ranks as h2 for screen readers but looks like an h3 (a11y audit 29 Nov 2026: heading order). */
 h2.h3 { font-size: var(--fs-h3); font-weight: 700; line-height: 1.25; }
 .prose h2.h3 { margin: 28px 0 10px; }
+
+/* /start: what every Field Kit carries */
+.start-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.start-kit-item { display: grid; gap: 4px; padding: 14px 16px; }
+.start-kit-item[data-later="true"] { opacity: 0.72; border-style: dashed; }
+.start-kit-name { font-weight: 700; }
+.start-kit-sum { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.start-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+@media (max-width: 640px) { .start-kit { grid-template-columns: minmax(0, 1fr); } }

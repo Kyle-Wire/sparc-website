@@ -4,11 +4,11 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
-import { rushEnabled } from "@/lib/payments/catalog";
+import { lotSizesEnabled, rushEnabled } from "@/lib/payments/catalog";
 import { capacity, claimPlace, countsTestOrders, openInvite, rushPlaceFree } from "@/lib/payments/capacity";
 import { tooManyAttempts } from "@/lib/payments/attempts";
 import { checkOrder } from "@/lib/payments/order-input";
-import { refuseOrderAt } from "@/lib/coverage/check";
+import { orderGuard } from "@/lib/coverage/check";
 import { geocodeAddress } from "@/lib/place/census";
 import { parsePlaceSlug } from "@/lib/place/coords";
 import { trackServerEvent } from "@/lib/funnel/track";
@@ -55,7 +55,8 @@ export async function POST(req: NextRequest) {
   // Rush is offered only when switched on and a rush place is free this week
   // (Kyle, 29 November 2026: 2 working days, $99, at most 2 a week).
   const rushOffered = form.get("speed") === "rush" && rushEnabled() && (await rushPlaceFree(admin));
-  const checked = checkOrder(form, undefined, rushOffered);
+  // Lots over 2 acres (D85, Kyle 30 November 2026) only once their Stripe Prices are set.
+  const checked = checkOrder(form, undefined, rushOffered, lotSizesEnabled());
   if (!checked.ok) {
     const place = typeof form.get("place") === "string" ? String(form.get("place")) : null;
     return back(checked.error, place);
@@ -66,13 +67,15 @@ export async function POST(req: NextRequest) {
   if (!provider.configured()) return back("unconfigured", input.placeSlug);
 
   // The free address check's refusals (src/lib/coverage): outside the lower 48,
-  // or no 1 m lidar. Checked here too, so no card is saved for a report we
-  // cannot make. The address's own point (what the runner will model), else
-  // the block from the page; an unanswered question never refuses.
+  // no 1 m lidar, or clearly not a home (Kyle, 30 Nov 2026: homes only).
+  // Checked here too, so no card is saved for a report we cannot or will not
+  // make. The address's own point (what the runner will model), else the block
+  // from the page; an unanswered question never refuses.
   const point =
     (await geocodeAddress(input.address).then((g) => (g.ok && g.data ? g.data.point : null))) ??
     (input.placeSlug ? parsePlaceSlug(input.placeSlug) : null);
-  if (point && (await refuseOrderAt(point))) return back("not_covered", input.placeSlug);
+  const guard = point ? await orderGuard(point) : { refuse: null, use: null };
+  if (guard.refuse) return back(guard.refuse, input.placeSlug);
 
   if (!invite && (await capacity(admin)).full) return back("full", input.placeSlug);
   if (await tooManyAttempts(admin, user.id)) return back("attempts", input.placeSlug);
@@ -104,6 +107,9 @@ export async function POST(req: NextRequest) {
       house_facts: input.houseFacts,
       // Rush (migration 0018). The fee is decided at delivery: charged when on time, dropped when late.
       rush: input.rush,
+      // Lot size band (migration 0026, D85). Its fee is set at delivery, after
+      // Kyle confirms the lot; never more than the band the buyer chose.
+      lot_band: input.lotBand,
       partner_id: partner?.id ?? null,
       share_status_with_partner: !!partner && form.get("share_with_partner") === "yes",
       // Known now from the keys, so a test order never fills a live week
@@ -111,6 +117,9 @@ export async function POST(req: NextRequest) {
       test_mode: countsTestOrders(),
       // English, or English plus Spanish (migration 0021, CHI D78).
       report_language: input.reportLanguage,
+      // What OpenStreetMap says is at the address (migration 0026): the order
+      // runner flags "unclear" for Kyle. Tags and words only, no geometry.
+      use_check: guard.use,
     })
     .select("id")
     .single<{ id: string }>();
@@ -143,6 +152,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       email: user.email,
       rush: input.rush,
+      lotBand: input.lotBand,
       successUrl: `${SITE_URL}/account/reports?ordered=${order.id}`,
       cancelUrl: `${SITE_URL}/report/buy${input.placeSlug ? `?place=${input.placeSlug}` : ""}`,
     });

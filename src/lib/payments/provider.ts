@@ -11,6 +11,8 @@
  * order table, pages and fulfilment script never name a provider.
  */
 
+import type { LotBand } from "./catalog";
+
 export type ProviderId = "stripe";
 
 /** At order: save the buyer's card. Nothing is charged. */
@@ -25,6 +27,8 @@ export interface CheckoutRequest {
   cancelUrl: string;
   /** The buyer chose rush: the words above the Save button name the rush fee. */
   rush?: boolean;
+  /** The lot's size band (D85): the words above the Save button name its fee. */
+  lotBand?: LotBand;
 }
 
 /** After a failed charge: a page where the buyer pays for the finished report. */
@@ -36,6 +40,9 @@ export interface PayLinkRequest {
   attempt: number;
   /** The rush fee owed (report_orders.rush_fee_cents); 0 or absent for none. */
   rushFeeCents?: number;
+  /** The lot band and its fee (report_orders.lot_band, lot_fee_cents); 0 or absent for none. */
+  lotBand?: LotBand;
+  lotFeeCents?: number;
   successUrl: string;
   cancelUrl: string;
 }
@@ -50,6 +57,9 @@ export interface ChargeRequest {
   attempt: number;
   /** A rush fee to add (RUSH.priceCents when a rush is on time); 0 or absent for none. */
   rushFeeCents?: number;
+  /** The lot band and its fee (LOT_BANDS in catalog.ts); 0 or absent for a normal lot. */
+  lotBand?: LotBand;
+  lotFeeCents?: number;
 }
 
 export type ChargeResult =

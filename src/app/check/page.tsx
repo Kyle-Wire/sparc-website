@@ -51,6 +51,13 @@ export default async function CheckPage({ searchParams }: Props) {
                 </p>
               </div>
               <div className="card">
+                <h3>Homes only, for now</h3>
+                <p>
+                  The report is built for one home. Where the open map shows a campus, school, hospital, office or the like,
+                  we say so and ask about your project instead. If the map has your home wrong, tell us and a person looks.
+                </p>
+              </div>
+              <div className="card">
                 <h3>What it costs you</h3>
                 <p>
                   Nothing to check. If you order, you pay only when the report is ready, within {REPORT.deliveryDays} working

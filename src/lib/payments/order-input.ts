@@ -4,7 +4,7 @@
  */
 
 import { parsePlaceSlug, placeSlug } from "../place/coords";
-import { promiseDays } from "./catalog";
+import { lotBand, promiseDays, type LotBand } from "./catalog";
 import { checkDeadline, todayEastern, type Day } from "./turnaround";
 
 /**
@@ -97,6 +97,8 @@ export interface OrderInput {
   reportLanguage: ReportLanguage;
   /** The buyer asked for rush (RUSH in catalog.ts). */
   rush: boolean;
+  /** The lot's size band (LOT_BANDS in catalog.ts). "standard" when the form leaves it out. */
+  lotBand: LotBand;
 }
 
 export type OrderCheck = { ok: true; value: OrderInput } | { ok: false; error: string };
@@ -109,7 +111,7 @@ const clean = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.repla
  * refused rather than quietly turned into a standard order, so the buyer
  * never saves a card under a promise they did not choose.
  */
-export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffered = false): OrderCheck {
+export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffered = false, lotsOffered = false): OrderCheck {
   const address = clean(form.get("address")).replace(/\s+/g, " ");
   const note = clean(form.get("note"));
   const place = clean(form.get("place"));
@@ -118,6 +120,7 @@ export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffe
   const deadlineAck = form.get("deadline_ack") === "yes";
   const language = clean(form.get("language")) || "en";
   const rush = form.get("speed") === "rush";
+  const lot = clean(form.get("lot")) || "standard";
 
   if (address.length < 5) return { ok: false, error: "address" };
   if (address.length > 300) return { ok: false, error: "address" };
@@ -126,6 +129,11 @@ export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffe
   if (!agreed) return { ok: false, error: "agree" };
   if (!(REPORT_LANGUAGES as readonly string[]).includes(language)) return { ok: false, error: "language" };
   if (rush && !rushOffered) return { ok: false, error: "rush_unavailable" };
+  // Lot size (D85). Over 100 acres is not sold; 2 to 100 acres only once its
+  // Stripe Prices are set. Refused, never quietly priced as a normal lot.
+  if (!lotBand(lot)) return { ok: false, error: "lot" };
+  if (lot === "too_large") return { ok: false, error: "lot_too_large" };
+  if (lot !== "standard" && !lotsOffered) return { ok: false, error: "lot_unavailable" };
 
   // The inspection deadline is optional. When it comes before the promise,
   // the buyer must say they understand before a card is saved: we would
@@ -151,6 +159,7 @@ export function checkOrder(form: FormData, today: Day = todayEastern(), rushOffe
       houseFacts: facts,
       reportLanguage: language as ReportLanguage,
       rush,
+      lotBand: lot as LotBand,
     },
   };
 }
@@ -166,6 +175,11 @@ export const ORDER_ERRORS: Record<string, string> = {
     "One of the answers about the house is not one we can read. Leave any you are not sure of blank. Nothing was charged.",
   language: "Please pick English, or English and Spanish, for the report. Nothing was charged.",
   deadline_past: "That inspection deadline has already passed. Leave it blank if your inspection period is over. Nothing was charged.",
+  lot: "Please say how big the lot is. Nothing was charged.",
+  lot_too_large:
+    "We do not offer reports for lots over 100 acres yet: one flood model cannot cover all the land that drains onto a lot that size. Nothing was charged. Write to us and we will tell you what we can do.",
+  lot_unavailable:
+    "Reports for lots over 2 acres are not open yet. Nothing was charged. Write to us and we will tell you when they are.",
   rush_unavailable:
     "Rush is not available right now: this week's rush places are taken. Nothing was charged. You can order with the standard promise instead, or write to us.",
   full: "This week filled up while you were filling in the form, so we did not take the order. Nothing was charged. Join the waitlist below and we will invite you in turn.",
@@ -173,6 +187,8 @@ export const ORDER_ERRORS: Record<string, string> = {
     "This account has started several orders today without saving a card, so to protect against card fraud we pause new ones for a day. Nothing was charged. If that was you having trouble with the card page, write to us and we will help.",
   not_covered:
     "We cannot make a good report for that address yet, so we did not take the order. Nothing was charged. The free address check says why.",
+  not_residential:
+    "We only cover homes right now, and the map shows something other than a home at that address, so we did not take the order. Nothing was charged. If it is a home, or you have a project in mind, check the address and tell us about it there.",
   checkout: "We could not open the checkout. Nothing was charged. Please try again in a minute.",
   unavailable: "Reports are not on sale yet. Nothing was charged.",
   unconfigured: "Checkout is not set up yet. Nothing was charged.",

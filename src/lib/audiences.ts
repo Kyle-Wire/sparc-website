@@ -48,7 +48,8 @@ export interface Audience {
   gets: Cell[];
   /** What we will not do, said plainly. */
   never: string[];
-  faq: { q: string; a: string }[];
+  /** aPortfolio replaces a when the several-homes price is on (portfolioEnabled()); {price} and {portfolio} are filled from the catalog. */
+  faq: { q: string; a: string; aPortfolio?: string }[];
   /** The main call to action. */
   cta: { label: string; href?: Route; mail?: string };
 }
@@ -195,6 +196,8 @@ export const AUDIENCES: Audience[] = [
       {
         q: "Is there a price for several homes?",
         a: "Not yet. Today every report is the same public price. If you plan to order three or more, write to us first and we will schedule them together, so homes on one block run as one batch.",
+        aPortfolio:
+          "Yes, and it is the same for everyone: order three or more homes together and each costs {portfolio} instead of {price}. It is on the pricing page, there is nothing to negotiate, and nobody is paid for sending you. Write to us with the addresses and we schedule them as one batch.",
       },
       {
         q: "Can I share a report with a tenant or a contractor?",

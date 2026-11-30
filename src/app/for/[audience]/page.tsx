@@ -8,6 +8,7 @@ import { PageHero } from "@/components/marketing/page-shell";
 import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { AUDIENCES, audience, type Audience, type Cell } from "@/lib/audiences";
+import { PORTFOLIO, REPORT, formatPrice, portfolioEnabled } from "@/lib/payments/catalog";
 import "@/styles/partners.css";
 import "@/styles/audiences.css";
 
@@ -17,6 +18,14 @@ import "@/styles/audiences.css";
 // offers a discount, a referral fee or a group contract.
 
 type Props = { params: Promise<{ audience: string }> };
+
+// Read at request time, so turning the several-homes price on or off needs no rebuild.
+export const dynamic = "force-dynamic";
+
+function answer(f: Audience["faq"][number]): string {
+  if (!f.aPortfolio || !portfolioEnabled()) return f.a;
+  return f.aPortfolio.replace("{portfolio}", formatPrice(PORTFOLIO.priceCents)).replace("{price}", formatPrice(REPORT.priceCents));
+}
 
 export function generateStaticParams() {
   return AUDIENCES.map((a) => ({ audience: a.slug }));
@@ -118,7 +127,7 @@ export default async function AudiencePage({ params }: Props) {
                 {a.faq.map((f) => (
                   <details key={f.q} className="card pt-cell">
                     <summary>{f.q}</summary>
-                    <p>{f.a}</p>
+                    <p>{answer(f)}</p>
                   </details>
                 ))}
               </div>

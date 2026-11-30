@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AUDIENCES, SCORE_ROWS, audience } from "./audiences";
+import { PORTFOLIO, REPORT, portfolioEnabled } from "./payments/catalog";
 
 // The audience pages sell the same report to new groups. These checks keep
 // their words inside the voice rules (docs/copy/VOICE.md) and the legal
@@ -15,7 +16,7 @@ function claims(): string[] {
   for (const a of AUDIENCES) {
     out.push(a.title, a.lead, a.description, a.momentsTitle, a.getsTitle);
     for (const c of [...a.moments, ...a.gets]) out.push(c.t, c.b);
-    for (const f of a.faq) out.push(f.a);
+    for (const f of a.faq) out.push(f.a, f.aPortfolio ?? "");
   }
   for (const r of SCORE_ROWS) out.push(r.ours);
   return out;
@@ -51,4 +52,21 @@ test("llms.txt carries the limit and the agent rules", () => {
   assert.match(t, /not a home inspection/);
   assert.match(t, /never order or pay/);
   assert.match(t, /Nobody visits the house/);
+});
+
+test("several homes at once is one public table, off unless switched on in open sale", () => {
+  assert.ok(PORTFOLIO.priceCents < REPORT.priceCents);
+  assert.equal(portfolioEnabled({}), false);
+  assert.equal(portfolioEnabled({ PORTFOLIO_ENABLED: "true", STRIPE_PRICE_PORTFOLIO: "price_x" }), false); // checkout off
+  assert.equal(
+    portfolioEnabled({ PORTFOLIO_ENABLED: "true", STRIPE_PRICE_PORTFOLIO: "price_x", CHECKOUT_ENABLED: "true", ORDERS_OPEN: "true" }),
+    true,
+  );
+});
+
+test("the landlord several-homes answer says it is the same for everyone and nobody is paid", () => {
+  const f = audience("landlords")!.faq.find((x) => x.aPortfolio)!;
+  assert.match(f.aPortfolio!, /same for everyone/);
+  assert.match(f.aPortfolio!, /nobody is paid/);
+  assert.ok(f.aPortfolio!.includes("{portfolio}"));
 });

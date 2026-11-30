@@ -56,7 +56,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
   }
 
   const [bundle, lab] = await Promise.all([houseBundle(userId, id), hasFloodLab(userId, id)]);
-  const labHref = lab && bundle?.floodLab.offered !== false ? `/account/house/${id}/lab` : null;
+  const labHref = lab && bundle?.floodLab.offered !== false ? `/account/house/${id}/playground` : null;
   const downloads = [
     { label: "House report (PDF)", href: `/api/reports/${id}/download` },
     { label: "Offline atlas, maps to print and 3D block (zip)", href: `/api/reports/${id}/download?file=package`, note: "Opens from your computer with no internet." },
@@ -78,6 +78,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
             {downloads.map((d) => (
               <li key={d.label}><a href={d.href}>{d.label}</a></li>
             ))}
+            <li><Link href={`/account/house/${id}/share` as Route}>Share it with your partner, agent or insurer</Link></li>
           </ul>
         </div>
       </div>
@@ -92,6 +93,9 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
       storm={storm}
       updates={updateLines(order.delivered_at)}
       planKey={planKey(id)}
+      playgroundHref={`/account/house/${id}/playground`}
+      liveHref={`/account/house/${id}/live`}
+      shareHref={`/account/house/${id}/share`}
     />
   );
 }

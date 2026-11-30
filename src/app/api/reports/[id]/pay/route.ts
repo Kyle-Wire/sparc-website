@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
@@ -26,27 +26,48 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const rl = await checkRateLimit("apiWrite", `report-pay:${user.id}`);
   if (!rl.ok) return back("pay");
 
-  // Read through the buyer's own session: row level security returns only their rows.
-  const { data: o } = await supabase
+  // Read through the buyer's own session: row level security returns only
+  // their rows. The provider's ids are not readable from the buyer's session
+  // (migration 0022), so they come from the service role once ownership is known.
+  const { data: mine } = await supabase
     .from("report_orders")
-    .select("id,user_id,status,provider_customer_id,charge_attempts")
+    .select("id,user_id,status,charge_attempts")
     .eq("id", id)
-    .maybeSingle<{ id: string; user_id: string; status: string; provider_customer_id: string | null; charge_attempts: number }>();
-  if (!o || o.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (o.status !== "payment_failed" || !o.provider_customer_id) return back();
+    .maybeSingle<{ id: string; user_id: string; status: string; charge_attempts: number }>();
+  if (!mine || mine.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (mine.status !== "payment_failed") return back();
+
+  const admin = createSupabaseAdminClient();
+  const { data: o } = await admin
+    .from("report_orders")
+    .select("id,status,provider_customer_id,pay_session_id,charge_attempts,rush_fee_cents")
+    .eq("id", mine.id)
+    .maybeSingle<{ id: string; status: string; provider_customer_id: string | null; pay_session_id: string | null; charge_attempts: number; rush_fee_cents: number | null }>();
+  if (!o || o.status !== "payment_failed" || !o.provider_customer_id) return back();
 
   const provider = paymentProvider();
   if (!provider.configured()) return back("pay");
   try {
-    const url = await provider.createPayLink({
+    // One open pay link per order (back-end review W2): close the last one
+    // first. If it turns out to be paid already, the webhook is unlocking the
+    // report; send the buyer back to watch it arrive rather than pay again.
+    if (o.pay_session_id && (await provider.expireSession(o.pay_session_id)) === "complete") {
+      return NextResponse.redirect(new URL(`/account/reports?paying=${o.id}`, req.url), { status: 303 });
+    }
+    const link = await provider.createPayLink({
       orderId: o.id,
       userId: user.id,
       customerId: o.provider_customer_id,
       attempt: o.charge_attempts,
+      // Set at delivery: the rush fee when the rush was on time, 0 when we were late.
+      rushFeeCents: o.rush_fee_cents ?? 0,
       successUrl: `${SITE_URL}/account/reports?paying=${o.id}`,
       cancelUrl: `${SITE_URL}/account/reports`,
     });
-    return NextResponse.redirect(url, { status: 303 });
+    // Kept so the deliver step and a cancel can expire it before charging again.
+    const { error } = await admin.from("report_orders").update({ pay_session_id: link.sessionId }).eq("id", o.id).eq("status", "payment_failed");
+    if (error) console.error("[reports/pay] session id not stored (is migration 0022 applied?):", error);
+    return NextResponse.redirect(link.url, { status: 303 });
   } catch (err) {
     console.error("[reports/pay] checkout failed:", err);
     return back("pay");

@@ -10,11 +10,20 @@
  * A count that fails is read as "not full", so a database hiccup never hides
  * the order form; the cap is a courtesy to buyers and to the person reading
  * every report, not a security control.
+ *
+ * Since migration 0022 (back-end review W8, W18): with live keys, test
+ * orders do not count (Preview and Production may share one database); a
+ * card page opened in the last hour holds its place; and the order route
+ * takes the place with claimPlace(), under a lock, after writing the order.
  */
 
+/** Test orders count only while the keys are test keys. */
+export const countsTestOrders = (env: Record<string, string | undefined> = process.env) => isTestKey(env.STRIPE_SECRET_KEY);
+
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CAP_STATUSES } from "./catalog";
+import { CAP_STATUSES, RUSH } from "./catalog";
 import { capInForce, capacityFrom, type Capacity } from "./waitlist";
+import { isTestKey } from "./stripe";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -33,7 +42,9 @@ export async function capacity(admin: SupabaseClient, env: Record<string, string
   const cap = await readCap(admin, env);
   if (cap === null) return capacityFrom(null, 0, 0);
   const since = new Date(now.getTime() - WEEK_MS).toISOString();
-  const used = await admin.rpc("report_capacity_used", { p_since: since, p_statuses: [...CAP_STATUSES] });
+  let used = await admin.rpc("report_capacity_used", { p_since: since, p_statuses: [...CAP_STATUSES], p_include_test: countsTestOrders(env) });
+  // Before 0022: the two-argument form.
+  if (used.error) used = await admin.rpc("report_capacity_used", { p_since: since, p_statuses: [...CAP_STATUSES] });
   if (!used.error && Array.isArray(used.data) && used.data[0]) {
     const row = used.data[0] as { orders: number; held: number };
     return capacityFrom(cap, Number(row.orders) || 0, Number(row.held) || 0);
@@ -49,6 +60,29 @@ export async function capacity(admin: SupabaseClient, env: Record<string, string
     return capacityFrom(null, 0, 0);
   }
   return capacityFrom(cap, count, 0);
+}
+
+/**
+ * Take a place in the week for an order just written (W18). False means the
+ * week filled between the page and the insert: the caller marks the order
+ * abandoned and shows the waitlist. A database error (before 0022) reads as
+ * true, as capacity() does.
+ */
+export async function claimPlace(admin: SupabaseClient, orderId: string, opts: { skipCap: boolean }, env: Record<string, string | undefined> = process.env, now: Date = new Date()): Promise<boolean> {
+  const cap = await readCap(admin, env);
+  const { data, error } = await admin.rpc("claim_report_capacity", {
+    p_order_id: orderId,
+    p_cap: cap,
+    p_since: new Date(now.getTime() - WEEK_MS).toISOString(),
+    p_statuses: [...CAP_STATUSES],
+    p_include_test: countsTestOrders(env),
+    p_skip_cap: opts.skipCap,
+  });
+  if (error) {
+    console.error("[capacity] claim failed (is migration 0022 applied?):", error);
+    return true;
+  }
+  return data !== false;
 }
 
 /** Kept for callers that only need yes or no. */
@@ -108,4 +142,22 @@ export async function waitingCount(admin: SupabaseClient): Promise<number> {
   } catch {
     return 0;
   }
+}
+
+/**
+ * Whether a rush place is free: fewer than RUSH.weeklyCap rush orders in any
+ * seven days, counting the same states as the weekly cap. A count that fails
+ * reads as "no place free" (unlike the weekly cap): a rush is a promise of
+ * two days, and we would rather not make one we cannot check.
+ */
+export async function rushPlaceFree(admin: SupabaseClient, now: Date = new Date()): Promise<boolean> {
+  const since = new Date(now.getTime() - WEEK_MS).toISOString();
+  const { count, error } = await admin
+    .from("report_orders")
+    .select("id", { count: "exact", head: true })
+    .eq("rush", true)
+    .in("status", [...CAP_STATUSES])
+    .gte("created_at", since);
+  if (error || count === null) return false;
+  return count < RUSH.weeklyCap;
 }

@@ -1,0 +1,26 @@
+/* The post-report survey (/report/survey/<order>). Uses the site's tokens. */
+.survey-form { display: grid; gap: 22px; }
+.survey-q { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.survey-q legend, .survey-q > .label { font-family: inherit; text-transform: none; letter-spacing: normal; padding: 0; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.survey-q .buy-hint { margin-top: -2px; }
+.survey-scale { display: grid; gap: 6px; }
+.survey-scale[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.survey-scale[data-n="11"] { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+.survey-scale label { position: relative; display: grid; place-items: center; gap: 2px; min-height: 44px; padding: 6px 2px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink); text-align: center; }
+.survey-scale label small { font-size: 10.5px; font-weight: 500; color: var(--muted); line-height: 1.2; }
+.survey-scale input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.survey-scale label:has(input:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.survey-scale label:has(input:checked) small { color: var(--paper); }
+.survey-scale label:has(input:focus-visible) { outline: 2px solid var(--flood); outline-offset: 2px; }
+.survey-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.survey-choices { display: grid; gap: 6px; }
+.survey-choices label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--ink-2); padding: 8px 10px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
+.survey-choices label:has(input:checked) { border-color: var(--ink); color: var(--ink); }
+.survey-choices input { margin-top: 2px; }
+.survey-quote { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--rule); background: var(--paper); }
+.survey-quote-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.survey-error { border-left: 3px solid var(--status-warn); padding: 2px 0 2px 12px; margin: 0; font-size: 14px; color: var(--ink); }
+@media (max-width: 560px) {
+  .survey-scale[data-n="11"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .survey-quote-fields { grid-template-columns: 1fr; }
+}

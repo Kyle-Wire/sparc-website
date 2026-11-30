@@ -40,13 +40,15 @@ export function noticeFor(outcome: string): Notice | undefined {
 export async function decide(event: PaymentEvent, provider: PaymentProvider, apply: ApplyFn): Promise<Decision> {
   if (event.kind === "other") return { status: 200, outcome: "ignored" };
   if (event.orderId !== null && !/^[0-9a-f-]{36}$/i.test(event.orderId)) return { status: 200, outcome: "bad_order_id" };
-  if (event.kind !== "order_refunded" && !event.orderId) return { status: 200, outcome: "no_order_id" };
+  // Refunds and disputes may arrive without our order id: they are matched on the payment.
+  const byPayment = event.kind === "order_refunded" || event.kind === "partial_refund" || event.kind === "dispute";
+  if (!byPayment && !event.orderId) return { status: 200, outcome: "no_order_id" };
   if (event.kind === "card_saved" ? !(event.setupId && event.customerId) : !event.providerOrderId) {
     return { status: 200, outcome: event.kind === "card_saved" ? "no_saved_card" : "no_payment_id" };
   }
   // A test purchase must never count once the keys are live.
   if (event.testMode && !provider.acceptsTestEvents()) return { status: 200, outcome: "test_event_in_live_mode" };
-  if (event.kind !== "order_refunded" && event.productId !== REPORT.id) return { status: 200, outcome: "other_product" };
+  if (!byPayment && event.productId !== REPORT.id) return { status: 200, outcome: "other_product" };
 
   let outcome: string;
   try {

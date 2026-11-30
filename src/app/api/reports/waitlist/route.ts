@@ -4,6 +4,8 @@ import { isSameOrigin } from "@/lib/require-same-origin";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { sendEmail } from "@/lib/email";
+import { withinLimit } from "@/lib/request-count";
+import { trackServerEvent } from "@/lib/funnel/track";
 import { checkoutEnabled } from "@/lib/payments";
 import { capacity, queuePosition } from "@/lib/payments/capacity";
 import { DEADLINE_WARNING, checkWaitlist, waitMissesDeadline, waitNote } from "@/lib/payments/waitlist";
@@ -25,6 +27,13 @@ export async function POST(req: NextRequest) {
 
   const rl = await checkRateLimit("publicForm", `report-waitlist:${clientIp(req)}`);
   if (!rl.ok) return back({ wl_error: "save" });
+  // The database counter holds even without Upstash (W9). TODO: Turnstile on
+  // this form once Kyle has a Cloudflare Turnstile site key (free).
+  try {
+    if (!(await withinLimit(createSupabaseAdminClient(), "waitlist", clientIp(req)))) return back({ wl_error: "save" });
+  } catch {
+    // Not configured: the save below reports it.
+  }
 
   const form = await req.formData();
   const checked = checkWaitlist(form);
@@ -86,6 +95,7 @@ export async function POST(req: NextRequest) {
     const leaveUrl = `${SITE_URL}/report/waitlist/leave?token=${row.leave_token}`;
 
     if (!live && !recent) {
+      trackServerEvent("waitlist_join", { tight: warn }, req);
       void sendEmail({
         to: w.email,
         template: "report-waitlist-joined",

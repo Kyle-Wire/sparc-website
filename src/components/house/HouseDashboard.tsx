@@ -5,14 +5,14 @@ import { HAZARD_ORDER, type HazardFinding, type HouseBundle, type HazardKey } fr
 import { PlanCard } from "./PlanCard";
 import "./house.css";
 
-const COLOUR: Record<HazardKey, string> = {
+export const COLOUR: Record<HazardKey, string> = {
   flood: "var(--flood)",
   heat: "var(--heat)",
   ground: "var(--ground)",
   wind: "var(--wind)",
   fire: "var(--fire)",
 };
-const HAZARD_WORD: Record<HazardKey, string> = { flood: "Flood", heat: "Heat", ground: "Ground", wind: "Wind", fire: "Wildfire" };
+export const HAZARD_WORD: Record<HazardKey, string> = { flood: "Flood", heat: "Heat", ground: "Ground", wind: "Wind", fire: "Wildfire" };
 
 export interface Download {
   label: string;
@@ -43,6 +43,9 @@ export function HouseDashboard({
   storm,
   updates,
   planKey,
+  playgroundHref = null,
+  liveHref = null,
+  shareHref,
 }: {
   house: HouseBundle;
   hello: string;
@@ -52,6 +55,11 @@ export function HouseDashboard({
   storm: StormCard;
   updates: string[];
   planKey: string;
+  playgroundHref?: string | null;
+  /** The live page: today's forecasts at the house and its record. */
+  liveHref?: string | null;
+  /** The share page; absent where sharing isn't offered. */
+  shareHref?: string | null;
 }) {
   const byKey = new Map(house.hazards.map((h) => [h.key, h]));
   const hazards = HAZARD_ORDER.map((k) => byKey.get(k)).filter((h): h is HazardFinding => !!h);
@@ -68,6 +76,13 @@ export function HouseDashboard({
           <div className="kicker">{kicker}</div>
           <h2>{hello}</h2>
           <p>{house.about}</p>
+          {shareHref && (
+            <div className="row" style={{ gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+              <Link className="btn btn-sm" href={shareHref as Route}>
+                Share with your partner, agent or insurer <span className="arrow">→</span>
+              </Link>
+            </div>
+          )}
         </div>
         <div className="hx-card" aria-label="Storm Ahead">
           <div className="kicker">Storm Ahead</div>
@@ -87,6 +102,28 @@ export function HouseDashboard({
           <HazardCard key={h.key} h={h} labHref={labHref} />
         ))}
       </div>
+
+      {liveHref && (
+        <Link href={liveHref as Route} className="hx-card hx-play">
+          <div>
+            <div className="kicker">Your home, live</div>
+            <h3>What&apos;s happening around your house today?</h3>
+            <p>What it feels like outside, the rivers and tides nearby, official alerts and Storm Ahead, the ground under the block, and your house&apos;s record.</p>
+          </div>
+          <span className="btn btn-sm">Open live →</span>
+        </Link>
+      )}
+
+      {playgroundHref && (
+        <Link href={playgroundHref as Route} className="hx-card hx-play">
+          <div>
+            <div className="kicker">Your home playground</div>
+            <h3>What if you change the house?</h3>
+            <p>Turn on a French drain, a shade tree or a fence and see what every model says, storm by storm and hour by hour. Keep a copy that works offline.</p>
+          </div>
+          <span className="btn btn-accent btn-sm">Open the playground →</span>
+        </Link>
+      )}
 
       <div className="hx-row3">
         <PlanCard storageKey={planKey} labHref={labHref} />

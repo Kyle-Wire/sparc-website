@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkOrder } from "./order-input";
+import { checkOrder, spanishPath } from "./order-input";
 import { formatPrice, checkoutEnabled, REPORT } from "./catalog";
 
 function form(o: Record<string, string>) {
@@ -31,16 +31,27 @@ test("the buyer must tick that they read what the report is not", () => {
 
 test("an inspection deadline before the promise needs the buyer's yes", () => {
   const base = { address: "1 Main St, Town, ST", agree: "yes" };
-  const today = "2026-11-23"; // promise: Tue 8 Dec 2026
-  assert.deepEqual(checkOrder(form({ ...base, deadline: "2026-12-03" }), today), { ok: false, error: "deadline" });
-  const r = checkOrder(form({ ...base, deadline: "2026-12-03", deadline_ack: "yes" }), today);
-  assert.ok(r.ok && r.value.inspectionDeadline === "2026-12-03" && r.value.deadlineAcknowledged === true);
-  const late = checkOrder(form({ ...base, deadline: "2026-12-20", deadline_ack: "yes" }), today);
-  assert.ok(late.ok && late.value.inspectionDeadline === "2026-12-20" && late.value.deadlineAcknowledged === false);
+  const today = "2026-11-23"; // 5 working days: 24, 25, (26 Thanksgiving), 27, 30, 1 -> Tue 1 Dec 2026
+  assert.deepEqual(checkOrder(form({ ...base, deadline: "2026-11-30" }), today), { ok: false, error: "deadline" });
+  const r = checkOrder(form({ ...base, deadline: "2026-11-30", deadline_ack: "yes" }), today);
+  assert.ok(r.ok && r.value.inspectionDeadline === "2026-11-30" && r.value.deadlineAcknowledged === true);
+  const late = checkOrder(form({ ...base, deadline: "2026-12-03", deadline_ack: "yes" }), today);
+  assert.ok(late.ok && late.value.inspectionDeadline === "2026-12-03" && late.value.deadlineAcknowledged === false);
   const none = checkOrder(form(base), today);
-  assert.ok(none.ok && none.value.inspectionDeadline === null && none.value.deadlineAcknowledged === false);
+  assert.ok(none.ok && none.value.inspectionDeadline === null && none.value.deadlineAcknowledged === false && none.value.rush === false);
   assert.deepEqual(checkOrder(form({ ...base, deadline: "2026-11-01" }), today), { ok: false, error: "deadline_past" });
   assert.deepEqual(checkOrder(form({ ...base, deadline: "soon" }), today), { ok: false, error: "deadline_invalid" });
+});
+
+test("rush is refused unless offered, and moves the promise to 2 working days", () => {
+  const base = { address: "1 Main St, Town, ST", agree: "yes", speed: "rush" };
+  const today = "2026-11-23"; // rush: 24, 25 -> Wed 25 Nov 2026
+  assert.deepEqual(checkOrder(form(base), today, false), { ok: false, error: "rush_unavailable" });
+  const r = checkOrder(form({ ...base, deadline: "2026-11-27" }), today, true);
+  assert.ok(r.ok && r.value.rush === true && r.value.deadlineAcknowledged === false, "27 Nov is after the rush date: no warning");
+  assert.deepEqual(checkOrder(form({ ...base, deadline: "2026-11-24" }), today, true), { ok: false, error: "deadline" });
+  const std = checkOrder(form({ ...base, speed: "standard" }), today, false);
+  assert.ok(std.ok && std.value.rush === false);
 });
 
 test("the weekly cap defaults to 10, and \"none\" turns it off", async () => {
@@ -132,4 +143,14 @@ test("the buyer's answers about the house are optional, checked and kept as null
   }
   const nextYear = checkOrder(form({ ...base, year_built: "2027" }), today); // a new build finishing next year
   assert.ok(nextYear.ok);
+});
+
+test("the report is English unless the buyer asks for English and Spanish (migration 0021)", () => {
+  const base = { address: "1 Main St, Town, ST", agree: "yes" };
+  const none = checkOrder(form(base));
+  assert.ok(none.ok && none.value.reportLanguage === "en");
+  const es = checkOrder(form({ ...base, language: "es" }));
+  assert.ok(es.ok && es.value.reportLanguage === "es");
+  assert.deepEqual(checkOrder(form({ ...base, language: "fr" })), { ok: false, error: "language" });
+  assert.equal(spanishPath("u1/o1.pdf"), "u1/o1.es.pdf");
 });

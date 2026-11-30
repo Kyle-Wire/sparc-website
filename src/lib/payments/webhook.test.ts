@@ -90,3 +90,14 @@ test("a refund with no order id still goes to the database, which matches the pa
   assert.deepEqual(d, { status: 200, outcome: "refunded", notify: "refunded" });
   assert.equal(s.calls.length, 1);
 });
+
+test("partial refunds and disputes are applied by payment, without our order id or product", async () => {
+  const part: PaymentEvent = { ...base, kind: "partial_refund", eventName: "charge.refunded", orderId: null, userId: null, productId: null, amountCents: 5000 };
+  const s = spy("partially_refunded");
+  assert.deepEqual(await decide(part, testKeys, s.fn), { status: 200, outcome: "partially_refunded" });
+  assert.equal(s.calls.length, 1);
+  const disp: PaymentEvent = { ...part, kind: "dispute", eventName: "charge.dispute.created", error: "needs_response" };
+  assert.deepEqual(await decide(disp, testKeys, spy("dispute_needs_response").fn), { status: 200, outcome: "dispute_needs_response" });
+  assert.equal((await decide({ ...disp, providerOrderId: "" }, testKeys, spy("x").fn)).outcome, "no_payment_id");
+  assert.equal((await decide(disp, liveKeys, spy("x").fn)).outcome, "test_event_in_live_mode");
+});

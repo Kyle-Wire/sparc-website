@@ -23,6 +23,7 @@ import { geocodeAddressPhoton } from "@/lib/place/photon";
 import { inUsBounds, placeSlug } from "@/lib/place/coords";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/require-same-origin";
+import { trackServerEvent } from "@/lib/funnel/track";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Census first; Photon when Census has no match or no answer.
+  // Counted for the funnel (docs/analytics.md): whether it was found, never the address.
+  const count = (found: boolean, precision?: string) => trackServerEvent("address_check", precision ? { found, precision } : { found }, req);
   const census = await geocodeAddress(address);
   let hit: { point: { lat: number; lon: number }; matched: string; precision: "house" | "street" } | null = null;
   let by: "census" | "photon" = "census";
@@ -69,10 +72,15 @@ export async function POST(req: NextRequest) {
     } else if (!census.ok) {
       return fail(404, "The Census Bureau's geocoder did not answer, and OpenStreetMap did not find that address. Try again in a minute, or find it on the map.");
     } else {
+      count(false);
       return fail(404, "Neither the Census Bureau's geocoder nor OpenStreetMap found that address. Check the street number, city and state, or find it on the map.");
     }
   }
-  if (!inUsBounds(hit.point)) return fail(404, "That address is outside the area this site covers.");
+  if (!inUsBounds(hit.point)) {
+    count(false);
+    return fail(404, "That address is outside the area this site covers.");
+  }
+  count(true, hit.precision);
 
   return NextResponse.json(
     { slug: placeSlug(hit.point), point: hit.point, matched: hit.matched, precision: hit.precision, by },

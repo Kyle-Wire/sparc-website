@@ -1,0 +1,66 @@
+{
+ "format": "sparc-home-report/1",
+ "note": "The home block of CHI reports/PHL-POC-001/home.json (PR 111), Sample A. Copied for the demo; the runner uploads each buyer\u2019s own.",
+ "home": {
+  "record_head": "b3f3ab50245221e043f6f1dcd74f52fb886b430466ee2e11c2a45fbe3d3ef91f",
+  "events": 7,
+  "report": {
+   "version": "1.0",
+   "records_sha256": "f4e3a7768548564d2bef2ccbbe55f701fcef1fc54d87b825df3b7b26da76d3f2",
+   "reason": "first report"
+  },
+  "built": [
+   {
+    "project": "shade_tree",
+    "name": "Shade tree",
+    "built_on": "2026-11-28",
+    "proof": "none"
+   }
+  ],
+  "runs": {
+   "flood": {
+    "seq": 1,
+    "at": "2026-11-23T12:00:00Z",
+    "engine": "FloodSim",
+    "commit": "0070c6c",
+    "projects": []
+   },
+   "heat": {
+    "seq": 2,
+    "at": "2026-11-23T12:00:00Z",
+    "engine": "HeatSim",
+    "commit": "4e8cd38",
+    "projects": []
+   },
+   "wind": {
+    "seq": 3,
+    "at": "2026-11-23T12:00:00Z",
+    "engine": "WindSim Layer 1",
+    "commit": "b9c1532",
+    "projects": []
+   },
+   "winter": {
+    "seq": 4,
+    "at": "2026-11-23T12:00:00Z",
+    "engine": "Sun on the 1 m block (NREL SPA)",
+    "commit": "pvlib 0.16.1",
+    "projects": []
+   }
+  },
+  "rerun_owed": {
+   "heat": [
+    "Shade tree built since the last run"
+   ]
+  },
+  "waiting_on_engine": {
+   "wind": [
+    "Shade tree: porous canopy zone; WindSim house runs take buildings only today"
+   ],
+   "fire": [
+    "Shade tree: fuel near the house"
+   ]
+  },
+  "storm_ahead": null,
+  "storms_passed": []
+ }
+}

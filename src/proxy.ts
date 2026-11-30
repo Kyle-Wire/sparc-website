@@ -1,9 +1,9 @@
-// Refresh Supabase session on every request and gate /account/* routes.
+// Next 16 "proxy" (was middleware.ts): refresh the Supabase session on every request and gate /account/* routes.
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { safeNext } from "@/lib/safe-redirect";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

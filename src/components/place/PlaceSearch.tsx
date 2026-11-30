@@ -38,11 +38,32 @@ function foundNote(a: GeocodeAnswer): string | null {
  * comes back as a block. The exact point is remembered in this browser tab
  * only; the page we navigate to carries the block.
  */
+/** The search box's own words, so a page in another language can pass its own. */
+export interface SearchWords {
+  label: string;
+  placeholder: string;
+  button: string;
+  busy: string;
+  short: string;
+  failed: string;
+  offline: string;
+}
+const EN_WORDS: SearchWords = {
+  label: "Street address, city, state",
+  placeholder: "Any address in the United States",
+  button: "Look it up",
+  busy: "Looking…",
+  short: "Type a street address with its city and state.",
+  failed: "The search did not work. Try again.",
+  offline: "The search did not work. Check your connection and try again.",
+};
+
 export function PlaceSearch({
   compact,
   bare,
   onFound,
   help,
+  words,
 }: {
   compact?: boolean;
   /** For the floating bar on the home map: the label is read by screen
@@ -53,7 +74,10 @@ export function PlaceSearch({
   onFound?: (found: FoundPlace) => void;
   /** Replaces the line under the box. */
   help?: string;
+  /** Replaces the box's own words (label, button, errors). */
+  words?: Partial<SearchWords>;
 }) {
+  const w = { ...EN_WORDS, ...words };
   const router = useRouter();
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,7 +89,7 @@ export function PlaceSearch({
     if (busy) return;
     const text = address.trim();
     if (text.length < 5) {
-      setError("Type a street address with its city and state.");
+      setError(w.short);
       return;
     }
     setBusy(true);
@@ -79,7 +103,7 @@ export function PlaceSearch({
       });
       const answer = (await res.json()) as GeocodeAnswer;
       if (!res.ok || !answer.slug || !answer.point) {
-        setError(answer.error ?? "The search did not work. Try again.");
+        setError(words ? w.failed : (answer.error ?? w.failed));
         setBusy(false);
         return;
       }
@@ -99,7 +123,7 @@ export function PlaceSearch({
       rememberPoint({ slug: answer.slug, ...answer.point, matched: answer.matched ?? "" });
       router.push(`/place/${answer.slug}` as Route);
     } catch {
-      setError("The search did not work. Check your connection and try again.");
+      setError(w.offline);
       setBusy(false);
     }
   }
@@ -107,7 +131,7 @@ export function PlaceSearch({
   return (
     <form onSubmit={onSubmit} className="place-search" data-compact={compact ? "true" : undefined} data-bare={bare ? "true" : undefined}>
       <label className={bare ? "visually-hidden" : "label"} htmlFor="place-search-input">
-        Street address, city, state
+        {w.label}
       </label>
       <div className="place-search-row">
         <input
@@ -116,14 +140,14 @@ export function PlaceSearch({
           type="text"
           name="address"
           autoComplete="street-address"
-          placeholder="Any address in the United States"
+          placeholder={w.placeholder}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           aria-describedby="place-search-help"
           aria-invalid={error ? true : undefined}
         />
         <button className="btn btn-accent" type="submit" disabled={busy}>
-          {busy ? "Looking…" : "Look it up"} <span className="arrow">→</span>
+          {busy ? w.busy : w.button} <span className="arrow">→</span>
         </button>
       </div>
       {(!bare || error || note) && (

@@ -8,6 +8,11 @@ import { stepsFor } from "@/lib/house/progress";
 import { EMPTY_PROFILE } from "@/lib/house/profile";
 import { SAMPLE_A } from "@/lib/example/sample-a";
 import { DemoShell } from "./DemoShell";
+import { ShareForm } from "@/components/share/ShareForm";
+import { ShareList } from "@/components/share/ShareList";
+import { SAMPLE_SHARES } from "@/lib/share/sample";
+import { SITE_URL } from "@/lib/brand";
+import "@/components/share/share.css";
 
 export const metadata: Metadata = withPage("/example/account", {
   title: "Your account after you buy: a sample house",
@@ -31,6 +36,37 @@ export default async function DemoAccount({ searchParams }: { searchParams: Prom
       </DemoShell>
     );
   }
+  if (view === "share") {
+    const now = new Date();
+    return (
+      <DemoShell active="share">
+        <div className="hx">
+          <div>
+            <h2 style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em", margin: 0 }}>Share your report</h2>
+            <p style={{ color: "var(--ink-2)", marginTop: 8, maxWidth: "64ch", lineHeight: 1.6 }}>
+              Send a view-only link to your partner, your agent or your insurer. They don’t need an account. Each link opens a one-page
+              summary, and the full report only if you say so. You choose how long it works, and you can turn it off at any time.
+            </p>
+          </div>
+          <div className="sh-grid">
+            <div className="hx-card">
+              <div className="kicker">Make a link</div>
+              <ShareForm action={null} showHouseDefault={false} demo />
+            </div>
+            <div className="hx-card">
+              <div className="kicker">Your links · an example</div>
+              <ShareList
+                now={now}
+                address="the sample house"
+                highlight={SAMPLE_SHARES(now)[0].id}
+                items={SAMPLE_SHARES(now).map((row) => ({ row, url: `${SITE_URL}/example/shared`, previewHref: "/example/shared", offAction: null }))}
+              />
+            </div>
+          </div>
+        </div>
+      </DemoShell>
+    );
+  }
   if (view === "profile") {
     return (
       <DemoShell active="profile">
@@ -50,7 +86,9 @@ export default async function DemoAccount({ searchParams }: { searchParams: Prom
         house={SAMPLE_HOUSE}
         hello="Good evening, Jordan. Here is how your house handles weather."
         kicker={`${SAMPLE_A.name} · your SPARC Labs Field Kit · report v${SAMPLE_HOUSE.report}`}
-        labHref="/example/account/lab"
+        labHref="/example/account/playground"
+        playgroundHref="/example/account/playground"
+        liveHref="/example/account/live"
         downloads={[
           { label: "House report, 21 pages (PDF)", href: SAMPLE_A.pdf },
           { label: "The block in 3D, every layer", href: "/example" },

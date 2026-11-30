@@ -39,14 +39,25 @@
  *   - Refunds (docs.stripe.com/api/events/types, …/api/charges/object):
  *     charge.refunded fires on full and partial refunds; the charge carries
  *     payment_intent, amount_refunded and refunded (true only when full).
+ *   - Disputes (docs.stripe.com/api/events/types, …/api/disputes/object):
+ *     charge.dispute.created | updated | closed | funds_withdrawn |
+ *     funds_reinstated, whose object carries payment_intent and status
+ *     (warning_needs_response, needs_response, under_review, won, lost, …).
+ *   - Search (docs.stripe.com/search): GET /v1/payment_intents/search and
+ *     /v1/customers/search with query=metadata['order_id']:'…'; results can
+ *     lag writes by about a minute, so a search is a second guard after the
+ *     idempotency key, not the only one.
+ *   - POST /v1/checkout/sessions/{id}/expire closes an open session; DELETE
+ *     /v1/customers/{id} deletes a customer and its saved cards; POST
+ *     /v1/refunds with payment_intent (and amount for a partial refund).
  *
  * Plain fetch, no SDK, so a test can point it at a local stand-in
  * (STRIPE_API_BASE, honoured for localhost only).
  */
 
 import crypto from "node:crypto";
-import type { ChargeRequest, ChargeResult, CheckoutRequest, PayLinkRequest, PaymentEvent, PaymentProvider } from "./provider";
-import { REPORT } from "./catalog";
+import type { ChargeRequest, ChargeResult, CheckoutRequest, PaidPayment, PayLinkRequest, PaymentEvent, PaymentProvider } from "./provider";
+import { REPORT, RUSH, formatPrice } from "./catalog";
 
 const API = "https://api.stripe.com";
 export const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -57,6 +68,8 @@ export interface StripeEnv {
   STRIPE_WEBHOOK_SECRET?: string;
   /** The house report's Price id (price_…). Its amount must equal the catalogue's. */
   STRIPE_PRICE_REPORT?: string;
+  /** The rush fee's Price id (price_…), for rush orders. Its amount must equal RUSH.priceCents. */
+  STRIPE_PRICE_RUSH?: string;
   /** Local stand-in for tests only. Ignored unless it is a localhost URL. */
   STRIPE_API_BASE?: string;
 }
@@ -170,10 +183,11 @@ export function parseEvent(rawBody: string): PaymentEvent | null {
     };
   }
   if (e.type === "charge.refunded") {
-    // Only a full refund closes the order. A partial one is left for a person.
+    // A full refund closes the order. A partial one is recorded (the running
+    // total in amount_refunded) and the order stays delivered.
     return {
       ...base,
-      kind: o.refunded === true ? "order_refunded" : "other",
+      kind: o.refunded === true ? "order_refunded" : "partial_refund",
       orderId: str(meta.order_id),
       userId: null,
       productId: null,
@@ -184,13 +198,32 @@ export function parseEvent(rawBody: string): PaymentEvent | null {
       receiptUrl: str(o.receipt_url),
     };
   }
+  if (e.type.startsWith("charge.dispute.")) {
+    // Not an order move: the order is flagged and a person answers it in the
+    // Dashboard. Matched on the payment; disputes carry none of our metadata.
+    const state = e.type === "charge.dispute.funds_withdrawn" ? "funds_withdrawn"
+      : e.type === "charge.dispute.funds_reinstated" ? "funds_reinstated"
+      : str(o.status) ?? "needs_response";
+    return {
+      ...base,
+      kind: "dispute",
+      orderId: null,
+      userId: null,
+      productId: null,
+      providerOrderId: idOf(o.payment_intent) ?? "",
+      providerOrderNumber: str(o.id),
+      amountCents: typeof o.amount === "number" ? o.amount : null,
+      currency: str(o.currency)?.toUpperCase() ?? null,
+      error: state,
+    };
+  }
   return { ...base, ...none };
 }
 
 const tags = (orderId: string, userId: string, extra: Record<string, string> = {}) => ({ order_id: orderId, user_id: userId, product: REPORT.id, ...extra });
 
 /** The Checkout Session that saves the card at order. Exported for the test. */
-export function setupSessionBody(req: CheckoutRequest, customerId: string): Record<string, unknown> {
+export function setupSessionBody(req: CheckoutRequest, customerId: string, nowSec: number = Math.floor(Date.now() / 1000)): Record<string, unknown> {
   return {
     mode: "setup",
     currency: REPORT.currency.toLowerCase(),
@@ -206,17 +239,26 @@ export function setupSessionBody(req: CheckoutRequest, customerId: string): Reco
     // The SetupIntent carries the order too, so the Dashboard and Radar see it.
     setup_intent_data: { description: `${REPORT.name}: card saved, charged on delivery`, metadata: tags(req.orderId, req.userId) },
     // The buyer agrees to the later charge on the page where they save the card.
-    custom_text: { submit: { message: chargeAgreement() } },
+    custom_text: { submit: { message: chargeAgreement(req.rush === true) } },
+    // The card page holds a place in the week for an hour (claim_report_capacity,
+    // migration 0022), so it closes then. A later visit starts a new order.
+    expires_at: nowSec + SETUP_TTL_SEC,
     success_url: req.successUrl,
     cancel_url: req.cancelUrl,
   };
 }
 
 /** The words on the setup page above the Save button: what we charge, when, and when we don't. */
-export function chargeAgreement(): string {
-  const price = `$${(REPORT.priceCents / 100).toFixed(REPORT.priceCents % 100 ? 2 : 0)}`;
+export function chargeAgreement(rush = false): string {
+  const price = formatPrice(REPORT.priceCents);
+  if (rush) {
+    return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus the ${formatPrice(RUSH.priceCents)} rush fee, plus any sales tax. If the report is late for the rush date, the rush fee is not charged. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
+  }
   return `Nothing is charged today. When your report is ready, SPARC Labs charges this card once: ${price} plus any sales tax. If we cannot model your house, or you cancel first, nothing is charged and the card is removed.`;
 }
+
+/** How long the card page stays open: an hour, which is how long it holds a place in the week. */
+export const SETUP_TTL_SEC = 60 * 60;
 
 /** How long a pay link stays open. Stripe allows 30 minutes to 24 hours. */
 export const PAY_LINK_TTL_SEC = 60 * 60;
@@ -231,7 +273,11 @@ export function payLinkBody(req: PayLinkRequest, env: StripeEnv, nowSec: number 
     // that window short; a later click makes a fresh link.
     expires_at: nowSec + PAY_LINK_TTL_SEC,
     customer: req.customerId,
-    line_items: [{ price: env.STRIPE_PRICE_REPORT, quantity: 1 }],
+    line_items: [
+      { price: env.STRIPE_PRICE_REPORT, quantity: 1 },
+      // A rush delivered on time owes its fee; one we were late on does not (RUSH in catalog.ts).
+      ...(req.rushFeeCents && req.rushFeeCents > 0 && env.STRIPE_PRICE_RUSH ? [{ price: env.STRIPE_PRICE_RUSH, quantity: 1 }] : []),
+    ],
     client_reference_id: req.orderId,
     metadata: t,
     payment_intent_data: { metadata: t },
@@ -243,6 +289,12 @@ export function payLinkBody(req: PayLinkRequest, env: StripeEnv, nowSec: number 
   };
 }
 
+/** The search query for this order's payments or customer. Order ids are uuids, so no quoting is needed beyond the check. */
+export function orderQuery(orderId: string, extra = ""): string {
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) throw new Error(`Not an order id: ${orderId}`);
+  return `metadata['order_id']:'${orderId}'${extra}`;
+}
+
 interface StripeError {
   error?: { message?: string; code?: string; decline_code?: string; payment_intent?: { id?: string; status?: string } };
 }
@@ -250,7 +302,7 @@ interface StripeError {
 export function stripe(env: StripeEnv): PaymentProvider {
   const testMode = isTestKey(env.STRIPE_SECRET_KEY);
 
-  async function call<T>(method: "GET" | "POST", path: string, body?: Record<string, unknown>, idempotencyKey?: string): Promise<{ status: number; json: T & StripeError }> {
+  async function call<T>(method: "GET" | "POST" | "DELETE", path: string, body?: Record<string, unknown>, idempotencyKey?: string): Promise<{ status: number; json: T & StripeError }> {
     if (!env.STRIPE_SECRET_KEY) throw new Error("Stripe is not configured (secret key).");
     const qs = method === "GET" && body ? `?${formEncode(body).join("&")}` : "";
     const res = await fetch(`${apiBase(env)}${path}${qs}`, {
@@ -266,10 +318,29 @@ export function stripe(env: StripeEnv): PaymentProvider {
     const json = ((await res.json().catch(() => ({}))) ?? {}) as T & StripeError;
     return { status: res.status, json };
   }
-  async function must<T>(method: "GET" | "POST", path: string, body?: Record<string, unknown>, key?: string): Promise<T> {
+  async function must<T>(method: "GET" | "POST" | "DELETE", path: string, body?: Record<string, unknown>, key?: string): Promise<T> {
     const r = await call<T>(method, path, body, key);
     if (r.status >= 400) throw new Error(`Stripe ${method} ${path} failed: HTTP ${r.status} ${r.json.error?.message ?? ""}`.trim());
     return r.json;
+  }
+
+  async function findPaidPayment(orderId: string): Promise<PaidPayment | null> {
+    const r = await call<{ data?: { id?: string; status?: string; amount_received?: number; amount?: number; currency?: string; latest_charge?: { receipt_url?: string } | string }[] }>(
+      "GET", "/v1/payment_intents/search", { query: orderQuery(orderId, " AND status:'succeeded'"), limit: 10, expand: ["data.latest_charge"] });
+    if (r.status >= 400 || !Array.isArray(r.json.data)) {
+      console.warn(`[stripe] payment search failed (HTTP ${r.status}); relying on the idempotency key.`);
+      return null;
+    }
+    const pi = r.json.data.find((x) => x.status === "succeeded" && x.id);
+    if (!pi?.id) return null;
+    const ch = pi.latest_charge;
+    return {
+      paymentId: pi.id,
+      amountCents: pi.amount_received ?? pi.amount ?? 0,
+      currency: (pi.currency ?? REPORT.currency).toUpperCase(),
+      receiptUrl: ch && typeof ch === "object" ? ch.receipt_url ?? null : null,
+      count: r.json.data.filter((x) => x.status === "succeeded").length,
+    };
   }
 
   return {
@@ -287,18 +358,72 @@ export function stripe(env: StripeEnv): PaymentProvider {
 
     async createPayLink(req) {
       if (!env.STRIPE_PRICE_REPORT) throw new Error("Stripe is not configured (report price).");
-      const s = await must<{ url?: string }>("POST", "/v1/checkout/sessions", payLinkBody(req, env));
-      if (!s.url) throw new Error("Stripe returned no checkout URL.");
-      return s.url;
+      const s = await must<{ id?: string; url?: string }>("POST", "/v1/checkout/sessions", payLinkBody(req, env));
+      if (!s.url || !s.id) throw new Error("Stripe returned no checkout URL.");
+      return { url: s.url, sessionId: s.id };
+    },
+
+    async expireSession(sessionId) {
+      const r = await call<{ status?: string }>("POST", `/v1/checkout/sessions/${encodeURIComponent(sessionId)}/expire`, {});
+      if (r.status < 400) return "expired";
+      // Already paid or already expired: Stripe refuses to expire it. Say which.
+      const s = await must<{ status?: string; payment_status?: string }>("GET", `/v1/checkout/sessions/${encodeURIComponent(sessionId)}`);
+      return s.status === "complete" ? "complete" : "expired";
+    },
+
+    findPaidPayment,
+
+    async deleteCustomer(customerId, orderId) {
+      let id = customerId;
+      if (!id && orderId) {
+        const r = await must<{ data?: { id?: string }[] }>("GET", "/v1/customers/search", { query: orderQuery(orderId), limit: 1 });
+        id = r.data?.[0]?.id ?? null;
+      }
+      if (!id) return false;
+      const r = await call("DELETE", `/v1/customers/${encodeURIComponent(id)}`);
+      if (r.status === 404) return false;
+      if (r.status >= 400) throw new Error(`Stripe DELETE customer failed: HTTP ${r.status} ${r.json.error?.message ?? ""}`.trim());
+      return true;
+    },
+
+    async refund(req) {
+      const r = await must<{ id?: string; status?: string; amount?: number }>("POST", "/v1/refunds", {
+        payment_intent: req.paymentId,
+        amount: req.amountCents ?? undefined,
+        reason: "requested_by_customer",
+        metadata: { order_id: req.orderId, product: REPORT.id, why: req.reason.slice(0, 450) },
+      },
+      // The same order and the same refund number never refund twice.
+      `refund-${req.orderId}-${req.seq}-${req.amountCents ?? "full"}`);
+      if (!r.id) throw new Error("Stripe returned no refund id.");
+      return { refundId: r.id, status: r.status ?? "unknown", amountCents: r.amount ?? req.amountCents ?? 0 };
     },
 
     async chargeSavedCard(req: ChargeRequest): Promise<ChargeResult> {
       if (!env.STRIPE_PRICE_REPORT) throw new Error("Stripe is not configured (report price).");
+      // Back-end review W5: before charging, ask Stripe whether this order is
+      // already paid (a pay link the buyer used, or a charge whose answer was
+      // lost in a crash, under an older attempt number or a pruned key). If so,
+      // record that payment rather than take a second one.
+      const already = await findPaidPayment(req.orderId);
+      if (already) {
+        return { ok: true, paymentId: already.paymentId, amountCents: already.amountCents, taxCents: Math.max(0, already.amountCents - REPORT.priceCents - Math.max(0, req.rushFeeCents ?? 0)), currency: already.currency, receiptUrl: already.receiptUrl, testMode, alreadyPaid: true };
+      }
       // The price as Stripe holds it must be the price the buyer was shown.
       const price = await must<{ unit_amount?: number; currency?: string; product?: { tax_code?: string | { id?: string } | null } }>(
         "GET", `/v1/prices/${encodeURIComponent(env.STRIPE_PRICE_REPORT)}`, { expand: ["product"] });
       if (price.unit_amount !== REPORT.priceCents || price.currency?.toUpperCase() !== REPORT.currency) {
         throw new Error(`STRIPE_PRICE_REPORT is ${price.unit_amount} ${price.currency}; the catalogue says ${REPORT.priceCents} ${REPORT.currency}. Fix one before charging.`);
+      }
+      // A rush fee, when owed, is a second line checked against Stripe the same way.
+      const rushFee = req.rushFeeCents ?? 0;
+      if (rushFee > 0) {
+        if (rushFee !== RUSH.priceCents) throw new Error(`Rush fee ${rushFee} is not the catalogue's ${RUSH.priceCents}.`);
+        if (!env.STRIPE_PRICE_RUSH) throw new Error("Stripe is not configured (rush price): set STRIPE_PRICE_RUSH, or deliver without the fee.");
+        const rp = await must<{ unit_amount?: number; currency?: string }>("GET", `/v1/prices/${encodeURIComponent(env.STRIPE_PRICE_RUSH)}`);
+        if (rp.unit_amount !== RUSH.priceCents || rp.currency?.toUpperCase() !== REPORT.currency) {
+          throw new Error(`STRIPE_PRICE_RUSH is ${rp.unit_amount} ${rp.currency}; the catalogue says ${RUSH.priceCents} ${REPORT.currency}. Fix one before charging.`);
+        }
       }
       const setup = await must<{ payment_method?: unknown; status?: string }>("GET", `/v1/setup_intents/${encodeURIComponent(req.setupId)}`);
       const pm = idOf(setup.payment_method);
@@ -313,7 +438,10 @@ export function stripe(env: StripeEnv): PaymentProvider {
 
       const calc = await must<{ id: string; amount_total: number; tax_amount_exclusive?: number }>("POST", "/v1/tax/calculations", {
         currency: REPORT.currency.toLowerCase(),
-        line_items: [{ amount: REPORT.priceCents, reference: REPORT.id, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }],
+        line_items: [
+          { amount: REPORT.priceCents, reference: REPORT.id, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined },
+          ...(rushFee > 0 ? [{ amount: rushFee, reference: RUSH.reference, tax_behavior: "exclusive", tax_code: idOf(price.product?.tax_code) ?? undefined }] : []),
+        ],
         customer_details: {
           address: { line1: addr.line1, line2: addr.line2, city: addr.city, state: addr.state, postal_code: addr.postal_code, country: addr.country },
           address_source: "billing",
@@ -348,7 +476,7 @@ export function stripe(env: StripeEnv): PaymentProvider {
           ok: true,
           paymentId: r.json.id,
           amountCents: r.json.amount ?? calc.amount_total,
-          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents,
+          taxCents: calc.tax_amount_exclusive ?? calc.amount_total - REPORT.priceCents - rushFee,
           currency: (r.json.currency ?? REPORT.currency).toUpperCase(),
           receiptUrl: ch && typeof ch === "object" ? ch.receipt_url ?? null : null,
           testMode,

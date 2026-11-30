@@ -97,7 +97,7 @@ stays switched off. Lemon Squeezy stops processing payments on 31 March 2027.
 
 ## Account portal
 
-`/account` (gated by middleware): overview, subscription, seats, downloads & licenses,
+`/account` (gated by src/proxy.ts): overview, subscription, seats, downloads & licenses,
 BYOK API keys, usage, devices, settings.
 
 ## Deploy

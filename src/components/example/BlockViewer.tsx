@@ -553,6 +553,7 @@ export function BlockViewer() {
       </div>
       <div className="bv-grid">
         <div className="bv-stage" ref={stageRef}>
+          <p className="visually-hidden">The block in 3D. What the selected layer shows is read out in the panel beside it, and every finding is in the report below.</p>
           <div className="bv-tags" ref={tagsRef} aria-hidden="true" />
           {state !== "ready" && (
             <div className="bv-wait">{state === "error" ? "The 3D block could not load here. The report below has every finding." : "Loading the block…"}</div>
@@ -564,7 +565,7 @@ export function BlockViewer() {
           </div>
           <div className="bv-hint" aria-hidden="true">Tap or hover to read a spot · Ctrl + scroll or + to zoom</div>
         </div>
-        <aside className="bv-side" aria-live="polite">
+        <div className="bv-side" aria-live="polite" role="region" aria-label="Reading of the selected layer">
           {layer === "street" && (
             <div className="bv-chips" role="group" aria-label="Storm">
               {STORM_NAMES.map((s, i) => (
@@ -604,7 +605,7 @@ export function BlockViewer() {
               <div className="bv-rn">Point at the map to read a spot.</div>
             )}
           </div>
-        </aside>
+        </div>
       </div>
     </div>
   );

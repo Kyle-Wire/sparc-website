@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Heading, Text } from "@react-email/components";
 import { Layout } from "./_components/Layout";
+import { BrandButton } from "./_components/Button";
 import { color } from "./_components/tokens";
 import { COMPANY } from "@/lib/brand";
 
@@ -16,6 +17,8 @@ export interface ReportFeedbackProps {
   firstName?: string;
   /** "November 30" */
   deliveredOn: string;
+  /** The survey link (src/lib/survey/link.ts). Without one, the email asks for a reply only. */
+  surveyUrl?: string;
 }
 
 export const subject = () => `${COMPANY}: was your house report useful?`;
@@ -27,7 +30,7 @@ const QUESTIONS = [
   "Who else should have one?",
 ];
 
-export default function ReportFeedback({ firstName, deliveredOn }: ReportFeedbackProps) {
+export default function ReportFeedback({ firstName, deliveredOn, surveyUrl }: ReportFeedbackProps) {
   return (
     <Layout preview="Four short questions. Answer as briefly as you like, or not at all.">
       <Heading as="h1" style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-0.02em", margin: "4px 0 14px", color: color.ink }}>
@@ -36,8 +39,16 @@ export default function ReportFeedback({ firstName, deliveredOn }: ReportFeedbac
       <Text style={{ margin: "0 0 14px" }}>{firstName ? `Hi ${firstName},` : "Hello,"}</Text>
       <Text style={{ margin: "0 0 14px" }}>
         You got your house report on {deliveredOn}. We are a small company and we would like to know honestly how it
-        went, good or bad. Four questions; answer as briefly as you like by replying to this email:
+        went, good or bad. {surveyUrl
+          ? "The quickest way is a short form (about four minutes, only the first question is needed):"
+          : "Four questions; answer as briefly as you like by replying to this email:"}
       </Text>
+      {surveyUrl && (
+        <>
+          <BrandButton href={surveyUrl}>Tell us how it went</BrandButton>
+          <Text style={{ margin: "14px 0 14px" }}>Or just reply to this email with any of these:</Text>
+        </>
+      )}
       {QUESTIONS.map((q, i) => (
         <Text key={q} style={{ margin: "0 0 6px", paddingLeft: 4 }}>
           {i + 1}. {q}

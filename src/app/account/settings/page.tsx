@@ -3,7 +3,14 @@ import { EMAIL_PRIMARY } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
+const CLOSE_MESSAGES: Record<string, string> = {
+  confirm: "Type the word delete in the box to confirm.",
+  "open-orders": "You have a report order under way. Cancel it from Reports, or wait until it is delivered, then delete the account.",
+  error: "We could not close the account just now. Nothing was charged; write to us and we will finish it.",
+};
+
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ close?: string }> }) {
+  const close = (await searchParams).close;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -33,14 +40,22 @@ export default async function SettingsPage() {
         <div className="row" style={{ marginTop: 16, justifyContent: "flex-end" }}><button type="submit" className="btn btn-primary">Save</button></div>
       </form>
 
-      <div className="card" style={{ padding: 24 }}>
+      <form className="card" style={{ padding: 24 }} action="/api/account/delete" method="post">
         <div className="kicker">danger zone</div>
         <h2 style={{ fontSize: 20, fontWeight: 700, margin: "8px 0 6px" }}>Delete account</h2>
-        <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.55, margin: "0 0 14px" }}>
-          Permanently delete your SPARC Labs account and all associated data. Active subscriptions must be cancelled first.
+        {close ? <p role="alert" style={{ color: "var(--accent)", fontSize: 14, margin: "0 0 10px" }}>{CLOSE_MESSAGES[close] ?? CLOSE_MESSAGES.error}</p> : null}
+        <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.55, margin: "0 0 10px" }}>
+          This deletes your login, your settings and any order that was never paid for. An order still being made has to be cancelled or finished first.
         </p>
-        <a href={`mailto:${EMAIL_PRIMARY}?subject=Delete%20my%20account`} className="btn">Request deletion</a>
-      </div>
+        <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.55, margin: "0 0 14px" }}>
+          A report you paid for stays on our books as a payment record (amount, tax, date), because the law and refunds need it. Its address and report files are erased 120 days after you paid. Questions: <a href={`mailto:${EMAIL_PRIMARY}?subject=Delete%20my%20account`}>{EMAIL_PRIMARY}</a>.
+        </p>
+        <label className="label" htmlFor="ac-close-confirm">Type &ldquo;delete&rdquo; to confirm</label>
+        <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
+          <input id="ac-close-confirm" className="input" name="confirm" autoComplete="off" required style={{ maxWidth: 220 }} />
+          <button type="submit" className="btn">Delete my account</button>
+        </div>
+      </form>
     </div>
   );
 }

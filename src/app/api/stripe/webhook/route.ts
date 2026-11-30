@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { paymentProvider } from "@/lib/payments";
 import { decide } from "@/lib/payments/webhook";
 import { notifyDispute, notifyReportEvent } from "@/lib/payments/notify";
+import { opsAlert, outcomeNeedsPerson } from "@/lib/ops/alert";
 
 export const runtime = "nodejs";
 
@@ -10,24 +11,19 @@ export const runtime = "nodejs";
 //   https://sparclabs.co/api/stripe/webhook
 // Events: checkout.session.completed (the card saved at order),
 // payment_intent.succeeded (the charge on delivery, or the buyer paying from
-// their account), payment_intent.payment_failed, charge.refunded, and
-// charge.dispute.created (an alert to the inbox, nothing moves). The
-// signature is checked over the raw body; the event goes through
-// src/lib/payments/webhook.ts and apply_payment_event (migration 0008), which
-// applies each event once however often Stripe resends it.
+// their account), payment_intent.payment_failed, charge.refunded (full or
+// partial), and the disputes: charge.dispute.created, .updated, .closed,
+// .funds_withdrawn, .funds_reinstated. The signature is checked over the raw
+// body; the event goes through src/lib/payments/webhook.ts and
+// apply_payment_event (migrations 0008, 0022), which applies each event once
+// however often Stripe resends it. Anything a person must look at (review,
+// an unknown order, a dispute, a failure on our side) also sends one ops alert
+// (src/lib/ops/alert.ts).
 export async function POST(req: NextRequest) {
   const raw = await req.text();
   const provider = paymentProvider();
   const event = provider.verifyAndParse(raw, req.headers);
   if (!event) return NextResponse.json({ error: "invalid signature" }, { status: 400 });
-
-  if (event.eventName === "charge.dispute.created") {
-    // Not an order move: tell a person, who answers it in the Dashboard.
-    const d = disputeOf(raw);
-    if (d) await notifyDispute({ ...d, testMode: event.testMode }).catch((e) => console.warn("[payments] dispute notify failed:", e));
-    console.info(`[payments] ${event.eventName} ${event.eventKey} -> dispute_noted`);
-    return NextResponse.json({ received: true, outcome: "dispute_noted" }, { status: 200 });
-  }
 
   const admin = createSupabaseAdminClient();
   const d = await decide(event, provider, async ({ provider: p, event: e }) => {
@@ -53,6 +49,24 @@ export async function POST(req: NextRequest) {
   });
 
   console.info(`[payments] ${event.eventName} ${event.eventKey} order=${event.orderId ?? "?"} -> ${d.outcome}`);
+  if (event.eventName === "charge.dispute.created" && d.outcome !== "duplicate") {
+    // The inbox hears at once, with the evidence deadline.
+    const dd = disputeOf(raw);
+    if (dd) await notifyDispute({ ...dd, testMode: event.testMode }).catch((e) => console.warn("[payments] dispute notify failed:", e));
+  }
+  if (outcomeNeedsPerson(d.outcome)) {
+    await opsAlert({
+      key: `webhook:${d.outcome}:${event.orderId ?? event.providerOrderId ?? event.eventKey}`,
+      subject: `Stripe ${event.eventName}: ${d.outcome}${event.testMode ? " (test)" : ""}`,
+      lines: [
+        `Event: ${event.eventName} ${event.eventKey}`,
+        `Order: ${event.orderId ?? "(matched on the payment)"}`,
+        event.providerOrderId ? `Payment: ${event.providerOrderId}` : null,
+        `Outcome: ${d.outcome}`,
+        d.outcome === "apply_failed" ? "The database did not answer; Stripe will retry. Check Supabase." : "Look at the order: npx tsx scripts/report-order.ts show <order> (needs_review says why).",
+      ],
+    }, { admin: d.outcome === "apply_failed" ? null : admin });
+  }
   if (d.notify) {
     const orderId = event.orderId ?? (await orderForPayment(admin, event.providerOrderId));
     // Never fail the webhook on an email: the order has already moved.

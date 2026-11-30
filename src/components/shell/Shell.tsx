@@ -48,10 +48,20 @@ function LogoLockup({ height = 56 }: { height?: number }) {
   );
 }
 
-export function Nav({ active }: { active?: NavKey }) {
+// The language link (29 Nov 2026): Spanish has its own landing page and sample report at /es. The link is written in
+// the language it leads to, with lang and hrefLang, so a screen reader says it in the right voice (WCAG 3.1.2).
+function LanguageLink({ lang }: { lang: "en" | "es" }) {
+  return lang === "es" ? (
+    <Link href="/" lang="en" hrefLang="en" className="lang-link">English</Link>
+  ) : (
+    <Link href={"/es" as Route} lang="es" hrefLang="es" className="lang-link">Español</Link>
+  );
+}
+
+export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "es" }) {
   return (
     <header className="nav">
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{lang === "es" ? "Saltar al contenido" : "Skip to content"}</a>
       <div className="nav-inner">
         <Link className="nav-logo" href="/" aria-label={`${COMPANY} — home`}>
           <span className="hide-mobile"><LogoLockup height={56} /></span>
@@ -71,9 +81,11 @@ export function Nav({ active }: { active?: NavKey }) {
           ))}
         </nav>
         <div className="nav-cta hide-tablet">
+          <LanguageLink lang={lang} />
           <NavUserStatus />
         </div>
         <div className="nav-cta show-tablet" style={{ marginLeft: "auto" }}>
+          <LanguageLink lang={lang} />
           <MobileNav links={DRAWER_TOP} groups={[{ head: "Models", links: DRAWER_MODELS }]} extraLinks={DRAWER_BOTTOM} />
         </div>
       </div>
@@ -82,7 +94,7 @@ export function Nav({ active }: { active?: NavKey }) {
   );
 }
 
-export function Footer() {
+export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
   return (
     <footer aria-label="Site footer">
       <div className="wrap">
@@ -110,6 +122,11 @@ export function Footer() {
             <Link href="/faq">Questions</Link>
             <Link href="/next-steps">After your report</Link>
             <Link href="/partners">For agents and inspectors</Link>
+            {lang === "es" ? (
+              <Link href="/" lang="en" hrefLang="en">English</Link>
+            ) : (
+              <Link href={"/es" as Route} lang="es" hrefLang="es">En español</Link>
+            )}
           </div>
           <div>
             <h2 className="foot-h">Company</h2>

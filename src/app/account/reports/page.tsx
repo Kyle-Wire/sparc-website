@@ -99,9 +99,9 @@ const date = (iso: string | null) =>
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ordered?: string; paying?: string; error?: string; cancelled?: string }>;
+  searchParams: Promise<{ ordered?: string; paying?: string; error?: string; cancelled?: string; partner_off?: string }>;
 }) {
-  const { ordered, paying, error: payError, cancelled } = await searchParams;
+  const { ordered, paying, error: payError, cancelled, partner_off: partnerOff } = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -119,6 +119,22 @@ export default async function ReportsPage({
     orders = (data ?? []).filter((o: Order) => o.status !== "abandoned" && (o.status !== "awaiting_card" || o.id === ordered));
   } catch {
     failed = true;
+  }
+
+  // Orders whose buyer ticked "tell the professional when my report is ready"
+  // (migration 0016). Read on its own so a missing column never hides orders.
+  let sharing = new Set<string>();
+  if (orders.length) {
+    try {
+      const { data } = await supabase
+        .from("report_orders")
+        .select("id")
+        .eq("share_status_with_partner", true)
+        .in("id", orders.map((o) => o.id));
+      sharing = new Set(((data ?? []) as { id: string }[]).map((x) => x.id));
+    } catch {
+      /* nothing to turn off */
+    }
   }
 
   // Which delivered orders have the offline atlas yet (one listing of the
@@ -166,6 +182,16 @@ export default async function ReportsPage({
           <p className="journey-error" role="alert">
             This order can no longer be cancelled here, because the report is finished or being charged. Reply to your
             order email and a person will sort it out with you.
+          </p>
+        )}
+        {payError === "partner-off" && (
+          <p className="journey-error" role="alert">
+            That did not save just now. Please try again in a minute, or reply to your order email and we will turn it off.
+          </p>
+        )}
+        {partnerOff && (
+          <p className="order-done" role="status">
+            Done. The professional who suggested us is no longer told about this report.
           </p>
         )}
         {cancelled && (
@@ -287,6 +313,18 @@ export default async function ReportsPage({
                 <Link className="btn btn-sm" href={`/account/house/${o.id}/share` as Route}>
                   Share
                 </Link>
+              )}
+              {sharing.has(o.id) && (
+                <details className="order-cancel">
+                  <summary>Stop telling the professional who suggested us</summary>
+                  <form method="post" action={`/api/reports/${o.id}/partner-off`}>
+                    <p className="order-note">
+                      You asked us to tell them your first name and the day your report is ready, nothing more. This
+                      turns that off for this report.
+                    </p>
+                    <button type="submit" className="btn btn-sm">Turn it off</button>
+                  </form>
+                </details>
               )}
               {mayCancel(o.status) && (
                 <details className="order-cancel">

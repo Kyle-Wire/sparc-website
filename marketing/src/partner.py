@@ -67,7 +67,7 @@ h1{{font-size:32pt;line-height:1.02;letter-spacing:-.02em}}
 <h2>Start free: look up your block.</h2>
 <p>Scan the code or type the address below. The block record is free for any address and needs no account. If you want the full house report, you order it yourself, and you pay only when it is ready.</p>
 <p class="url mono">{link}</p></div></div>
-<p class="foot">Whoever gave you this page is not paid by SPARC Labs: we pay no referral fees, gifts or credits to anyone, and no one can change what a report finds. A SPARC Labs Field Kit report is an environmental screening. It is not a home inspection, an appraisal, an elevation certificate, a flood determination or an insurance quote. SPARC Labs LLC · Philadelphia, PA · sparclabs.co</p>
+<p class="foot">The report is optional. Whoever gave you this page is not paid by SPARC Labs: nobody is paid for recommending us, and no one can change what a report finds. It is a screening report on flood, heat, ground movement and wind around the house, made from public data and computer models. Nobody visits the house. It is an estimate with stated limits, not a home inspection, an appraisal, an elevation certificate, a flood zone determination or an insurance quote. SPARC Labs LLC · Philadelphia, PA · sparclabs.co</p>
 </div></body></html>"""
 
 

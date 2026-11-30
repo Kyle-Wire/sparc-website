@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
-import { todayEastern } from "@/lib/payments/turnaround";
-import { firstName, visitSeries, type PartnerKind } from "@/lib/partners/rules";
+import { firstName, type PartnerKind } from "@/lib/partners/rules";
 import { PartnerDashboard } from "@/components/partners/PartnerDashboard";
 import "@/styles/partners.css";
 
@@ -11,9 +10,10 @@ export const dynamic = "force-dynamic";
 
 // A partner's own page (migration 0016, docs/partners.md). Found by the
 // signed-in account's email; the first visit ties the partner row to the
-// account. Shows only what /partners promises: visits by day, a count of
-// delivered reports, and, for clients who ticked the box, the day their report
-// was ready. Never an address, a name, a finding, or a cancellation.
+// account. Shows only what /partners promises: the link, and, for clients who
+// ticked the box (and have not turned it off), a first name and the day their
+// report was ready. No counts or charts (legal/research2 C2, P3). Visits are
+// still counted for Kyle's own stats (scripts/partners.ts), never shown here.
 
 interface PartnerRow {
   id: string;
@@ -32,8 +32,6 @@ export default async function PartnerAccountPage() {
   if (!user || !user.email) return null;
 
   let partner: PartnerRow | null = null;
-  let visits: { day: string; visits: number }[] = [];
-  let delivered = 0;
   let ready: { name: string; at: string }[] = [];
   try {
     const admin = createSupabaseAdminClient();
@@ -48,21 +46,14 @@ export default async function PartnerAccountPage() {
       await admin.from("partners").update({ user_id: user.id, updated_at: new Date().toISOString() }).eq("id", partner.id);
     }
     if (partner && partner.status !== "applied") {
-      const since = visitSeries([], todayEastern(), 30)[0].day;
-      const [v, d, r] = await Promise.all([
-        admin.from("partner_visits").select("day, visits").eq("partner_id", partner.id).gte("day", since),
-        admin.from("report_orders").select("id", { count: "exact", head: true }).eq("partner_id", partner.id).eq("status", "delivered"),
-        admin
-          .from("report_orders")
-          .select("delivered_at, user_id")
-          .eq("partner_id", partner.id)
-          .eq("share_status_with_partner", true)
-          .eq("status", "delivered")
-          .order("delivered_at", { ascending: false })
-          .limit(50),
-      ]);
-      visits = (v.data ?? []) as { day: string; visits: number }[];
-      delivered = d.count ?? 0;
+      const r = await admin
+        .from("report_orders")
+        .select("delivered_at, user_id")
+        .eq("partner_id", partner.id)
+        .eq("share_status_with_partner", true)
+        .eq("status", "delivered")
+        .order("delivered_at", { ascending: false })
+        .limit(50);
       const rows = ((r.data ?? []) as { delivered_at: string | null; user_id: string }[]).filter((x) => !!x.delivered_at);
       const ids = [...new Set(rows.map((x) => x.user_id))];
       const names = new Map<string, string>();
@@ -101,5 +92,5 @@ export default async function PartnerAccountPage() {
     );
   }
 
-  return <PartnerDashboard partner={partner} visits={visitSeries(visits, todayEastern(), 30)} delivered={delivered} ready={ready} />;
+  return <PartnerDashboard partner={partner} ready={ready} />;
 }

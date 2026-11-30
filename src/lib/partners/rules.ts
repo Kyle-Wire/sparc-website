@@ -59,28 +59,55 @@ export function makeCode(name: string, random: () => number = Math.random): stri
 }
 
 /**
- * The partner pledge, ticked on the application. Bump the version when a line
- * changes; the row keeps the version the partner saw.
+ * The partner pledge, ticked on the application (legal/research2 C2, P11).
+ * Bump the version when a line changes; the row keeps the version the partner
+ * saw. It records that nothing of value passes, sets what a partner may say,
+ * and gives a clean reason to end a partnership.
  */
-export const PLEDGE_VERSION = "2026-11-29";
+export const PLEDGE_VERSION = "2026-12-01";
 export const PLEDGE: readonly string[] = [
-  "I will not ask for, and SPARC Labs will not give me, any payment, gift, credit or favour for sending clients.",
-  "I will tell clients they are free to buy a report or not, and that I gain nothing either way.",
-  "I will never ask SPARC Labs to change, soften or hold back a finding, and I understand it would refuse.",
-  "I will not see a client's report unless the client shares it with me themselves.",
-  "I will not describe the report as a home inspection, an appraisal or an insurance quote.",
+  "I receive nothing of value from SPARC Labs for recommending it: no fee, gift, credit, free report or favor, and I give it nothing either.",
+  "I will tell clients the report is optional, and never make it a condition of working with me.",
+  "I will tell clients I am not paid for recommending it.",
+  "I will describe it only in the approved words below, and never say any of the things on the do-not-say list.",
+  "Findings are the same for everyone. I will never ask SPARC Labs to change, soften or hold back a finding, and I understand it would refuse.",
+  "Reports stay with my clients. I will not see one unless the client shares it with me themselves.",
+  "SPARC Labs may end my partner link at any time. I am independent: not SPARC Labs' agent or employee.",
 ];
 
-/** What a partner can and cannot see, in the words the pages use. */
+/** The one calm line about money, used wherever the program is described. */
+export const NOBODY_PAID = "Nobody is paid for recommending us, so your recommendation is yours.";
+
+/** How a partner describes the report (legal/research2 C2, P12). */
+export const APPROVED_DESCRIPTION =
+  "An optional screening report on flood, heat, ground movement and wind around the house, made from public data and computer models. Nobody visits the house. It is an estimate with stated limits, not an inspection or an appraisal.";
+
+/** What a partner must not say or imply (legal/research2 C2, P12). */
+export const DO_NOT_SAY: readonly string[] = [
+  "that it is an appraisal, a survey, an engineering report or a flood zone determination, or that it replaces an elevation certificate",
+  "that the house will or will not flood, or that the house is safe",
+  "that it is accurate, validated, certified or approved by FEMA, a lender, an insurer or any government body",
+  "that it will lower or predict an insurance premium, or that an insurer or lender will accept it",
+  "that the seller must respond to it, or that it is a reason to cancel the agreement of sale",
+  "that the client must buy it, or that your service depends on it",
+  "anything about a client's report to anyone else without that client's consent",
+  "that SPARC Labs visited or examined the house",
+];
+
+/**
+ * What a partner can and cannot see, in the words the pages use. Status only
+ * (C2, P3): no counts, rankings, lists or exports, so the page is a service to
+ * the buyer who chose to share and never a business tool for the partner.
+ */
 export const PARTNER_SEES = [
-  "how many people opened your link, by day",
-  "how many reports were delivered through it, as a count",
+  "your own link, ready to copy",
   "for a client who ticks the box: their first name and the day their report is ready",
 ] as const;
 export const PARTNER_NEVER_SEES = [
   "a client's address, full name, email or phone",
   "any finding, map or number from a client's report",
-  "who ordered, who cancelled, or who asked for a refund",
+  "who ordered, who canceled, or who asked for a refund",
+  "counts, rankings or lists of the people who used your link",
 ] as const;
 
 export interface PartnerApplication {
@@ -157,11 +184,11 @@ export function shownAs(p: { name: string; organization: string | null; show_nam
   return p.organization ? `${p.name}, ${p.organization}` : p.name;
 }
 
-/** The public pages a partner link may land on; anything else lands on the home page. */
-export const LANDINGS = ["/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/storm-ahead"] as const;
+/** The public pages a partner link may land on; anything else lands on the free address check. */
+export const LANDINGS = ["/check", "/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/storm-ahead"] as const;
 
 export function landingTarget(next?: string | null): string {
-  return next && (LANDINGS as readonly string[]).includes(next) ? next : "/";
+  return next && (LANDINGS as readonly string[]).includes(next) ? next : "/check";
 }
 
 /** The landing URL a live partner link sends to, with the tags the funnel counts read. */

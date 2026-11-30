@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // A partner's link, sparclabs.co/r/<code> (docs/partners.md). It counts one
 // visit, remembers the code in a first-party cookie for 60 days so a later
-// order can say which partner sent the buyer, and lands on the home page (or
+// order can say which partner sent the buyer, and lands on the free address check (or
 // ?to=/report/sample and a few other public pages). An unknown, paused or
 // closed code sets nothing and lands on the same page, so a dead flyer still
 // works. The cookie changes nothing about price or report.

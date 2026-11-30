@@ -10,7 +10,8 @@
  *   npx tsx scripts/partners.ts pause <code|id> [why]  # the link stops counting and stops remembering
  *   npx tsx scripts/partners.ts resume <code|id>
  *   npx tsx scripts/partners.ts close <code|id> [why]  # ends it; the code is never reused
- *   npx tsx scripts/partners.ts stats [days]           # visits and delivered reports per partner (default 30 days)
+ *   npx tsx scripts/partners.ts stats [days]           # visits and delivered reports per partner (default 30 days).
+ *                                                      # For Kyle only: partners never see counts (legal/research2 C2, P3).
  *
  * Nothing here pays, credits or emails anyone. Approving prints the note to
  * send the partner yourself, with their link. Close a partner who asks us to
@@ -90,7 +91,7 @@ async function main() {
     console.log(`${waiting.length} application(s) waiting:`);
     for (const p of waiting) {
       console.log(`  ${p.id}  ${KIND_LABELS[p.kind]} · ${p.name} <${p.email}>${p.organization ? ` · ${p.organization}` : ""}${p.area ? ` · ${p.area}` : ""}`);
-      if (p.licence) console.log(`    licence: ${p.licence}`);
+      if (p.licence) console.log(`    license: ${p.licence}`);
       if (p.note) console.log(`    note: ${p.note.replace(/\s+/g, " ").slice(0, 300)}`);
     }
     console.log(`\nPartners:`);
@@ -129,9 +130,11 @@ async function main() {
 Your SPARC Labs partner link is ready: ${link}
 (To land on the sample report instead: ${link}?to=/report/sample)
 
-Sign in at ${SITE}/account/partner with this email to see visits and, for clients who say yes, the day their report is ready.
+Sign in at ${SITE}/account/partner with this email. For clients who tick the box, it shows their first name and the day their report is ready, nothing more.
 
-The pledge stands both ways: we pay nothing for referrals and no finding ever changes. Thank you for sending people to the truth about their block.
+When you mention us, the approved words are on ${SITE}/partners: tell clients it is optional and that you are not paid.
+
+Nobody is paid for recommending us, in either direction, and no finding ever changes. Thank you for sending people to the truth about their block.
 
 Kyle, SPARC Labs`);
     return;

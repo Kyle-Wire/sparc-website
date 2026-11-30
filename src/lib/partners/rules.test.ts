@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CODE_RE, PLEDGE, checkApplication, cleanCode, firstName, landingPath, landingTarget, makeCode, shownAs, visitSeries } from "./rules";
+import { CODE_RE, DO_NOT_SAY, PARTNER_SEES, PLEDGE, checkApplication, cleanCode, firstName, landingPath, landingTarget, makeCode, shownAs, visitSeries } from "./rules";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -56,10 +56,11 @@ test("the order page shows a partner's name only when they asked", () => {
 
 test("links land only on public pages, tagged for the funnel counts", () => {
   assert.equal(landingTarget("/report/sample"), "/report/sample");
-  assert.equal(landingTarget("https://evil.example"), "/");
-  assert.equal(landingTarget("//evil.example"), "/");
-  assert.equal(landingTarget("/account"), "/");
-  assert.equal(landingPath("jsmi7k2q"), "/?utm_source=partner&utm_medium=referral&utm_campaign=jsmi7k2q");
+  assert.equal(landingTarget("https://evil.example"), "/check");
+  assert.equal(landingTarget("//evil.example"), "/check");
+  assert.equal(landingTarget("/account"), "/check");
+  assert.equal(landingTarget("/"), "/");
+  assert.equal(landingPath("jsmi7k2q"), "/check?utm_source=partner&utm_medium=referral&utm_campaign=jsmi7k2q");
 });
 
 test("the visit chart fills empty days with zeros, oldest first", () => {
@@ -77,8 +78,17 @@ test("a partner sees one first name, never a full name", () => {
   assert.equal(firstName("", null), "A client");
 });
 
-test("the pledge says we pay nothing and findings never change", () => {
+test("the pledge says nothing of value passes, it is optional, and findings never change", () => {
   const text = PLEDGE.join(" ").toLowerCase();
-  assert.match(text, /payment, gift, credit or favour/);
+  assert.match(text, /nothing of value/);
+  assert.match(text, /optional/);
+  assert.match(text, /not paid/);
   assert.match(text, /change, soften or hold back a finding/);
+  assert.match(text, /not sparc labs' agent or employee/);
+});
+
+test("partners see status only: no counts, visits or charts (legal C2, P3)", () => {
+  const text = PARTNER_SEES.join(" ").toLowerCase();
+  assert.doesNotMatch(text, /visit|count|how many|delivered/);
+  assert.ok(DO_NOT_SAY.some((x) => /will or will not flood/.test(x)));
 });

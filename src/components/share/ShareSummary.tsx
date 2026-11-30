@@ -4,6 +4,7 @@ import { MODEL_NAMES } from "@/lib/model-names";
 import { HAZARD_ORDER, type HazardFinding, type HouseBundle } from "@/lib/house/types";
 import { COLOUR, HAZARD_WORD } from "@/components/house/HouseDashboard";
 import type { Audience } from "@/lib/share/shares";
+import { viewLine } from "@/lib/house/view";
 import { PrintButton } from "./PrintButton";
 import "./share.css";
 
@@ -80,6 +81,7 @@ export function ShareSummary({
           <div className="kicker">The house</div>
           <h2>{title}</h2>
           {house?.about && <p>{house.about}</p>}
+          {viewLine(house?.view) && <p className="sx-view">{viewLine(house?.view)}</p>}
         </div>
         <dl className="sx-facts">
           <div>

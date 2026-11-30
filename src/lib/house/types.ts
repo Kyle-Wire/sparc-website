@@ -27,6 +27,18 @@ export interface HazardFinding {
   when?: string;
 }
 
+/**
+ * What the maps cover (CHI D85, tools/report/view.py). The models run on the
+ * whole place; a buyer's maps, drive and 3D page are cut to this view. It
+ * holds a rule and a size, never a position.
+ */
+export interface HouseView {
+  /** "neighbours": the house, the houses beside it and the street; "parcel": a large lot plus 20 m; "sample": a sample's square. */
+  rule: "neighbours" | "parcel" | "sample";
+  widthM: number;
+  heightM: number;
+}
+
 export interface HouseBundle {
   kind: "sparc-house";
   version: 1;
@@ -39,6 +51,8 @@ export interface HouseBundle {
   hazards: HazardFinding[];
   /** Whether the flood lab passed its study for this house (D46: offered only then). */
   floodLab: { offered: boolean; why?: string };
+  /** What the maps cover; absent on bundles made before D85. */
+  view?: HouseView;
 }
 
 export const HAZARD_ORDER: HazardKey[] = ["flood", "heat", "ground", "wind", "fire"];
@@ -49,6 +63,11 @@ export function isHouseBundle(x: unknown): x is HouseBundle {
   const b = x as Partial<HouseBundle>;
   if (b.kind !== "sparc-house" || b.version !== 1 || typeof b.label !== "string" || !Array.isArray(b.hazards)) return false;
   const labs: LabState[] = ["ready", "explore", "soon", "not_here"];
+  if (b.view !== undefined) {
+    const v = b.view as Partial<HouseView> | null;
+    const ok = (n: unknown) => typeof n === "number" && Number.isFinite(n) && n > 0 && n < 100_000;
+    if (!v || !["neighbours", "parcel", "sample"].includes(v.rule as string) || !ok(v.widthM) || !ok(v.heightM)) return false;
+  }
   return b.hazards.every(
     (h) =>
       !!h && HAZARD_ORDER.includes(h.key) && typeof h.headline === "string" && typeof h.line === "string" && labs.includes(h.lab),

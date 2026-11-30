@@ -15,6 +15,7 @@ export const SAMPLE_HOUSE: HouseBundle = {
   label: "Sample A · a South Street row house",
   about: "A Philadelphia row house with a small paved yard at the back. Every model was run for this house alone.",
   report: "1.0",
+  view: { rule: "sample", widthM: 120, heightM: 120 },
   hazards: [
     {
       key: "flood",

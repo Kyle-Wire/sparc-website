@@ -1,5 +1,6 @@
 /** Words for the house dashboard, from an order and a profile. Pure, so it is tested. */
 import { partOfDay } from "./profile";
+import type { HouseView } from "./types";
 
 const DAY = (iso: string) => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
 
@@ -24,4 +25,19 @@ export function updateLines(deliveredAt: string | null): string[] {
     deliveredAt ? `New findings and new hazards are free until ${yearAfter(deliveredAt)}.` : "New findings and new hazards are free for a year.",
     "Each update arrives by email with a plain list of what changed, and every earlier version stays here.",
   ];
+}
+
+const FT = 3.28084;
+const roundFt = (m: number) => Math.round((m * FT) / 5) * 5;
+const size = (v: HouseView) => `${Math.round(v.widthM)} × ${Math.round(v.heightM)} m (${roundFt(v.widthM)} × ${roundFt(v.heightM)} ft)`;
+
+/**
+ * One line on what the maps cover (CHI D85). The models run on the whole
+ * place; the maps show only this view. Null when the bundle predates D85.
+ */
+export function viewLine(v: HouseView | undefined): string | null {
+  if (!v) return null;
+  if (v.rule === "parcel") return `Your maps cover your lot and 20 m (65 ft) around it, ${size(v)}. The models ran on a wider area so water and wind arrive as they would.`;
+  if (v.rule === "sample") return `A paid report's maps cover the house, the houses beside it and the street, ${size(v)}. This sample shows the same size of area with no house marked.`;
+  return `Your maps cover your house, the houses beside it and the street, ${size(v)}. The models ran on a wider area so water and wind arrive as they would.`;
 }

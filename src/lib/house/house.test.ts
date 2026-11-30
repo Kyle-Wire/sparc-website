@@ -5,7 +5,7 @@ import { parseProfile, greetingName, partOfDay } from "./profile";
 import { latticeSource, nearest, formatDepth, type Lattice } from "./flood-lab";
 import { isHouseBundle } from "./types";
 import { SAMPLE_HOUSE } from "./sample";
-import { hello, yearAfter, updateLines } from "./view";
+import { hello, yearAfter, updateLines, viewLine } from "./view";
 import lattice from "./sample-flood-lattice.json";
 
 const form = (o: Record<string, string>) => ({ get: (k: string) => (k in o ? o[k] : null) });
@@ -90,4 +90,21 @@ test("the sample house is a valid bundle with all five hazards", () => {
   assert.ok(isHouseBundle(SAMPLE_HOUSE));
   assert.equal(SAMPLE_HOUSE.hazards.length, 5);
   assert.equal(isHouseBundle({ ...SAMPLE_HOUSE, hazards: [{ key: "lava", headline: "", line: "", lab: "ready" }] }), false);
+});
+
+test("view: the line says what the maps cover, in metres and feet, and never where", () => {
+  assert.equal(viewLine(undefined), null);
+  const n = viewLine({ rule: "neighbours", widthM: 120, heightM: 120 })!;
+  assert.match(n, /houses beside it and the street, 120 × 120 m \(395 × 395 ft\)/);
+  assert.match(viewLine({ rule: "parcel", widthM: 210, heightM: 160 })!, /your lot and 20 m \(65 ft\).*210 × 160 m \(690 × 525 ft\)/);
+  assert.match(viewLine(SAMPLE_HOUSE.view)!, /no house marked/);
+});
+
+test("view: a bundle with a bad view is refused, one without a view still passes", () => {
+  assert.ok(isHouseBundle(SAMPLE_HOUSE));
+  const old: Record<string, unknown> = { ...SAMPLE_HOUSE };
+  delete old.view;
+  assert.ok(isHouseBundle(old));
+  assert.ok(!isHouseBundle({ ...SAMPLE_HOUSE, view: { rule: "circle", widthM: 120, heightM: 120 } }));
+  assert.ok(!isHouseBundle({ ...SAMPLE_HOUSE, view: { rule: "parcel", widthM: -1, heightM: 120 } }));
 });

@@ -12,6 +12,7 @@
 .sx-house { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: end; padding: 18px 32px; border-bottom: 1px solid var(--line); }
 .sx-house h2 { font-size: 22px; line-height: 1.2; margin: 6px 0 0; font-weight: 750; letter-spacing: -0.015em; overflow-wrap: anywhere; }
 .sx-house p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; max-width: 60ch; }
+.sx-house p.sx-view { font-size: 13px; color: var(--muted); }
 .sx-facts { display: flex; gap: 22px; margin: 0; }
 .sx-facts div { display: grid; gap: 2px; }
 .sx-facts dt { font: 10.5px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

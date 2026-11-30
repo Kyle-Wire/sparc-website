@@ -11,6 +11,7 @@ function input(o: Partial<CoverageInput> = {}): CoverageInput {
     stateAbbr: "PA",
     where: "Philadelphia, PA",
     lidar: { answer: "yes", tiles: 4 },
+    use: null,
     modelledPlace: null,
     reliefFt: 40,
     wildfire: { rating: "Very Low", rank: 1 },

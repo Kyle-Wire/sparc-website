@@ -8,6 +8,8 @@ import { toLattice, type LabSource, type Lattice } from "@/lib/house/flood-lab";
 import { relevant, seriesFor, type Playground as PG, type Reach } from "@/lib/playground/types";
 import { offlineData, offlineHtml } from "@/lib/playground/offline";
 import { PlayChart } from "./PlayChart";
+import { SketchPad } from "./SketchPad";
+import { checkSketch, demoPlan, emptySketch, planFromMap, projectsOn, type Plan, type Sketch } from "@/lib/playground/sketch";
 import "@/components/house/house.css";
 import "./playground.css";
 
@@ -24,48 +26,61 @@ type FloodProps = { lattice: Lattice } | { files: { engine: string; model: strin
  * Flood fixes answer live from the house's own emulator (the what-if lab).
  */
 export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: FloodProps; planKey: string; requestUrl: string | null }) {
-  const store = `${planKey}:playground`;
-  const [on, setOn] = React.useState<string[]>([]);
+  const store = `${planKey}:sketch`;
+  const demo = !!flood && "lattice" in flood;
+  const [plan, setPlan] = React.useState<Plan | null>(() => (demo ? demoPlan() : null));
+  const [sketch, setSketch] = React.useState<Sketch>(() => emptySketch(plan));
+  const on = React.useMemo(() => projectsOn(sketch), [sketch]);
   const [tab, setTab] = React.useState<HazardKey>(pg.hazards[0]?.key ?? "flood");
   const [ask, setAsk] = React.useState<{ state: "idle" | "busy" | "done" | "error"; text?: string }>({ state: "idle" });
   const source = React.useRef<LabSource | null>(null);
-  const onSource = React.useCallback((s: LabSource) => {
-    source.current = s;
-  }, []);
+  const onSource = React.useCallback(
+    (s: LabSource) => {
+      source.current = s;
+      if (!demo && s.map) {
+        const p = planFromMap(s.map);
+        if (p) {
+          setPlan(p);
+          setSketch((cur) => (cur.items.length ? cur : { ...cur, frame: p.frame }));
+        }
+      }
+    },
+    [demo],
+  );
 
   React.useEffect(() => {
     // Read once after hydration (the server has no storage); same pattern as PlanCard.
     const load = () => {
       try {
-        const s = localStorage.getItem(store);
-        if (s) setOn(JSON.parse(s));
+        const s = checkSketch(JSON.parse(localStorage.getItem(store) ?? "null"));
+        if (s) setSketch(s);
       } catch {
         /* storage off: start with nothing on */
       }
     };
     load();
   }, [store]);
-  const toggle = (id: string) =>
-    setOn((cur) => {
-      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-      try {
-        localStorage.setItem(store, JSON.stringify(next));
-      } catch {
-        /* fine */
-      }
-      return next;
-    });
+  const change = (next: Sketch) => {
+    setSketch(next);
+    setAsk({ state: "idle" });
+    try {
+      localStorage.setItem(store, JSON.stringify(next));
+    } catch {
+      /* fine */
+    }
+  };
 
   const waitingFor = (key: HazardKey) => relevant(pg.projects, on, key).filter((p) => p.reach[key] === "next");
-  const toRun = pg.projects.filter((p) => on.includes(p.id) && Object.values(p.reach).includes("next"));
+  // A drawn project runs for the house as drawn, even where the live lab answers for its own layout.
+  const toRun = pg.projects.filter((p) => on.includes(p.id) && Object.values(p.reach).some((r) => r === "next" || r === "live" || r === "ran"));
 
   async function request() {
     if (!requestUrl) return;
     setAsk({ state: "busy" });
     try {
-      const res = await fetch(requestUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projects: toRun.map((p) => p.id) }) });
+      const res = await fetch(requestUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projects: toRun.map((p) => p.id), sketch }) });
       const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setAsk(res.ok ? { state: "done", text: `Asked. ${toRun.map((p) => p.name).join(", ")} will run for your house with your next update.` } : { state: "error", text: j.error ?? "That didn't save." });
+      setAsk(res.ok ? { state: "done", text: `Sent. ${toRun.map((p) => p.name).join(", ")} will run for your house, as you drew ${toRun.length > 1 ? "them" : "it"}, with your next update.` } : { state: "error", text: j.error ?? "That didn't save." });
     } catch {
       setAsk({ state: "error", text: "That didn't send. Check your connection and try again." });
     }
@@ -82,38 +97,26 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
+  const planNote = !plan
+    ? "Your lot's plan comes with your flood model. Until then, add projects here and the models put each one where it usually goes."
+    : plan.frame.kind === "demo"
+      ? "A drawing of a row-house lot for this demo, not Sample A's real lot. On your own house this is your lot, from its 1 m flood model, with north up."
+      : "Your lot, from its 1 m flood model. North is up. Your sketch stays in this browser until you send it.";
+
   return (
-    <div className="pg">
-      <aside className="pg-side">
-        <div className="hx-card">
-          <div className="kicker">Your projects</div>
-          <p className="pg-hint">Turn one on and every model below shows what it does.</p>
-          <ul className="pg-projects">
-            {pg.projects.map((p) => (
-              <li key={p.id}>
-                <label>
-                  <input type="checkbox" checked={on.includes(p.id)} onChange={() => toggle(p.id)} />
-                  <span>
-                    <b>{p.name}</b>
-                    <small>
-                      {p.what}
-                      {p.cost && ` ${p.cost.text} (${p.cost.source}).`}
-                    </small>
-                    <span className="pg-chips">
-                      {(Object.entries(p.reach) as [HazardKey, Reach][])
-                        .filter(([, r]) => r !== "none")
-                        .map(([k, r]) => (
-                          <span key={k} style={{ color: COLOUR[k] }}>
-                            {WORD[k]}: {REACH[r]}
-                          </span>
-                        ))}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+    <div className="pg-wrap">
+      <section className="hx-card pg-sketch" aria-labelledby="pg-draw">
+        <div className="kicker" id="pg-draw">
+          Draw your projects
         </div>
+        <p className="pg-hint">
+          Sketch a French drain, a rain garden, a tree or a fence where you would put it. Each one starts with typical numbers, and every model below shows what
+          it does.
+        </p>
+        <SketchPad plan={plan} sketch={sketch} onChange={change} planNote={planNote} />
+      </section>
+      <div className="pg">
+      <aside className="pg-side">
         <div className="hx-card">
           <div className="kicker">Ask the models</div>
           {toRun.length ? (
@@ -135,7 +138,7 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
               )}
             </>
           ) : (
-            <p className="pg-hint">Turn on a project marked “next update” and you can ask the models to run it for your house.</p>
+            <p className="pg-hint">Draw a project above and you can send it to the models, to run for your house as you drew it.</p>
           )}
         </div>
         <div className="hx-card">
@@ -190,7 +193,7 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
               {h.key === "flood" && flood && (
                 <div className="pg-lab">
                   <h3>Try the fixes</h3>
-                  <p className="pg-hint">These answer as you move them, from the flood model of your own yard.</p>
+                  <p className="pg-hint">These answer as you move them, from the flood model of your own yard. They test a drain along the back wall and a garden in the yard, the layout the model learned; your sketch above runs as you drew it with your next update.</p>
                   {"lattice" in flood ? (
                     <FloodLab lattice={flood.lattice} planKey={planKey} sample onSource={onSource} />
                   ) : (
@@ -202,6 +205,7 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
             </section>
           );
         })}
+      </div>
       </div>
     </div>
   );

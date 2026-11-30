@@ -57,7 +57,7 @@ test("the offline file is self-contained, parses and cannot be closed early by i
   assert.doesNotThrow(() => new Function(`return (${app![1]})`));
 });
 
-test("migration 0017: a buyer asks only for their own delivered house", async () => {
+test("migrations 0017 and 0025: a buyer asks only for their own delivered house, with a sketch or without", async () => {
   const db = new PGlite();
   const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
   await db.exec(`
@@ -66,7 +66,7 @@ test("migration 0017: a buyer asks only for their own delivered house", async ()
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     insert into auth.users values ('${A}'), ('${B}');
   `);
-  for (const f of ["0007_report_orders.sql", "0017_playground_requests.sql", "0017_playground_requests.sql"]) {
+  for (const f of ["0007_report_orders.sql", "0017_playground_requests.sql", "0017_playground_requests.sql", "0025_playground_sketch.sql", "0025_playground_sketch.sql"]) {
     await db.exec(readFileSync(new URL(`../../../supabase/migrations/${f}`, import.meta.url), "utf8"));
   }
   const o = await db.query<{ id: string }>(`insert into public.report_orders (user_id, price_cents, address, status) values ('${A}', 14900, '1 Test St', 'delivered') returning id`);
@@ -86,6 +86,78 @@ test("migration 0017: a buyer asks only for their own delivered house", async ()
   await assert.rejects(ask(A, p.rows[0].id), "not delivered");
   await assert.rejects(ask(B, o.rows[0].id), "someone else's house");
   await assert.rejects(ask(A, o.rows[0].id, "done"), "buyer can't mark done");
+  await as(A, `insert into public.playground_requests (user_id, order_id, projects, design) values ('${A}', '${o.rows[0].id}', array['french_drain'], '{"sketch": {"items": []}}')`);
+  await assert.rejects(
+    as(A, `insert into public.playground_requests (user_id, order_id, projects, design) values ('${A}', '${o.rows[0].id}', array['french_drain'], '[1, 2]')`),
+    "a design must be an object",
+  );
   const seen = await as(B, "select * from public.playground_requests");
   assert.equal(seen.rows.length, 0);
+});
+
+import { KINDS, checkSketch, checks, demoPlan, describe, planFromMap, projectsOn, toModels, type Sketch } from "./sketch";
+
+test("every sketch default sits inside its own limits and names where it comes from", () => {
+  for (const k of KINDS)
+    for (const f of k.fields) {
+      assert.ok(f.from, `${k.id}.${f.key} has no source`);
+      if (typeof f.def === "number") assert.ok(f.def >= (f.min ?? -Infinity) && f.def <= (f.max ?? Infinity), `${k.id}.${f.key}`);
+      else assert.ok(f.choices?.some((c) => c.value === f.def), `${k.id}.${f.key}`);
+    }
+});
+
+const plan = demoPlan();
+const good: Sketch = {
+  kind: "sparc-sketch",
+  version: 1,
+  frame: { kind: "demo" },
+  items: [
+    { id: "drain1", kind: "french_drain", pts: [[8.5, 12.5], [12.5, 12.5]], vals: { depth: 0.3048 } },
+    { id: "garden1", kind: "rain_garden", pts: [[9, 2], [12, 2], [12, 4], [9, 4]], vals: {} },
+    { id: "tree01", kind: "shade_tree", pts: [[10.5, 6]], vals: { spread: 999 } },
+    { id: "roof01", kind: "cool_roof", pts: [], vals: {} },
+  ],
+};
+
+test("a sketch is checked: known kinds, numbers pulled into their limits, junk refused", () => {
+  const s = checkSketch(good, { w: plan.w, h: plan.h });
+  assert.ok(s);
+  assert.equal(s.items[2].vals.spread, 18.3, "a 999 m crown is pulled back to the limit");
+  assert.equal(s.items[0].vals.depth, 0.3048, "the buyer's own depth is kept");
+  assert.equal(checkSketch({ ...good, items: [{ id: "x1y2", kind: "moat", pts: [], vals: {} }] }), null);
+  assert.equal(checkSketch({ ...good, items: [{ id: "drain1", kind: "french_drain", pts: [[1, 1]], vals: {} }] }), null, "a one-point drain isn't a line");
+  assert.equal(checkSketch({ ...good, items: [{ id: "drain1", kind: "french_drain", pts: [[1, 1], [9e9, 1]], vals: {} }] }, { w: 30, h: 30 }), null);
+  assert.deepEqual(projectsOn(s), ["cool_roof", "french_drain", "rain_garden", "shade_tree"]);
+});
+
+test("notes: a rain garden by the house and a drain off the lot are called out, never blocked", () => {
+  const nearHouse = { id: "g2", kind: "rain_garden", pts: [[9, 11], [12, 11], [12, 13.5], [9, 13.5]] as [number, number][], vals: {} };
+  assert.ok(checks(nearHouse, plan).some((n) => /10 ft/.test(n)));
+  const offLot = { id: "d2", kind: "french_drain", pts: [[1, 5], [4, 5]] as [number, number][], vals: {} };
+  assert.ok(checks(offLot, plan).some((n) => /off your lot/.test(n)));
+  assert.deepEqual(checks(good.items[1], plan), []);
+  assert.match(describe(good.items[0], plan), /13 ft long, 1 ft deep, 12 in wide, piped/);
+});
+
+test("model inputs: FloodSim bioretention with its own names, HeatSim trees and roofs, WindSim solids", () => {
+  const m = toModels(checkSketch(good)!);
+  const drain = m.flood.find((f) => f.id === "drain1")!;
+  assert.equal(drain.properties.type, "bioretention");
+  assert.equal(drain.properties.media, 0.3048);
+  assert.equal(drain.properties.underdrain, true);
+  const garden = m.flood.find((f) => f.id === "garden1")!;
+  assert.deepEqual([garden.properties.ponding, garden.properties.media, garden.properties.mediaRate], [0.1524, 0.6096, 50]);
+  assert.ok(m.heat.some((h) => h.kind === "trees") && m.heat.some((h) => h.kind === "cool_roofs" && h.albedo === 0.5));
+  assert.equal(m.wind[0].kind, "tree");
+});
+
+test("a buyer's plan is cut from their flood grid and maps back to grid cells", () => {
+  const nx = 50, ny = 40, house = [20 * nx + 20, 20 * nx + 21], lot = [19 * nx + 20, 19 * nx + 21];
+  const p = planFromMap({ nx, ny, house, lot })!;
+  assert.equal(p.frame.kind, "floodsim-grid");
+  assert.deepEqual([p.w, p.h], [10, 10]);
+  const s = checkSketch({ kind: "sparc-sketch", version: 1, frame: p.frame, items: [{ id: "tree01", kind: "shade_tree", pts: [[4.5, 4.5]], vals: {} }] })!;
+  const ring = toModels(s).heat[0].ring!;
+  const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length;
+  assert.ok(Math.abs(cx - 20.5) < 0.2, "the tree lands on grid column 20.5");
 });

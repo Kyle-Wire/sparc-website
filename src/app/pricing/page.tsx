@@ -6,9 +6,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { LotBands } from "@/components/commerce/LotBands";
-import { REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
-import { PORTFOLIO, REPORT, RUSH, formatPrice, portfolioEnabled, rushEnabled, salesMode } from "@/lib/payments";
-import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { PORTFOLIO, REPORT, RUSH, formatPrice, lotSizesEnabled, portfolioEnabled, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",

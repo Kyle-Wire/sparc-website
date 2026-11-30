@@ -142,7 +142,7 @@
     }
    ],
    "pdf": "/samples/sample-report-a.pdf",
-   "dir": "/samples/pages/2026-11-25"
+   "dir": "/samples/pages/2026-11-30"
   },
   {
    "id": "b",
@@ -250,7 +250,7 @@
     }
    ],
    "pdf": "/samples/sample-report-b.pdf",
-   "dir": "/samples/pages/2026-11-25"
+   "dir": "/samples/pages/2026-11-30"
   }
  ]
 }

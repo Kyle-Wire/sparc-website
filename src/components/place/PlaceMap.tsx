@@ -10,6 +10,7 @@ import { HAZARD_WORDS, LAYERS, layerInfo, type Hazard, type LayerKey } from "@/l
 import { readPixel, type Reading } from "@/lib/map-reading";
 import { MapLegend } from "@/components/map/MapLegend";
 import { samplePixel } from "@/components/map/tile-sampler";
+import { HURRICANE_CLASSES, PRESSURE_CLASSES, UNCLASSED } from "@/lib/place/intensity";
 
 /**
  * The neighbourhood map: the place at the centre, public layers on top, and
@@ -143,6 +144,8 @@ export function needsTwoFingers(): boolean {
 
 const NEAR_ZOOM = 14.6;
 const TRACK_ZOOM = 6.2;
+/** Winter storms span half the continent; zoom out further for them. */
+const WINTER_ZOOM = 4.4;
 const RING_METRES = 500;
 
 // Ink and paper, as in src/styles/tokens.css. A map paint property cannot read
@@ -161,10 +164,32 @@ function ring(centre: LatLon, metres: number): GeoJSON.Feature<GeoJSON.LineStrin
   return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts } };
 }
 
+/** One storm's path in stretches of one strength. `c` is a class key from
+ *  src/lib/place/intensity.ts ("X" for a stretch the record cannot class). */
 export interface TrackLine {
   id: string;
   label: string;
-  lines: [number, number][][];
+  runs: { c: string; line: [number, number][] }[];
+}
+
+/** Line colour, width and hover words for each class, both kinds of track. */
+const TRACK_STYLE: Record<string, { color: string; width: number; words: string; index: number }> = Object.fromEntries([
+  ...HURRICANE_CLASSES.map((c, i) => [c.key, { color: c.color, width: c.width, words: c.label, index: i }]),
+  ["X", { color: UNCLASSED, width: 1.4, words: "Not tropical here, or no wind on record", index: HURRICANE_CLASSES.length }],
+  ...PRESSURE_CLASSES.map((c, i) => [c.key, { color: c.color, width: c.width, words: `center pressure ${c.short} hPa here`, index: i }]),
+]);
+
+function trackFeatures(tracks: TrackLine[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: tracks.flatMap((t) =>
+      t.runs.map((r) => ({
+        type: "Feature" as const,
+        properties: { label: t.label, c: r.c, color: TRACK_STYLE[r.c]?.color ?? UNCLASSED, width: TRACK_STYLE[r.c]?.width ?? 1.4 },
+        geometry: { type: "LineString" as const, coordinates: r.line },
+      })),
+    ),
+  };
 }
 
 /* ---- what /api/inspect returns ---- */
@@ -351,11 +376,13 @@ interface Hover {
   text: string;
   index?: number;
   exact: boolean;
+  /** A storm track under the cursor, named from the line itself. */
+  track?: boolean;
 }
 
 /** The layer picker: one layer at a time, grouped by hazard, so the colour on
  *  the map always has exactly one key. */
-function LayerChips({ shown, onShow, tracks }: { shown: Shown; onShow: (s: Shown) => void; tracks: number }) {
+function LayerChips({ shown, onShow, tracks, winter }: { shown: Shown; onShow: (s: Shown) => void; tracks: number; winter: number }) {
   return (
     <div className="pm-chips" role="radiogroup" aria-label="Map layer">
       {HAZARD_ORDER.map((h) => (
@@ -370,8 +397,14 @@ function LayerChips({ shown, onShow, tracks }: { shown: Shown; onShow: (s: Shown
               role="radio"
               aria-checked={shown === l.key}
               className="pm-chip"
-              disabled={l.key === "tracks" && tracks === 0}
-              title={l.key === "tracks" && tracks === 0 ? "NOAA's record has no storm track near this place" : l.what}
+              disabled={(l.key === "tracks" && tracks === 0) || (l.key === "winter" && winter === 0)}
+              title={
+                l.key === "tracks" && tracks === 0
+                  ? "NOAA's record has no storm track near this place"
+                  : l.key === "winter" && winter === 0
+                    ? "No snowstorm of Category 3 or more is rated for this region since 1940, or NOAA's index does not cover it"
+                    : l.what
+              }
               onClick={() => onShow(shown === l.key ? "none" : l.key)}
             >
               {l.chip}
@@ -387,11 +420,14 @@ export function PlaceMap({
   slug,
   place,
   tracks,
+  winter = [],
   aside,
 }: {
   slug: string;
   place: LatLon;
   tracks: TrackLine[];
+  /** Snowstorm tracks for the place's region, pressure-classed. */
+  winter?: TrackLine[];
   /** Shown at the top of the column beside the map: the place page's one line per hazard. */
   aside?: ReactNode;
 }) {
@@ -515,6 +551,21 @@ export function PlaceMap({
             const { x, y } = e.point;
             const at = e.lngLat;
             if (timer) clearTimeout(timer);
+            // A storm track names itself: which storm, and how strong it was there.
+            const tr = shownRef.current.shown;
+            if (map && (tr === "tracks" || tr === "winter")) {
+              hoverRef.current++;
+              const hit = map.queryRenderedFeatures(
+                [
+                  [x - 6, y - 6],
+                  [x + 6, y + 6],
+                ],
+                { layers: [tr, `${tr}-dash`] },
+              )[0];
+              const st = hit ? TRACK_STYLE[String(hit.properties?.c)] : undefined;
+              setHover(hit && st ? { x, y, text: `${hit.properties?.label}: ${st.words}`, index: st.index, exact: true, track: true } : null);
+              return;
+            }
             setHover((h) => (h ? { ...h, x, y } : h));
             timer = setTimeout(async () => {
               if (!map) return;
@@ -554,31 +605,34 @@ export function PlaceMap({
             });
           }
 
-          map.addSource("tracks", {
-            type: "geojson",
-            data: {
-              type: "FeatureCollection",
-              features: tracks.map((t) => ({
-                type: "Feature",
-                properties: { label: t.label },
-                geometry: { type: "MultiLineString", coordinates: t.lines },
-              })),
-            },
-          });
-          map.addLayer({
-            id: "tracks-halo",
-            type: "line",
-            source: "tracks",
-            layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
-            paint: { "line-color": PAPER, "line-width": 3.5, "line-opacity": 0.7 },
-          });
-          map.addLayer({
-            id: "tracks",
-            type: "line",
-            source: "tracks",
-            layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
-            paint: { "line-color": INK, "line-width": 1.4, "line-opacity": 0.85 },
-          });
+          // Storm tracks: each stretch drawn in its strength's colour and width
+          // over a pale halo, with dashes where the record cannot class it.
+          for (const [id, data] of [["tracks", tracks], ["winter", winter]] as const) {
+            map.addSource(id, { type: "geojson", data: trackFeatures(data) });
+            map.addLayer({
+              id: `${id}-halo`,
+              type: "line",
+              source: id,
+              layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+              paint: { "line-color": PAPER, "line-width": ["+", ["get", "width"], 2.5], "line-opacity": 0.75 },
+            });
+            map.addLayer({
+              id,
+              type: "line",
+              source: id,
+              filter: ["!=", ["get", "c"], "X"],
+              layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+              paint: { "line-color": ["get", "color"], "line-width": ["get", "width"] },
+            });
+            map.addLayer({
+              id: `${id}-dash`,
+              type: "line",
+              source: id,
+              filter: ["==", ["get", "c"], "X"],
+              layout: { visibility: "none", "line-join": "round" },
+              paint: { "line-color": UNCLASSED, "line-width": 1.6, "line-dasharray": [2, 2] },
+            });
+          }
 
           map.addSource("ring", { type: "geojson", data: ring(centre, RING_METRES) });
           map.addLayer({
@@ -631,8 +685,24 @@ export function PlaceMap({
     show("canopy", shown === "canopy");
     show("paving", shown === "paving");
     for (const ft of SLR_FEET) show(`slr${ft}`, shown === "slr" && slrFeet === ft);
-    show("tracks", shown === "tracks");
-    show("tracks-halo", shown === "tracks");
+    const onTracks = shown === "tracks" || shown === "winter";
+    // State and province lines, so a continent-wide track has somewhere to sit.
+    // Natural Earth (public domain), fetched only when a track layer is first shown.
+    if (onTracks && !map.getSource("outlines")) {
+      map.addSource("outlines", { type: "geojson", data: "/geo/na-outlines.json" });
+      const before = map.getLayer("tracks-halo") ? "tracks-halo" : undefined;
+      map.addLayer({ id: "outlines-halo", type: "line", source: "outlines", paint: { "line-color": PAPER, "line-width": 1.6, "line-opacity": 0.5 } }, before);
+      map.addLayer({ id: "outlines", type: "line", source: "outlines", paint: { "line-color": INK, "line-width": 0.6, "line-opacity": 0.55 } }, before);
+    }
+    if (map.getLayer("outlines")) {
+      show("outlines", onTracks);
+      show("outlines-halo", onTracks);
+    }
+    for (const id of ["tracks", "winter"] as const) {
+      show(id, shown === id);
+      show(`${id}-halo`, shown === id);
+      show(`${id}-dash`, shown === id);
+    }
     show("landslide", shown === "landslide");
     show("faults", shown === "faults");
     setHover(null);
@@ -644,8 +714,9 @@ export function PlaceMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    const isTracks = shown === "tracks";
-    if (isTracks !== wasTracks.current) map.easeTo({ zoom: isTracks ? TRACK_ZOOM : NEAR_ZOOM, center: [centreRef.current.lon, centreRef.current.lat], duration: 600 });
+    const isTracks = shown === "tracks" || shown === "winter";
+    const zoom = shown === "winter" ? WINTER_ZOOM : TRACK_ZOOM;
+    if (isTracks || wasTracks.current) map.easeTo({ zoom: isTracks ? zoom : NEAR_ZOOM, center: [centreRef.current.lon, centreRef.current.lat], duration: 600 });
     wasTracks.current = isTracks;
   }, [ready, shown]);
 
@@ -668,7 +739,7 @@ export function PlaceMap({
   return (
     <div className="place-map-wrap">
       <div className="pm-col">
-        <LayerChips shown={shown} onShow={setShown} tracks={tracks.length} />
+        <LayerChips shown={shown} onShow={setShown} tracks={tracks.length} winter={winter.length} />
         <div className="place-map-frame">
           <div
             ref={boxRef}
@@ -694,7 +765,7 @@ export function PlaceMap({
           {hover && (
             <div className="pm-hover" style={{ left: hover.x, top: hover.y }} data-exact={hover.exact ? "true" : undefined} aria-hidden>
               <strong>{hover.text}</strong>
-              {hover.exact && <small>Read from the map&apos;s color · click for the record</small>}
+              {hover.exact && !hover.track && <small>Read from the map&apos;s color · click for the record</small>}
             </div>
           )}
           <div className="pm-key">
@@ -736,8 +807,12 @@ export function PlaceMap({
           </div>
         </div>
         <p className="pm-screening">
-          <strong>Screening, not a survey.</strong> Every layer is a public map, drawn and colored by the agency that
-          publishes it. None of it is SPARC Labs model output, and none of it describes a single house.
+          <strong>Screening, not a survey.</strong>{" "}
+          {info?.ours
+            ? "The storm ratings are NOAA's. The snowstorm tracks are the one thing on this map SPARC Labs draws, from public pressure maps, because NOAA publishes none. None of it describes a single house."
+            : info?.key === "tracks"
+              ? "The storm positions and winds are NOAA's own best-track record, colored here by strength. None of it is SPARC Labs model output, and none of it describes a single house."
+              : "Every layer is a public map, drawn and colored by the agency that publishes it. None of it is SPARC Labs model output, and none of it describes a single house."}
         </p>
       </div>
 

@@ -10,3 +10,4 @@ out
 public/vendor/
 emails/preview/
 supabase/.temp/
+__pycache__/

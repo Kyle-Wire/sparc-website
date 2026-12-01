@@ -114,17 +114,29 @@ export function MapLegend({
         </ul>
       )}
 
-      {lg.kind === "track" && (
-        <ul className="mk-classes" data-shape="line">
-          <li>
-            <span className="mk-swatch mk-swatch-track" aria-hidden />
-            One storm&apos;s path
-          </li>
-        </ul>
+      {lg.kind === "intensity" && (
+        <>
+          <ul className="mk-classes mk-intensity" data-shape="line">
+            {lg.classes.map((c, i) => (
+              <li key={c.label} data-on={active === i ? "true" : undefined}>
+                <span className="mk-swatch mk-swatch-line" style={{ background: c.color, height: `${c.width}px` }} aria-hidden />
+                {c.label}
+              </li>
+            ))}
+            {lg.dashed && (
+              <li data-on={active === lg.classes.length ? "true" : undefined}>
+                <span className="mk-swatch mk-swatch-dashed" aria-hidden />
+                {lg.dashed}
+              </li>
+            )}
+          </ul>
+          <p className="mk-unit">Darker and thicker is stronger. {lg.scaleNote}</p>
+        </>
       )}
 
       <p className="mk-evidence">
-        <span aria-hidden>▪</span> Public record · the agency&apos;s own map, not a SPARC Labs model
+        <span aria-hidden>▪</span>{" "}
+        {layer.ours ? layer.ours : <>Public record · the agency&apos;s own map, not a SPARC Labs model</>}
       </p>
       <p className="mk-source">
         {layer.publisher}, {layer.vintage}. {layer.grain[0].toUpperCase() + layer.grain.slice(1)}.

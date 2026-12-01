@@ -13,6 +13,7 @@
 import tracks from "@/data/hurricane-tracks.json";
 import manifest from "@/data/hurricane-tracks.manifest.json";
 import { distanceKm, distanceToSegmentKm, type LatLon } from "./coords";
+import { hurricaneClass, runsOf, type HurricaneClass, type Run } from "./intensity";
 
 /** [lat, lon, wind in knots or -1, NOAA status code, yyyymmdd] */
 type TrackPoint = [number, number, number, string, number];
@@ -46,6 +47,9 @@ const STATUS: Record<string, string> = {
   DB: "disturbance",
 };
 
+/** Codes for a tropical or subtropical cyclone; the rest (EX, LO, WV, DB) are not. */
+const TROPICAL_CODES = new Set(["TD", "TS", "HU", "SD", "SS"]);
+
 function category(windKt: number): number {
   if (windKt >= 137) return 5;
   if (windKt >= 113) return 4;
@@ -67,9 +71,12 @@ export interface NearbyStorm {
   categoryNearby: number;
   /** The storm's maximum sustained wind at that point, mph, or null when NOAA gives none. */
   windMphNearby: number | null;
-  /** Lines of [lon, lat] pairs for the map. More than one when the storm left
-   *  the kept area and came back. */
-  lines: [number, number][][];
+  /** The strongest NOAA recorded for it anywhere in the kept area (the US and its waters). */
+  peakCategory: number;
+  peakWindMph: number | null;
+  /** The track near the place for the map, in stretches of one strength.
+   *  Contiguous pieces of the track are concatenated; a piece starts a new run. */
+  runs: Run<HurricaneClass>[];
 }
 
 /** Days since the epoch for a yyyymmdd number. */
@@ -129,18 +136,20 @@ export function stormsNear(place: LatLon, radiusKm = TRACK_RADIUS_KM): NearbySto
     const pt = s.p[bestIdx];
     const wind = pt[2] > 0 ? pt[2] : null;
 
-    const lines: [number, number][][] = [];
-    let run: [number, number][] = [];
+    const runs: Run<HurricaneClass>[] = [];
+    let piece: { lon: number; lat: number; c: HurricaneClass }[] = [];
+    const flush = () => {
+      if (piece.length > 1) runs.push(...runsOf(piece));
+      piece = [];
+    };
     s.p.forEach((q, i) => {
       const near = distanceKm(place, { lat: q[0], lon: q[1] }) <= DRAW_RADIUS_KM;
       const broken = i > 0 && !joined(s.p[i - 1], q);
-      if ((!near || broken) && run.length) {
-        if (run.length > 1) lines.push(run);
-        run = [];
-      }
-      if (near) run.push([q[1], q[0]]);
+      if (!near || broken) flush();
+      if (near) piece.push({ lon: q[1], lat: q[0], c: hurricaneClass(q[3], q[2]) });
     });
-    if (run.length > 1) lines.push(run);
+    flush();
+    const peakKt = s.p.reduce((m, q) => (TROPICAL_CODES.has(q[3]) && q[2] > m ? q[2] : m), 0);
     found.push({
       id: s.id,
       name: s.n === "UNNAMED" ? null : titleCase(s.n),
@@ -149,7 +158,9 @@ export function stormsNear(place: LatLon, radiusKm = TRACK_RADIUS_KM): NearbySto
       statusNearby: STATUS[pt[3]] ?? "storm",
       categoryNearby: pt[3] === "HU" && wind ? category(wind) : 0,
       windMphNearby: wind ? Math.round((wind * KT_TO_MPH) / 5) * 5 : null,
-      lines,
+      peakCategory: category(peakKt),
+      peakWindMph: peakKt > 0 ? Math.round((peakKt * KT_TO_MPH) / 5) * 5 : null,
+      runs,
     });
   }
 

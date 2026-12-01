@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOrigin } from "@/lib/require-same-origin";
 import { currentUser, ownOrder, playgroundFile, REQUESTS_PER_MONTH } from "@/lib/house/server";
 import { checkSketch, projectsOn, toModels } from "@/lib/playground/sketch";
 
@@ -25,6 +26,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "cross-origin" }, { status: 403 });
   const { id } = await params;
   const own = await ownOrder(id);
   if (!own || own.order.status !== "delivered") return NextResponse.json({ error: "not found" }, { status: 404 });

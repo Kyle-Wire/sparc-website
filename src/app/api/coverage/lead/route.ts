@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/require-same-origin";
+import { withinLimit } from "@/lib/request-count";
 import { SITE_URL } from "@/lib/brand";
 import { sendEmail } from "@/lib/email";
 import { checkCoverage } from "@/lib/coverage/check";
@@ -33,6 +34,14 @@ export async function POST(req: NextRequest) {
   const checked = checkLead(body);
   if (!checked.ok) return fail(400, LEAD_ERRORS[checked.error]);
   const lead = checked.value;
+  // Per address, not only per IP (S2): the counter is keyed on a hash of the email.
+  let perAddressOk = true;
+  try {
+    perAddressOk = await withinLimit(createSupabaseAdminClient(), "leadEmail", `email:${lead.email.toLowerCase()}`);
+  } catch {
+    /* not configured: the insert below fails the same way */
+  }
+  if (!perAddressOk) return fail(429, LEAD_ERRORS.busy);
 
   const result = await checkCoverage(parsePlaceSlug(lead.placeSlug)!);
   try {

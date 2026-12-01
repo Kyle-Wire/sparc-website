@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { isSameOrigin } from "@/lib/require-same-origin";
+import { confirmedEmail } from "@/lib/auth/confirmed";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/brand";
 import { checkoutEnabled, mayOrder, paymentProvider, REPORT, REPORT_TERMS_VERSION } from "@/lib/payments";
@@ -45,8 +46,10 @@ export async function POST(req: NextRequest) {
   // A waitlist invite (migration 0012) also lets its email order, and holds
   // a place so the weekly cap does not turn it away.
   const admin = createSupabaseAdminClient();
-  const invite = await openInvite(admin, user.email);
-  if (!mayOrder(user.email) && !invite) return back("invite");
+  // Only an email the buyer has confirmed can match the invite list (S3).
+  const email = confirmedEmail(user);
+  const invite = email ? await openInvite(admin, email) : null;
+  if (!mayOrder(email) && !invite) return back("invite");
 
   const rl = await checkRateLimit("apiWrite", `report-order:${user.id}`);
   if (!rl.ok) return back("checkout");

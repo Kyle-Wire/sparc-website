@@ -5,6 +5,7 @@ import {
   KIND,
   KINDS,
   MAX_ITEMS,
+  ON_HOUSE,
   checks,
   clampVal,
   defaults,
@@ -22,11 +23,11 @@ import {
   type Sketch,
 } from "@/lib/playground/sketch";
 
-const PX = 22; // svg units per metre (the svg scales to its box)
+export const PX = 22; // svg units per metre (the svg scales to its box)
 const FT = 0.3048;
 
 /** The outline of a set of cells, as one path of cell edges. */
-function outline(plan: Plan, cells: number[]): string {
+export function outline(plan: Plan, cells: number[]): string {
   const set = new Set(cells);
   let d = "";
   for (const k of cells) {
@@ -40,7 +41,7 @@ function outline(plan: Plan, cells: number[]): string {
 }
 
 /** Runs of cells along each row, so a plan draws as a few rectangles, not one per cell. */
-function runs(plan: Plan, cells: number[]): { x: number; y: number; w: number }[] {
+export function runs(plan: Plan, cells: number[]): { x: number; y: number; w: number }[] {
   const set = new Set(cells),
     out: { x: number; y: number; w: number }[] = [];
   for (let j = 0; j < plan.h; j++) {
@@ -126,7 +127,7 @@ function ItemCard({
         {custom && <span className="sk-tag">your numbers</span>}
       </button>
       <p className="sk-desc">
-        {item.pts.length || k.shape === "none" || k.shape === "roof" ? describe(item, plan) : "Not drawn: the models put it where it usually goes."}
+        {item.pts.length || ON_HOUSE.includes(k.shape) ? describe(item, plan) : "Not drawn: the models put it where it usually goes."}
       </p>
       {notes.map((n) => (
         <p key={n} className="sk-warn">
@@ -186,7 +187,25 @@ function ItemCard({
  * there for anyone who knows their build. Nothing here runs a model: the
  * sketch is what the models take (src/lib/playground/sketch.ts).
  */
-export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | null; sketch: Sketch; onChange: (s: Sketch) => void; planNote: string }) {
+export function SketchPad({
+  plan,
+  sketch,
+  onChange,
+  planNote,
+  overlay,
+  notice = true,
+  under,
+}: {
+  plan: Plan | null;
+  sketch: Sketch;
+  onChange: (s: Sketch) => void;
+  planNote: string;
+  /** Drawn on the plan under the projects, in plan units (PX per metre). */
+  overlay?: React.ReactNode;
+  notice?: boolean;
+  /** Shown under the plan, before the list. */
+  under?: React.ReactNode;
+}) {
   const [drawing, setDrawing] = React.useState<Item | null>(null);
   const [sel, setSel] = React.useState<string | null>(null);
   const svg = React.useRef<SVGSVGElement>(null);
@@ -199,8 +218,8 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
     const k = KIND[kind];
     if (items.length >= MAX_ITEMS) return;
     const item: Item = { id: newId(), kind, pts: [], vals: {} };
-    if (k.shape === "none" || k.shape === "roof" || !plan) {
-      if ((k.shape === "none" || k.shape === "roof") && has(kind)) return;
+    if (ON_HOUSE.includes(k.shape) || !plan) {
+      if (ON_HOUSE.includes(k.shape) && has(kind)) return;
       set([...items, item]);
       setSel(item.id);
       setDrawing(null);
@@ -264,7 +283,15 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
       const [x, y] = it.pts[0];
       return (
         <g key={it.id} {...common}>
-          <circle cx={x * PX} cy={y * PX} r={(v.spread / 2) * PX} fill={k.colour} fillOpacity={0.22} stroke={k.colour} strokeWidth={on ? 3 : 1.5} />
+          <circle
+            cx={x * PX}
+            cy={y * PX}
+            r={(it.kind === "shade_tree" ? v.spread / 2 : 0.45) * PX}
+            fill={k.colour}
+            fillOpacity={it.kind === "shade_tree" ? 0.22 : 0.85}
+            stroke={k.colour}
+            strokeWidth={on ? 3 : 1.5}
+          />
           <circle cx={x * PX} cy={y * PX} r={4} fill={k.colour} />
         </g>
       );
@@ -305,6 +332,7 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
   const W = (plan?.w ?? 0) * (plan?.cell ?? 1) * PX,
     H = (plan?.h ?? 0) * (plan?.cell ?? 1) * PX;
   const roof = items.find((i) => i.kind === "cool_roof");
+  const strip = items.find((i) => i.kind === "clear_zone");
   const dk = drawing ? KIND[drawing.kind] : null;
   const scaleFt = 10;
 
@@ -312,7 +340,7 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
     <div className="sk">
       <div className="sk-tools" role="toolbar" aria-label="Add a project">
         {KINDS.map((k) => {
-          const once = (k.shape === "none" || k.shape === "roof") && has(k.id);
+          const once = ON_HOUSE.includes(k.shape) && has(k.id);
           return (
             <button
               key={k.id}
@@ -331,12 +359,12 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
         })}
       </div>
 
-      <p className="sk-notice">
+      {notice && <p className="sk-notice">
         This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
         engineering or landscape architecture advice, and it is not enough to build from. Before you build: have a licensed professional design it; call 811 at
         least three business days before any digging (Pennsylvania law); check your municipality&rsquo;s permit rules; keep rain gardens at least 10 feet from a
         below-ground basement (Philadelphia Water Department guidance); and do not send water onto a neighbour&rsquo;s land.
-      </p>
+      </p>}
       <div className="sk-body">
         <div className="sk-planwrap">
           {plan ? (
@@ -391,6 +419,19 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
                 {runs(plan, plan.lot).map((r) => (
                   <rect key={`l${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#fbfbf5" />
                 ))}
+                {plan.paving &&
+                  runs(plan, plan.paving).map((r) => <rect key={`p${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#d5d2ca" />)}
+                {strip && (
+                  <path
+                    d={outline(plan, plan.house)}
+                    stroke={KIND.clear_zone.colour}
+                    strokeOpacity={0.55}
+                    strokeWidth={1.524 * 2 * PX}
+                    strokeLinejoin="round"
+                    fill="none"
+                    onClick={() => !drawing && setSel(strip.id)}
+                  />
+                )}
                 {runs(plan, plan.house).map((r) => (
                   <rect
                     key={`h${r.x}-${r.y}`}
@@ -414,6 +455,7 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
                     </text>
                   );
                 })()}
+                {overlay}
                 {items.map((it) => draw(it))}
                 {drawing && draw(drawing, true)}
                 {plan.top && (
@@ -442,6 +484,7 @@ export function SketchPad({ plan, sketch, onChange, planNote }: { plan: Plan | n
                 )}
               </svg>
               <p className="sk-small">{planNote}</p>
+              {under}
             </>
           ) : (
             <p className="sk-small">{planNote}</p>

@@ -20,7 +20,11 @@
  */
 
 export type Pt = [number, number];
-export type Shape = "line" | "area" | "point" | "roof" | "none";
+/** roof: tap the roof; ring: the strip around the house; none: nothing to draw. */
+export type Shape = "line" | "area" | "point" | "roof" | "ring" | "none";
+
+/** Shapes that apply to the house itself: one of each, nothing to draw. */
+export const ON_HOUSE: Shape[] = ["roof", "ring", "none"];
 
 export interface Source {
   text: string;
@@ -28,7 +32,7 @@ export interface Source {
 }
 
 /** How a number is shown and entered. Stored values are metric (m, fraction, mm/hr). */
-export type Show = "ftin" | "in" | "ft" | "pct" | "inhr" | "ratio" | "choice";
+export type Show = "ftin" | "in" | "ft" | "pct" | "inhr" | "gal" | "ratio" | "choice";
 
 export interface Field {
   key: string;
@@ -73,6 +77,12 @@ export interface Plan {
   house: number[];
   lot: number[];
   context?: number[];
+  /** Paved cells on the lot (drive, patio): they shed rain like the roof. */
+  paving?: number[];
+  /** Roof height in metres, where known (the sample house). */
+  roofH?: number;
+  /** Latitude, for the sun's path (the sample house is in Philadelphia). */
+  lat?: number;
   frame: Frame;
   /** A word for the bottom edge, when known ("Street"). */
   bottom?: string;
@@ -88,6 +98,8 @@ export interface Sketch {
 
 const M_PER_IN = 0.0254;
 const M_PER_FT = 0.3048;
+/** One US gallon is 231 cubic inches. */
+export const M3_PER_GAL = 231 * 0.0254 ** 3;
 
 export const FIELD_UNIT: Record<Show, string> = {
   ftin: "ft",
@@ -95,6 +107,7 @@ export const FIELD_UNIT: Record<Show, string> = {
   ft: "ft",
   pct: "%",
   inhr: "in/hr",
+  gal: "gal",
   ratio: "",
   choice: "",
 };
@@ -111,6 +124,8 @@ export function toShown(f: Field, v: number): number {
       return v * 100;
     case "inhr":
       return v / 25.4;
+    case "gal":
+      return v / M3_PER_GAL;
     default:
       return v;
   }
@@ -128,6 +143,8 @@ export function fromShown(f: Field, n: number): number {
       return n / 100;
     case "inhr":
       return n * 25.4;
+    case "gal":
+      return n * M3_PER_GAL;
     default:
       return n;
   }
@@ -155,6 +172,8 @@ export function showValue(f: Field, v: number | string): string {
       return `${Math.round(n * 100)}%`;
     case "inhr":
       return `${+(n / 25.4).toFixed(1)} in/hr`;
+    case "gal":
+      return `${Math.round(n / M3_PER_GAL)} gal`;
     default:
       return String(+n.toFixed(2));
   }
@@ -205,6 +224,26 @@ const S = {
   ufWind: {
     text: "University of Florida IFAS, Windbreaks (FR289)",
     url: "https://ask.ifas.ufl.edu/publication/FR289",
+  },
+  nfs: {
+    text: "Nebraska Forest Service, How windbreaks work",
+    url: "https://nfs.unl.edu/how-windbreaks-work",
+  },
+  osu: {
+    text: "Oregon State University Extension, The home ignition zone (EM 9247)",
+    url: "https://extension.oregonstate.edu/catalog/pub/em-9247-home-ignition-zone-protecting-your-property-wildfire",
+  },
+  ibhs: {
+    text: "IBHS and NFPA Firewise, Immediate (noncombustible) zone",
+    url: "https://tfsweb.tamu.edu/wp-content/uploads/2025/01/FirewiseFactSheetsImmediateNoncombustible-Zone_wLogo.pdf",
+  },
+  lbnl: {
+    text: "Lawrence Berkeley National Laboratory, Cool roofs",
+    url: "https://heatisland.lbl.gov/node/22",
+  },
+  pwdHome: {
+    text: "Philadelphia Water, Homeowner's guide to stormwater management",
+    url: "https://water.phila.gov/pool/files/homeowners-stormwater-handbook.pdf",
   },
   floodsim: {
     text: "FloodSim's rain garden defaults and our what-if study's French drain",
@@ -388,7 +427,7 @@ export const KINDS: Kind[] = [
         from: "UF and Nebraska Extension: 40 to 60% open shelters the most ground",
       },
     ],
-    sources: [S.ufWind, S.unl],
+    sources: [S.nfs, S.ufWind, S.unl],
   },
   {
     id: "cool_roof",
@@ -409,6 +448,45 @@ export const KINDS: Kind[] = [
       },
     ],
     sources: [S.crrc],
+  },
+  {
+    id: "rain_barrel",
+    name: "Rain barrel",
+    how: "Tap the downspout it sits under.",
+    shape: "point",
+    colour: "#3b7fb5",
+    fields: [
+      {
+        key: "gallons",
+        label: "How much it holds",
+        show: "gal",
+        def: 0.2423,
+        min: 0.1514,
+        max: 1.893,
+        help: "One barrel, or several linked together.",
+        from: "Philadelphia Water: 3.5 barrels hold 225 gallons, about 64 each",
+      },
+      {
+        key: "share",
+        label: "Share of the roof that drains to this downspout",
+        show: "pct",
+        def: 0.25,
+        min: 0.05,
+        max: 1,
+        help: "A house with four downspouts sends about a quarter of the roof to each.",
+        from: "Our pick: one of four downspouts",
+      },
+    ],
+    sources: [S.pwdHome],
+  },
+  {
+    id: "clear_zone",
+    name: "Stone strip, 0–5 ft",
+    how: "Tap the house: a strip of gravel or stone 5 ft wide all around it.",
+    shape: "ring",
+    colour: "#8a8577",
+    fields: [],
+    sources: [S.osu, S.ibhs],
   },
   {
     id: "backwater_valve",
@@ -476,6 +554,10 @@ export function describe(item: Item, plan: Plan | null): string {
       return `${f("spread")} across and ${f("height")} tall when grown`;
     case "windbreak":
       return `${Math.round(length(item.pts) / M_PER_FT)} ft of ${v.type === "hedge" ? "hedge" : "solid fence"}, ${f("height")} tall`;
+    case "rain_barrel":
+      return `${f("gallons")} under a downspout that takes ${f("share")} of the roof`;
+    case "clear_zone":
+      return "Gravel or stone, no plants or mulch, 5 ft out from every wall";
     case "cool_roof": {
       const roof = plan ? plan.house.length * plan.cell * plan.cell : 0;
       return `${roof ? `${Math.round(roof / SQFT)} sq ft of roof, ` : ""}reflects ${f("reflectance")} of sunlight`;
@@ -507,7 +589,7 @@ function samples(item: Item): Pt[] {
 }
 
 /** Nearest distance from a point to the house, in metres (cell centres). */
-function toHouse(plan: Plan, p: Pt): number {
+export function toHouse(plan: Plan, p: Pt): number {
   let best = Infinity;
   for (const k of plan.house) {
     const cx = ((k % plan.w) + 0.5) * plan.cell,
@@ -523,7 +605,7 @@ function toHouse(plan: Plan, p: Pt): number {
  * off the lot and says so.
  */
 export function checks(item: Item, plan: Plan | null): string[] {
-  if (!plan || KIND[item.kind]?.shape === "none" || KIND[item.kind]?.shape === "roof") return [];
+  if (!plan || ON_HOUSE.includes(KIND[item.kind]?.shape)) return [];
   const lot = new Set(plan.lot),
     house = new Set(plan.house);
   const pts = samples(item);
@@ -678,7 +760,7 @@ export function toModels(sketch: Sketch): ModelInputs {
   };
   for (const it of sketch.items) {
     const v = { ...defaults(it.kind), ...it.vals } as Record<string, number & string>;
-    const drawn = it.pts.length > 0 || KIND[it.kind].shape === "roof";
+    const drawn = it.pts.length > 0 || KIND[it.kind].shape === "roof" || KIND[it.kind].shape === "ring";
     if (!drawn) {
       out.other.push({
         id: it.id,
@@ -761,6 +843,10 @@ export function toModels(sketch: Sketch): ModelInputs {
         amount: 1,
         albedo: v.reflectance,
       });
+    } else if (it.kind === "rain_barrel") {
+      out.other.push({ id: it.id, kind: it.kind, vals: v, note: "storage only: counted against the roof's runoff, not placed in the flood grid" });
+    } else if (it.kind === "clear_zone") {
+      out.other.push({ id: it.id, kind: it.kind, vals: v, note: "fire: no fuel within 5 ft of the walls" });
     } else {
       out.other.push({
         id: it.id,
@@ -812,6 +898,31 @@ export function demoPlan(): Plan {
     bottom: "Street",
     top: "Back alley",
   };
+}
+
+/**
+ * The public sample: a made-up detached house on a 79 by 105 ft lot, street to
+ * the south, north up, a drive along the east side. Its sun is Philadelphia's.
+ * It is a drawing, not a real place, so anyone can play with it.
+ */
+export function samplePlan(): Plan {
+  const w = 36,
+    h = 40;
+  const house: number[] = [],
+    lot: number[] = [],
+    context: number[] = [],
+    paving: number[] = [];
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const k = j * w + i;
+      const inLot = i >= 6 && i < 30 && j >= 4 && j < 36;
+      if (inLot && i >= 12 && i < 24 && j >= 20 && j < 29) house.push(k);
+      else if (inLot) {
+        lot.push(k);
+        if (i >= 25 && i < 28 && j >= 22) paving.push(k);
+      } else if ((i < 4 && j >= 18 && j < 28) || (i >= 32 && j >= 19 && j < 29)) context.push(k);
+    }
+  return { w, h, cell: 1, house, lot, context, paving, roofH: 7, lat: 39.95, frame: { kind: "demo" }, bottom: "Street", top: "↑ N" };
 }
 
 /**

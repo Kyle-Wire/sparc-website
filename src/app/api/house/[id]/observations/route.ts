@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOrigin } from "@/lib/require-same-origin";
 import { currentUser, ownOrder } from "@/lib/house/server";
 import { checkObservation, NOTES_PER_DAY } from "@/lib/live/notes";
 import { trackServerEvent } from "@/lib/funnel/track";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 // house. It never changes a reading; the runner adds it to the home record as
 // an observation, an independent check of the models at this house.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "cross-origin" }, { status: 403 });
   const { id } = await params;
   const own = await ownOrder(id);
   if (!own || own.order.status !== "delivered") return NextResponse.json({ error: "not found" }, { status: 404 });

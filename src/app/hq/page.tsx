@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { confirmedEmail } from "@/lib/auth/confirmed";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadBoard, mayOpenHq, WINDOWS, type Window } from "@/lib/funnel/load";
 import { Dashboard } from "@/components/hq/Dashboard";
@@ -19,7 +20,7 @@ export default async function HqPage({ searchParams }: Props) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent("/hq")}`);
-  if (!mayOpenHq(user.email)) notFound();
+  if (!mayOpenHq(confirmedEmail(user))) notFound();
 
   const sp = await searchParams;
   const d = Number(sp.d);

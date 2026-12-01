@@ -19,6 +19,10 @@ export const LIMITS = {
   waitlist: { windowSeconds: 3600, limit: 5 },
   // A visitor clicking around a map; a scraper is stopped well before it costs much.
   inspect: { windowSeconds: 600, limit: 120 },
+  // The address check's email (security pass S2): one address gets at most
+  // three result emails a day, whoever asks, so the form cannot be used to
+  // flood someone's inbox from many IPs.
+  leadEmail: { windowSeconds: 86400, limit: 3 },
 } as const;
 export type CountBucket = keyof typeof LIMITS;
 

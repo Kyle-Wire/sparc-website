@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOrigin } from "@/lib/require-same-origin";
 import { catalogFile, currentUser, ownOrder } from "@/lib/house/server";
 import { catalogNames } from "@/lib/live/record";
 import { checkProject, NOTES_PER_DAY } from "@/lib/live/notes";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 // (project_built, CHI tools/home/record.py). Row level security on
 // public.house_projects enforces the same ownership.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (!isSameOrigin(req)) return NextResponse.json({ error: "cross-origin" }, { status: 403 });
   const { id } = await params;
   const own = await ownOrder(id);
   if (!own || own.order.status !== "delivered") return NextResponse.json({ error: "not found" }, { status: 404 });

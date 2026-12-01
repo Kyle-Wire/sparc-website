@@ -133,14 +133,14 @@ export const SIMULATE = {
 
 export const AFTER = {
   kicker: "after you move in",
-  title: "Then try the fixes before you pay for them.",
+  title: "Then see what a fix would change, before you spend on it.",
   lead:
     "The block record helps you find a house. The house report helps you decide on one. After you buy, the same models can show what a project around the house would change, before you spend on it.",
   items: [
     {
       n: "in the report",
       t: "A what-if page for flood",
-      b: "Move a slider for a French drain or a rain garden, and the modeled water at your walls changes with it. It is trained on your own house, and offered only where its own accuracy check passes there.",
+      b: "Draw a French drain or a rain garden on your lot, and see the modeled water at your walls change. It is trained on your own house, and offered only where its own accuracy check passes there.",
     },
     {
       n: "for 12 months",

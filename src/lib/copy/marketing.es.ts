@@ -121,14 +121,14 @@ export const SIMULATE = {
 
 export const AFTER = {
   kicker: "después de mudarse",
-  title: "Luego, pruebe los arreglos antes de pagarlos.",
+  title: "Luego, vea qué cambiaría un arreglo antes de gastar en él.",
   lead:
     "El registro de la cuadra le ayuda a encontrar una casa. El informe de la casa le ayuda a decidirse. Después de comprar, los mismos modelos pueden mostrar qué cambiaría un proyecto alrededor de la casa, antes de que gaste en él.",
   items: [
     {
       n: "en el informe",
       t: "Una página de «qué pasaría si» para inundaciones",
-      b: "Mueva un control para un drenaje francés o un jardín de lluvia, y el agua modelada en sus paredes cambia con él. Se entrena con su propia casa y solo se ofrece donde su propia prueba de precisión pasa allí.",
+      b: "Dibuje un drenaje francés o un jardín de lluvia en su terreno, y vea cómo cambia el agua modelada en sus paredes. Se entrena con su propia casa y solo se ofrece donde su propia prueba de precisión pasa allí.",
     },
     {
       n: "durante 12 meses",

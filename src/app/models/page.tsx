@@ -89,13 +89,13 @@ export default function ModelsPage() {
         </div>
       </Section>
 
-      <Section sunken kicker="what if" title="Try a project before you pay for it.">
+      <Section sunken kicker="what if" title="See what a project would change.">
         <div className="split-1-1" style={{ alignItems: "start" }}>
           <div className="prose">
             <p>
               The projects on offer are ones a home owner can do: a rain garden, a French drain, taking up
-              paving, rain barrels, planting trees, a lighter roof. You pick one, the model runs again, and
-              you see what it changes in the model.
+              paving, rain barrels, planting trees, a lighter roof. After you buy, you draw one on your own lot,
+              the model runs again, and you see what it changes in the model.
             </p>
             <p>Every what-if result will say three things beside the number:</p>
             <ul>

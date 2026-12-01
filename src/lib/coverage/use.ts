@@ -309,7 +309,15 @@ export async function landUseAt(block: LatLon, point: LatLon, ms = 9_000, urls: 
   const timer = setTimeout(() => ctl.abort(), ms);
   const query = overpassQuery(block);
   try {
-    const elements = await Promise.any(urls.map((u) => askOne(u, query, ctl.signal)));
+    const t0 = Date.now();
+    const asks = urls.map((u) =>
+      askOne(u, query, ctl.signal).catch((e: unknown) => {
+        // Why a server failed, for the runtime logs: host, reason and time only, never the place.
+        console.warn(`[use] ${new URL(u).host} failed after ${Date.now() - t0} ms: ${e instanceof Error ? e.message : String(e)}`);
+        throw e;
+      }),
+    );
+    const elements = await Promise.any(asks);
     return classifyUse(elements, point);
   } catch {
     return { kind: "not_checked", tag: null, reason: "OpenStreetMap's query service did not answer just now." };

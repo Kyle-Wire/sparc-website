@@ -5,7 +5,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import type * as React from "react";
 import type { Route } from "next";
-import { LockedShelf } from "@/components/place/cards";
+import { SamplePlayground } from "@/components/playground/SamplePlayground";
 import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES } from "@/lib/model-pages";
 
@@ -89,28 +89,16 @@ export default function ModelsPage() {
         </div>
       </Section>
 
-      <Section sunken kicker="what if" title="See what a project would change.">
-        <div className="split-1-1" style={{ alignItems: "start" }}>
-          <div className="prose">
-            <p>
-              The projects on offer are ones a home owner can do: a rain garden, a French drain, taking up
-              paving, rain barrels, planting trees, a lighter roof. After you buy, you draw one on your own lot,
-              the model runs again, and you see what it changes in the model.
-            </p>
-            <p>Every what-if result will say three things beside the number:</p>
-            <ul>
-              <li>It is modeled. It has not been checked at this place.</li>
-              <li>What kind of model produced it, and where that model has been tested.</li>
-              <li>The margin: how far off the model has been where it could be checked.</li>
-            </ul>
-            <p>
-              For heat, a project is shown as a change across the neighborhood, not as a
-              promise about one street. We are not promising an outcome. We are giving you a way to
-              see the problem and what each option changes in the model.
-            </p>
-          </div>
-          <LockedShelf kind="flood-whatif" />
+      <Section sunken kicker="what if" title="See what a project would change." id="playground">
+        <div className="prose" style={{ marginBottom: 18 }}>
+          <p>
+            Put a tree, a drain, a rain garden or a hedge on this sample house, and wind, heat, fire and flood each show what changed. A tree that shades the
+            walls can also put fuel close to the house; a rain garden that holds the storm can send water toward a basement. Seeing all four at once is the
+            point. Free to play with: it&rsquo;s a made-up house, worked out in your browser from standard formulas, each with its range and its source.
+          </p>
+          <p>After you buy, the same tools work on your own lot, and the full models run with your projects in them.</p>
         </div>
+        <SamplePlayground />
       </Section>
 
       <Section kicker="said plainly" title="What the report covers, and what it doesn’t.">

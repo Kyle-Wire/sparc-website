@@ -1,0 +1,29 @@
+{
+  "built": "2026-12-01T17:37:41+00:00",
+  "ratings": {
+    "publisher": "NOAA NCEI, Regional Snowfall Index",
+    "url": "https://www.ncei.noaa.gov/access/monitoring/rsi/societal-impacts",
+    "files": [
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/northeast.json",
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/southeast.json",
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/ohio-valley.json",
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/upper-midwest.json",
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/south.json",
+      "https://www.ncei.noaa.gov/snow-and-ice/rsi/societal-impacts/northern-rockies-and-plains.json"
+    ],
+    "snapshot": "scripts/data/ncei-rsi-snapshot.txt",
+    "snapshotSha256": "38bebb427f7600a444929a1df12894544a4ad188d30ee630fe43306fe78d66ea",
+    "storms": 572,
+    "regionRatings": 1277,
+    "record": "1900 to 2026"
+  },
+  "tracks": {
+    "drawnBy": "SPARC Labs, scripts/winter-tracks/build_winter_tracks.py",
+    "pressure": "ERA5 hourly mean sea level pressure, 0.25 degree (ARCO-ERA5 on Google Cloud)",
+    "url": "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3",
+    "credit": "Contains modified Copernicus Climate Change Service information 2026",
+    "from": "1940",
+    "tracked": 445,
+    "notTracked": []
+  }
+}

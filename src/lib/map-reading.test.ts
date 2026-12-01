@@ -80,7 +80,9 @@ test("sea level rise reads water, low-lying ground and dry ground", () => {
 test("layers with no hover reading return none", () => {
   assert.equal(readPixel("faults", [255, 0, 0, 255]), null);
   assert.equal(readPixel("tracks", [0, 0, 0, 255]), null);
-  for (const l of LAYERS) assert.equal(l.hoverable, !["faults", "tracks"].includes(l.key), l.key);
+  assert.equal(readPixel("winter", [0, 0, 0, 255]), null);
+  // Track layers name themselves from the line under the cursor, not from a tile pixel.
+  for (const l of LAYERS) assert.equal(l.hoverable, !["faults", "tracks", "winter"].includes(l.key), l.key);
 });
 
 test("every legend has words, and ramps run low to high", () => {

@@ -13,7 +13,10 @@ import { windFrequencyAt } from "@/lib/place/wind";
 import { Questions } from "@/components/place/questions";
 import { OpenQuestion, RecordMeter } from "@/components/place/conversion";
 import { KM_PER_MILE, parsePlaceSlug } from "@/lib/place/coords";
-import type { NearbyStorm } from "@/lib/place/hurricanes";
+import type { NearbyStorm, NearbyStorms } from "@/lib/place/hurricanes";
+import { HURRICANE_CLASSES, RSI_COLORS, inkOn } from "@/lib/place/intensity";
+import { DRAW_FROM_CATEGORY, DRAW_MAX, RSI_WORDS, regionOfState, winterStormsFor, type RegionStorm, type RegionStorms } from "@/lib/place/winter";
+import { StormTimeline } from "@/components/place/StormTimeline";
 import type { Lookup } from "@/lib/place/lookup";
 import type { TractRisk } from "@/lib/place/nri";
 import { claimsNotLocatedPct, OPENFEMA_STATEMENT, type CountyDeclarations, type TractClaims } from "@/lib/place/openfema";
@@ -26,7 +29,9 @@ import type { Ground, LandCover } from "@/lib/place/surroundings";
 //
 // What may appear in a record card: a value read from a public register, the
 // register's own words for it, and its source and date. No card interprets a
-// record as safe or unsafe, and nothing here is SPARC Labs model output. The
+// record as safe or unsafe, and nothing here is SPARC Labs model output, with
+// one marked exception: the winter storm tracks, which NOAA does not publish and
+// we draw from public pressure maps (src/lib/place/winter.ts). The
 // sentences around each value are templates in this file; the values come
 // from src/lib/place. See docs/design/site-redesign-brief.md.
 //
@@ -85,11 +90,145 @@ function list(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function stormLine(s: NearbyStorm): string {
+/** The strength class at a storm's nearest point, for its chip and its dot. */
+function nearbyClass(s: NearbyStorm) {
+  if (s.categoryNearby > 0) return HURRICANE_CLASSES[s.categoryNearby + 1];
+  if (s.statusNearby === "tropical storm" || s.statusNearby === "subtropical storm") return HURRICANE_CLASSES[1];
+  if (s.statusNearby === "tropical depression" || s.statusNearby === "subtropical depression") return HURRICANE_CLASSES[0];
+  return null;
+}
+
+function Chip({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <span className="storm-chip" style={{ background: color, color: inkOn(color) }}>
+      {children}
+    </span>
+  );
+}
+
+function StormItem({ s }: { s: NearbyStorm }) {
   const who = s.name ? `${s.name}, ${s.year}` : `Unnamed storm, ${s.year}`;
   const what = s.categoryNearby > 0 ? `category ${s.categoryNearby} hurricane` : s.statusNearby;
   const where = s.closestKm < 2 ? "over this place" : `${miles(s.closestKm)} mi away`;
-  return `${who}: ${what} at its nearest point, ${where}`;
+  const cls = nearbyClass(s);
+  const wind = s.windMphNearby ? `, top winds about ${s.windMphNearby} mph` : ", no wind on record";
+  const peak =
+    s.peakCategory > s.categoryNearby && s.peakCategory > 0 ? ` It peaked at category ${s.peakCategory} elsewhere on its path.` : "";
+  return (
+    <li>
+      {cls ? <Chip color={cls.color}>{cls.short}</Chip> : <Chip color="#e6e6e3">Remnant</Chip>}
+      {who}: {what} at its nearest point, {where}
+      {wind}.{peak}
+    </li>
+  );
+}
+
+function HurricaneTimeline({ storms }: { storms: NearbyStorms }) {
+  const levels = HURRICANE_CLASSES.map((c) => c.short);
+  const dots = storms.storms.flatMap((s) => {
+    const c = nearbyClass(s);
+    if (!c) return [];
+    return [{ year: s.year, level: HURRICANE_CLASSES.indexOf(c), color: c.color, title: `${s.name ?? "Unnamed"} ${s.year}: ${c.label}` }];
+  });
+  const remnants = storms.storms.length - dots.length;
+  const from = Math.min(...storms.storms.map((s) => s.year), 1950);
+  const to = new Date().getFullYear();
+  return (
+    <StormTimeline
+      dots={dots}
+      levels={levels}
+      from={Math.floor(from / 10) * 10}
+      to={to}
+      band={{ from: Math.floor(from / 10) * 10, to: 1966, words: "Before satellites: winds estimated" }}
+      label={`Each dot is a storm, placed by year and by how strong it was at its nearest point.${
+        remnants > 0 ? ` ${remnants} remnant${remnants === 1 ? "" : "s"} of storms, no longer tropical, ${remnants === 1 ? "is" : "are"} counted above but not dotted.` : ""
+      }`}
+    />
+  );
+}
+
+function WinterItem({ s }: { s: RegionStorm }) {
+  const why =
+    s.noTrack === "before-1940"
+      ? "no track (before 1940)"
+      : s.noTrack === "weak-fit"
+        ? "no track drawn (the low could not be picked out with confidence)"
+        : s.noTrack === "not-found"
+          ? "no track found"
+          : `${s.minHpa} hPa at its deepest${s.bomb ? ", a bomb cyclone" : ""}`;
+  return (
+    <li>
+      <Chip color={RSI_COLORS[s.category]}>Cat {s.category}</Chip>
+      {s.dates}: {RSI_WORDS[s.category].toLowerCase()}, {why}
+    </li>
+  );
+}
+
+function WinterCard({ w }: { w: RegionStorms | null }) {
+  if (!w) {
+    return (
+      <RecordCard hazard="storm" about="Snowstorms and nor'easters" term="storm-track" source="NOAA NCEI, Regional Snowfall Index">
+        <p>
+          NOAA&apos;s Regional Snowfall Index rates snowstorms for the eastern two thirds of the country only. This place
+          is outside the six regions it covers, so there is no rating to show.
+        </p>
+      </RecordCard>
+    );
+  }
+  const big = w.byCategory[3] + w.byCategory[4] + w.byCategory[5];
+  return (
+    <RecordCard
+      hazard="storm"
+      about="Snowstorms and nor'easters"
+      term="storm-track"
+      figure={w.total.toLocaleString("en-US")}
+      figureNote={`rated for the ${w.regionName} region, ${big} of them Category 3 or worse`}
+      source={`${w.ratingsSource}; tracks drawn by SPARC Labs from ERA5`}
+      asOf={w.record}
+    >
+      <p>
+        NOAA rates big snowstorms region by region on a 1 to 5 scale, by how much snow fell, over how wide an area, and
+        how many people lived under it. These are the storms it rated for the {w.regionName}. Strongest on record:
+      </p>
+      <ul className="storm-list">
+        {w.strongest.map((s) => (
+          <WinterItem key={s.id} s={s} />
+        ))}
+      </ul>
+      <p>Most recent:</p>
+      <ul className="storm-list">
+        {w.recent.map((s) => (
+          <WinterItem key={s.id} s={s} />
+        ))}
+      </ul>
+      <WinterTimeline w={w} />
+      <p className="storm-gap">
+        The map draws the tracks of the {w.drawn.length} strongest storms since 1940 (Category {DRAW_FROM_CATEGORY} or more,
+        at most {DRAW_MAX}); the chart dots every one.
+        {w.untracked.before1940 > 0 ? ` ${w.untracked.before1940} storms before 1940 have a rating but no track, because the pressure maps we draw from start in 1940.` : ""}
+        {w.untracked.weakFit + w.untracked.notFound > 0
+          ? ` For ${w.untracked.weakFit + w.untracked.notFound} more, the storm's low could not be picked out with confidence, so none is drawn.`
+          : ""}
+      </p>
+      <p className="record-aside">
+        The rating is for the whole region, not this block: a Category 5 storm can miss one town. The track is the low&apos;s
+        center, and the heaviest snow often falls well away from it, on its cold side. Tracks: {w.trackCredit}.
+      </p>
+    </RecordCard>
+  );
+}
+
+function WinterTimeline({ w }: { w: RegionStorms }) {
+  return (
+    <StormTimeline
+      dots={w.all.map((s) => ({ year: s.year, level: s.category - 1, color: RSI_COLORS[s.category], title: `${s.dates}: Category ${s.category}, ${RSI_WORDS[s.category]}` }))}
+      levels={[1, 2, 3, 4, 5].map((c) => `${c} ${RSI_WORDS[c]}`)}
+      from={1900}
+      to={new Date().getFullYear()}
+      band={{ from: 1900, to: 1940, words: "Rated, but no track: pressure maps start 1940" }}
+      label={`Each dot is one of the ${w.total} storms NOAA rated for the ${w.regionName}, by year and category.`}
+    />
+  );
 }
 
 function ClaimsCard({ res, tractName }: { res: Lookup<TractClaims>; tractName: string }) {
@@ -374,7 +513,14 @@ export default async function PlacePage({ params }: Props) {
   const tracks: TrackLine[] = storms.storms.map((s) => ({
     id: s.id,
     label: s.name ? `${s.name} ${s.year}` : `Unnamed ${s.year}`,
-    lines: s.lines,
+    runs: s.runs,
+  }));
+  const region = areas.ok ? regionOfState(areas.data.stateFips) : null;
+  const winter = region ? winterStormsFor(region) : null;
+  const winterTracks: TrackLine[] = (winter?.drawn ?? []).map((s) => ({
+    id: s.id,
+    label: `Snowstorm, ${s.dates} (Cat ${s.category})`,
+    runs: s.runs,
   }));
 
   return (
@@ -420,6 +566,7 @@ export default async function PlacePage({ params }: Props) {
             slug={slug}
             place={place}
             tracks={tracks}
+            winter={winterTracks}
             aside={
               <Suspense fallback={<VerdictsPending />}>
                 <Later value={verdicts}>
@@ -487,11 +634,12 @@ export default async function PlacePage({ params }: Props) {
                         : `${storms.hurricanesNearby} ${storms.hurricanesNearby === 1 ? "was" : "were"} at hurricane strength at the nearest point.`}{" "}
                       The count includes depressions and the remnants of storms. Most recent:
                     </p>
-                    <ul>
+                    <ul className="storm-list">
                       {storms.storms.slice(0, 6).map((s) => (
-                        <li key={s.id}>{stormLine(s)}</li>
+                        <StormItem key={s.id} s={s} />
                       ))}
                     </ul>
+                    <HurricaneTimeline storms={storms} />
                   </>
                 ) : (
                   <p>NOAA&apos;s record has no tropical storm or hurricane track this close to the place.</p>
@@ -501,6 +649,8 @@ export default async function PlacePage({ params }: Props) {
                   a track is not a measure of what this block got.
                 </p>
               </RecordCard>
+
+              <WinterCard w={winter} />
 
               <RecordCard hazard="flood" about="Sea level rise" term="sea-level-rise" source="NOAA Office for Coastal Management, Sea Level Rise Viewer data">
                 <p>

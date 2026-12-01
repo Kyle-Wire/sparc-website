@@ -19,6 +19,8 @@
 // The words beside each colour are the publisher's, shortened. Nothing here
 // is SPARC Labs model output.
 
+import { HURRICANE_CLASSES, PRESSURE_CLASSES } from "@/lib/place/intensity";
+
 export type Rgb = readonly [number, number, number];
 
 export interface LegendClass {
@@ -34,10 +36,11 @@ export type LegendSpec =
   | { kind: "ramp"; stops: { at: number; color: string }[]; ticks: number[]; unit: string; lowWord?: string; highWord?: string }
   /** FEMA's own swatch images (hatched patterns cannot be a flat colour). */
   | { kind: "fema" }
-  /** A drawn line of our own, for records we draw ourselves (storm tracks). */
-  | { kind: "track" };
+  /** Storm tracks colored by strength (src/lib/place/intensity.ts): darker
+   *  and thicker is stronger. `dashed` names what the dashed grey stretches are. */
+  | { kind: "intensity"; classes: { color: string; width: number; label: string }[]; dashed?: string; scaleNote: string };
 
-export type LayerKey = "fema" | "slr" | "canopy" | "paving" | "landslide" | "faults" | "tracks";
+export type LayerKey = "fema" | "slr" | "canopy" | "paving" | "landslide" | "faults" | "tracks" | "winter";
 export type Hazard = "flood" | "heat" | "ground" | "storm";
 
 export interface LayerInfo {
@@ -58,6 +61,8 @@ export interface LayerInfo {
   minZoom?: number;
   /** True when hovering can read a class off the publisher's tile. */
   hoverable: boolean;
+  /** Set when part of the layer is drawn by SPARC Labs rather than taken as published. */
+  ours?: string;
 }
 
 export const HAZARD_WORDS: Record<Hazard, string> = {
@@ -222,14 +227,36 @@ export const LAYERS: LayerInfo[] = [
   {
     key: "tracks",
     hazard: "storm",
-    chip: "Storm tracks",
-    title: "Storm tracks",
-    what: "Paths of the tropical storms and hurricanes listed on this page. The map zooms out to show them.",
+    chip: "Hurricane tracks",
+    title: "Hurricane and tropical storm tracks",
+    what: "Paths of the storms listed on this page, colored by how strong NOAA recorded each one at each point. Point at a line to name it.",
     publisher: "NOAA National Hurricane Center, HURDAT2",
     vintage: "as listed below",
     grain: "the storm's center, every six hours",
-    legend: { kind: "track" },
+    legend: {
+      kind: "intensity",
+      classes: HURRICANE_CLASSES.map((c) => ({ color: c.color, width: c.width, label: c.label })),
+      dashed: "No longer tropical (a remnant or winter-type storm), or NOAA gives no wind for that point",
+      scaleNote: "Saffir-Simpson scale, the storm's top sustained wind. Before weather satellites (the 1960s) NOAA's winds are estimates from ship and shore reports.",
+    },
     hoverable: false,
+  },
+  {
+    key: "winter",
+    hazard: "storm",
+    chip: "Winter storms",
+    title: "Snowstorm and nor'easter tracks",
+    what: "Paths of the strongest snowstorms NOAA rated for this region since 1940, colored by the pressure at the storm's center. Lower pressure is a deeper, stronger storm. Point at a line to name it.",
+    publisher: "Ratings: NOAA NCEI, Regional Snowfall Index. Tracks: SPARC Labs from ERA5 (contains modified Copernicus Climate Change Service information)",
+    vintage: "as listed below",
+    grain: "the low's center, every six hours",
+    legend: {
+      kind: "intensity",
+      classes: PRESSURE_CLASSES.map((c) => ({ color: c.color, width: c.width, label: c.label })),
+      scaleNote: "Central pressure in hectopascals (hPa). An ordinary day is about 1013.",
+    },
+    hoverable: false,
+    ours: "NOAA rates the storms; the tracks are drawn by SPARC Labs from public pressure maps, because NOAA publishes none",
   },
 ];
 

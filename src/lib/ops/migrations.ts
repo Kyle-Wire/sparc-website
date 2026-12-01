@@ -29,6 +29,20 @@ export const PROBES: Record<string, Probe> = {
   "0016": { table: "partners", columns: "id" },
   "0022": { table: "report_orders", columns: "pay_session_id,cap_claimed_at" },
   "0024": { table: "email_log", columns: "status,template,props,attempts,next_try_at" },
+  // Added 1 Dec 2026 (test-order thread): every migration that adds a table
+  // or column now has a probe, so db:status no longer reads "can't tell" for
+  // 0015 to 0026. Two files share 0026, so a probe may be keyed by the whole
+  // file name; that key wins over the four-digit one.
+  "0015": { table: "report_shares", columns: "id" },
+  "0017": { table: "playground_requests", columns: "id" },
+  "0018": { table: "report_orders", columns: "rush,rush_fee_cents" },
+  "0019": { table: "report_surveys", columns: "order_id" },
+  "0020": { table: "coverage_leads", columns: "id" },
+  "0021": { table: "report_orders", columns: "report_language" },
+  "0023": { table: "house_observations", columns: "id" },
+  "0025": { table: "playground_requests", columns: "design" },
+  "0026_homes_only": { table: "report_orders", columns: "use_check" },
+  "0026_lot_band": { table: "report_orders", columns: "lot_band,lot_fee_cents" },
 };
 
 export type State = "applied" | "missing" | "unknown" | "error";
@@ -51,8 +65,9 @@ export function statusRows(files: string[], probe: Record<string, State>, marks:
       const n = file.slice(0, 4);
       const name = file.replace(/\.sql$/, "");
       if (marks.includes(name)) return { file, state: "applied" as State, how: "schema_marks" };
-      const p = probe[n];
-      if (p) return { file, state: p, how: PROBES[n] ? `${PROBES[n].table}(${PROBES[n].columns})` : "probe" };
+      const key = probe[name] !== undefined ? name : n;
+      const p = probe[key];
+      if (p) return { file, state: p, how: PROBES[key] ? `${PROBES[key].table}(${PROBES[key].columns})` : "probe" };
       return { file, state: "unknown" as State, how: "no probe (changes functions, policies or constraints only)" };
     });
 }

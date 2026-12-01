@@ -57,6 +57,10 @@ import ReportUpdated, {
   subject as reportUpdatedSubject,
   type ReportUpdatedProps,
 } from "@/emails/report-updated";
+import ReportRefunded, {
+  subject as reportRefundedSubject,
+  type ReportRefundedProps,
+} from "@/emails/report-refunded";
 import ReportPaymentNeeded, {
   subject as reportPaymentNeededSubject,
   type ReportPaymentNeededProps,
@@ -118,6 +122,7 @@ export type EmailTemplate =
   | { template: "report-order-received"; props: ReportOrderReceivedProps }
   | { template: "report-delivered"; props: ReportDeliveredProps }
   | { template: "report-payment-needed"; props: ReportPaymentNeededProps }
+  | { template: "report-refunded"; props: ReportRefundedProps }
   | { template: "report-feedback"; props: ReportFeedbackProps }
   | { template: "report-updated"; props: ReportUpdatedProps }
   | { template: "report-waitlist-joined"; props: ReportWaitlistJoinedProps }
@@ -179,6 +184,10 @@ const registry: Registry = {
   "report-payment-needed": {
     Component: ReportPaymentNeeded,
     subject: reportPaymentNeededSubject,
+  },
+  "report-refunded": {
+    Component: ReportRefunded,
+    subject: reportRefundedSubject,
   },
   "report-feedback": {
     Component: ReportFeedback,

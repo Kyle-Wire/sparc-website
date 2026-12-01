@@ -271,30 +271,50 @@ export function classifyUse(elements: OsmElement[], p: LatLon): UseAnswer {
 
 // --- the lookup -----------------------------------------------------------
 
-export const OVERPASS_URL = process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter";
+/** Overpass servers, asked at once; the first good answer wins. The main
+ *  server timed out on every live /check in the 1 Dec test order, so one
+ *  server is not enough. OVERPASS_URLS (comma list) overrides; OVERPASS_URL
+ *  is still read for one server. */
+export const OVERPASS_URLS: string[] = (process.env.OVERPASS_URLS || process.env.OVERPASS_URL ||
+  "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter")
+  .split(",").map((u) => u.trim()).filter(Boolean);
+export const OVERPASS_URL = OVERPASS_URLS[0];
+
+async function askOne(url: string, query: string, signal: AbortSignal): Promise<OsmElement[]> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+      "User-Agent": "SPARCLabs-AddressCheck/1.0 (+https://sparclabs.co)",
+    },
+    body: `data=${encodeURIComponent(query)}`,
+    signal,
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`overpass ${res.status}`);
+  const j = (await res.json()) as { elements?: OsmElement[]; remark?: string };
+  if (!Array.isArray(j.elements) || (j.remark && /error|timed out/i.test(j.remark))) throw new Error("overpass remark");
+  return j.elements;
+}
 
 /**
  * Ask Overpass about the block and classify the exact point (which never
- * leaves this server). Any failure is "not_checked", never a refusal.
+ * leaves this server). Every server in OVERPASS_URLS is asked at once and the
+ * first good answer wins; the rest are cancelled. Any failure is
+ * "not_checked", never a refusal.
  */
-export async function landUseAt(block: LatLon, point: LatLon, ms = 9_000): Promise<UseAnswer> {
+export async function landUseAt(block: LatLon, point: LatLon, ms = 9_000, urls: string[] = OVERPASS_URLS): Promise<UseAnswer> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), ms);
+  const query = overpassQuery(block);
   try {
-    const res = await fetch(OVERPASS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "sparclabs.co address check" },
-      body: `data=${encodeURIComponent(overpassQuery(block))}`,
-      signal: ctl.signal,
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`overpass ${res.status}`);
-    const j = (await res.json()) as { elements?: OsmElement[]; remark?: string };
-    if (!Array.isArray(j.elements) || (j.remark && /error|timed out/i.test(j.remark))) throw new Error("overpass remark");
-    return classifyUse(j.elements, point);
+    const elements = await Promise.any(urls.map((u) => askOne(u, query, ctl.signal)));
+    return classifyUse(elements, point);
   } catch {
     return { kind: "not_checked", tag: null, reason: "OpenStreetMap's query service did not answer just now." };
   } finally {
     clearTimeout(timer);
+    ctl.abort();
   }
 }

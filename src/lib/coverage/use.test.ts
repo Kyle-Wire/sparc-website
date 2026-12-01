@@ -140,3 +140,27 @@ test("the inquiry keeps the rounded block only, and a tag only if it looks like 
   assert.deepEqual(checkInquiry({ kind: "home", email: "a@b.co", message: "" }), { ok: false, error: "message" });
   assert.deepEqual(checkInquiry({ kind: "home", email: "nope", message: "hi there" }), { ok: false, error: "email" });
 });
+
+test("landUseAt asks every Overpass server at once and takes the first good answer", async () => {
+  const { landUseAt } = await import("./use");
+  const real = globalThis.fetch;
+  const seen: string[] = [];
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    seen.push(String(url));
+    if (String(url).includes("slow")) {
+      return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
+    }
+    if (String(url).includes("bad")) return new Response("no", { status: 406 });
+    return new Response(JSON.stringify({ elements: [] }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const p = { lat: 39.95, lon: -75.19 };
+    const ok = await landUseAt(p, p, 2000, ["https://slow/api", "https://bad/api", "https://good/api"]);
+    assert.notEqual(ok.kind, "not_checked");
+    assert.equal(seen.length, 3);
+    const none = await landUseAt(p, p, 200, ["https://slow/api", "https://bad/api"]);
+    assert.equal(none.kind, "not_checked");
+  } finally {
+    globalThis.fetch = real;
+  }
+});

@@ -7,7 +7,7 @@
  *   card_saved      the order is in, nothing charged     buyer + inbox
  *   delivered       charged, report unlocked             buyer + inbox
  *   payment_failed  report done, card did not go through buyer + inbox
- *   refunded        refunded in full                     inbox
+ *   refunded        refunded in full                     buyer + inbox (buyer since 1 Dec 2026)
  *   cancelled       the buyer cancelled from the account inbox (stop work)
  */
 
@@ -174,6 +174,12 @@ export async function notifyReportEvent(admin: SupabaseClient, orderId: string, 
     buyerEmail = { key: keyFor("payment_needed", o.id, todayEastern(new Date())), kind: "payment_needed", email: {
       template: "report-payment-needed",
       props: { address: o.address, amount: price, reason: o.charge_error ?? "The card was declined.", accountUrl, testMode },
+    } };
+  } else if (what === "refunded" && paid) {
+    // The test order of 1 December 2026: a refund reached only our inbox. The buyer hears it from us too, once.
+    buyerEmail = { key: keyFor("refunded", o.id), kind: "refunded", email: {
+      template: "report-refunded",
+      props: { address: o.address, amount: paid, testMode },
     } };
   }
   if (buyerEmail) await sendOnce(supabaseOutbox(admin), { ...buyerEmail, order: o });

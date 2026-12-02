@@ -1,178 +1,224 @@
+import type * as React from "react";
 import type { Metadata } from "next";
+import type { Route } from "next";
 import { withPage } from "@/lib/seo";
 import Link from "next/link";
 import { Nav, Footer } from "@/components/shell/Shell";
-import { PageHero, Section, Kicker } from "@/components/marketing/page-shell";
-import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, OFFICE_FULL, FOUNDED_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
+import { AboutScene } from "@/components/about/AboutScene";
+import { ModelLimit } from "@/components/marketing/ModelLimit";
+import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, FOUNDED_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
 
 export const metadata: Metadata = withPage("/about", {
   title: "About",
-  description: "Why SPARC Labs exists: a founder who lived through Hurricane Sandy on the New Jersey coast, and a mission to give every home buyer the tools and knowledge to decide well.",
+  description: `${COMPANY} is an environmental screening company. We build our own models of flood, heat, wind, ground and fire, and tell home buyers plainly what nature can do to the house they're about to buy.`,
 });
 
-// Rewritten 2026-11-17 for the site's new direction
-// (docs/design/site-redesign-brief.md). The page it replaces described a
-// causal neural pipeline and a desktop application; both descriptions had
-// already been corrected once (30 Oct) because the architecture they asserted
-// was retracted in sparc-resilience. None of that text carries over.
+// Rebuilt 2 Dec 2026 (Kyle: make this "an About page that communicates
+// effectively what this is all about, and what we're trying to do"; the old
+// two-panel storm/map drawing didn't match the site's architect's-model look,
+// and the "at a glance" card felt odd). The page now tells one story, in
+// order: what we do (hero and the exploded model of one block), why we do it
+// (the founder's story and the mission), what you can get from us (the four
+// products, in the order a buyer meets them), and the rules we hold
+// ourselves to (#principles, linked from the footer). Company facts sit in
+// one line at the foot instead of a card.
 //
-// Every principle below is a rule the site is built to today, not an
-// aspiration: the address handling is in src/lib/place/coords.ts and
-// src/app/api/geocode/route.ts, the "no numbers without a run" rule is the
-// placeholder register and its CI gates.
+// The founder's story (Kyle, 25 Nov 2026): Sandy on the New Jersey coast, the
+// house fire, three weeks without power; an environmental planner (BS
+// environmental science, MS sustainable urban environments, five years on
+// climate adaptation infrastructure). No town and no name, at Kyle's ask.
 
-const PRINCIPLES = [
+const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: string; col: string }[] = [
   {
-    k: "01",
-    t: "Public data should be readable.",
-    b: "Flood maps, claims records and storm tracks are public, and most people never see them because they do not know where to look or how to read them. Putting them on one page for any address is the free part of this site, and it stays free.",
+    name: "The public record",
+    tag: "free · any US address",
+    body: "Flood maps, disaster claims, storm tracks and more for any block, read for you on one page. No account, no card.",
+    href: "/map",
+    cta: "Look up a home",
+    col: "var(--ink)",
   },
   {
-    k: "02",
-    t: "Findings first, the detail right behind.",
-    b: "A result leads with what it means. How much stands behind it, its limits and its sources sit one tap away, never hidden and never in the way.",
+    name: "SPARC Labs Field Kit",
+    tag: "the report · one house",
+    body: "All five of our models run on the house you're buying and its block, with maps, a 3D model of the block and a plain-words read of what they show.",
+    href: "/start",
+    cta: "Get a report",
+    col: "var(--crimson)",
   },
   {
-    k: "03",
-    t: "Measured beats modeled, every time.",
-    b: "Where an agency or a satellite measured something, we show the measurement and say so. A model result carries its range, and a panel with no run behind it shows no numbers. The build checks that, not our good intentions.",
+    name: "What If",
+    tag: "try a change",
+    body: "Put a rain garden, a tree, a fence or a new grade on the lot and watch flood, heat, wind and fire change together.",
+    href: "/what-if",
+    cta: "Try What If",
+    col: "var(--wind)",
   },
   {
-    k: "04",
-    t: "Our methods are open.",
-    b: "How each model works, what it was tested against and how it did is written down for anyone who wants it, misses included. You don't have to read it to trust a report, but it is there.",
-  },
-  {
-    k: "05",
-    t: "A block, not a house.",
-    b: "An address is used to find the place and is then dropped. Pages, links and maps carry the neighborhood. Only a report someone has asked for is tied to a property, and it stays with them.",
+    name: "Storm Ahead",
+    tag: "when a storm is coming",
+    body: "When an official forecast puts a storm on course for you, your house's own models run on it, before it arrives.",
+    href: "/storm-ahead",
+    cta: "See Storm Ahead",
+    col: "var(--flood)",
   },
 ];
 
-// The founder's story (Kyle, 25 Nov 2026): Sandy on the New Jersey coast,
-// the house fire, three weeks without power; an environmental planner (BS
-// environmental science, MS sustainable urban environments, five years on
-// climate adaptation infrastructure); the mission to protect neighbours and
-// to balance people and nature. No town and no name, at Kyle's ask.
-function StoryArt() {
-  return (
-    <svg viewBox="0 0 480 260" role="img" aria-label="Illustration: on the left, a coastal house in a storm at night; on the right, the same house in daylight on a map, its surroundings understood." className="model-art">
-      <title>From the storm to the map</title>
-      <rect width="240" height="260" fill="#1d2433" />
-      <rect x="240" width="240" height="260" fill="#eef3f6" />
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-        <line key={i} x1={20 + i * 24} y1={20 + (i % 3) * 14} x2={10 + i * 24} y2={48 + (i % 3) * 14} stroke="#7fa4c4" strokeWidth="2" strokeLinecap="round" />
-      ))}
-      <path d="M0 210 C 40 196 70 222 110 206 C 150 192 180 220 240 204 L240 260 L0 260 Z" fill="#2f5a78" />
-      <g transform="translate(130 196)">
-        <rect x="-30" y="-44" width="60" height="44" fill="#3a3f4a" stroke="#0e1118" />
-        <path d="M-36 -44 L0 -72 L36 -44 Z" fill="#23262e" />
-        <rect x="-8" y="-30" width="14" height="14" fill="#f2a516" opacity="0.85" />
-      </g>
-      <path d="M40 120 L 60 196" stroke="#9aa4b0" strokeWidth="3" />
-      <path d="M60 120 L 92 150" stroke="#9aa4b0" strokeWidth="2" strokeDasharray="4 4" />
-      <g stroke="#c9d6de" strokeWidth="1">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <line key={`v${i}`} x1={260 + i * 40} y1="10" x2={260 + i * 40} y2="250" />
-        ))}
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <line key={`h${i}`} x1="250" y1={30 + i * 40} x2="470" y2={30 + i * 40} />
-        ))}
-      </g>
-      <path d="M250 200 C 320 180 360 214 470 190 L470 250 L250 250 Z" fill="#0b6a88" opacity="0.35" />
-      <rect x="330" y="96" width="44" height="36" fill="#f3efe6" stroke="#2a2a2a" strokeWidth="1.5" />
-      <path d="M326 96 L352 76 L378 96 Z" fill="#3b3b3a" />
-      <path d="M352 150 l -8 -14 h16 Z" fill="#b3122e" />
-      <circle cx="430" cy="44" r="16" fill="#f2a516" />
-      <text x="120" y="244" textAnchor="middle" className="ma-label ma-label-paper">The storm</text>
-      <text x="360" y="244" textAnchor="middle" className="ma-label">Knowing the place</text>
-    </svg>
-  );
-}
+const PRINCIPLES = [
+  {
+    t: "We build our own models.",
+    b: "Flood, heat, wind, ground and fire are physics we wrote and test ourselves, run street by street on the block around your house. Not a score licensed from someone else, and not one letter for a whole neighborhood.",
+  },
+  {
+    t: "We tell you straight.",
+    b: "You're an adult making a big decision. Findings come first, in plain words. We say where the models stop once, clearly, and don't bury the answer under it.",
+  },
+  {
+    t: "Measured beats modeled, every time.",
+    b: "Where an agency or a satellite measured something, we show the measurement and say so. A model result carries its range, and a panel with no run behind it shows no numbers.",
+  },
+  {
+    t: "Our tests are open, misses included.",
+    b: "How each model works, what it was tested against and how it did is written down for anyone who wants it. You don't need to read it to use a report, but it's there.",
+    link: { href: "/how-we-test" as Route, label: "How we test" },
+  },
+  {
+    t: "Your address stays yours.",
+    b: "An address is used to find the place and then dropped. Pages, links and maps carry the neighborhood. Only a report someone has asked for is tied to a house, and it stays with them.",
+  },
+  {
+    t: "The public record stays free.",
+    b: "Flood maps, claims records and storm tracks are public, and most people never see them. Putting them on one page for any address is the free part of this site, and it stays free.",
+  },
+];
 
 export default function AboutPage() {
   return (
     <>
       <Nav active="about" />
       <main id="main">
-      <PageHero
-        kicker={`about · ${COMPANY.toLowerCase()}`}
-        title="Built by a neighbor who has seen what nature can do."
-        lead={`${COMPANY} is a small environmental science company in ${OFFICE_CITY}, ${OFFICE_STATE}. We build our own models of flood, heat, ground, wind and fire, and put what they show in front of people making the biggest decision of their lives.`}
-        accent="var(--purple)"
-      />
-
-      <Section>
-        <div id="story" className="story">
-          <div>
-            <Kicker>why this exists</Kicker>
-            <p className="story-quote" style={{ marginTop: 12 }}>
-              Nature is stronger than any of us. Knowing what it can do to your home shouldn&apos;t be a privilege.
+        <section className="mp-hero">
+          <div className="wrap">
+            <div className="mp-badge">
+              <i style={{ background: "var(--ink)" }} aria-hidden />
+              about · {COMPANY}
+            </div>
+            <h1 className="mp-name" style={{ fontSize: "clamp(40px, 5.4vw, 68px)", maxWidth: 980 }}>
+              We tell you what nature can do to your home.
+            </h1>
+            <p className="mp-lead" style={{ maxWidth: 780 }}>
+              {COMPANY} is an environmental screening company. We build our own physics models of flood, heat, wind,
+              ground and fire, run them on the block around a house, and tell you plainly what they show: before you
+              buy it, and again when a storm is on the way.
             </p>
-            <div className="prose">
-              <p>
-                When Hurricane Sandy came ashore on the New Jersey coast, our founder&apos;s family home caught fire,
-                and the power stayed off for three weeks. It was a lesson in how strong nature is, and in how little
-                most families know about what it can do to the place they live, until it does it.
-              </p>
-              <p>
-                That founder is an environmental planner, with a bachelor&apos;s degree in environmental science, a
-                master&apos;s in sustainable urban environments, and five years working on climate adaptation and
-                infrastructure projects. Those projects run on flood models, heat studies and ground surveys that
-                home buyers never get to see. {COMPANY} exists to change that.
-              </p>
-              <p>
-                Our mission is to protect our neighbors: to give people the tools and the knowledge they should have
-                before an important decision, so nobody is taken advantage of or left to guess. And because we love the
-                natural world, we want to help people and nature understand each other a little better, so both can
-                thrive.
-              </p>
-              <p>
-                It&apos;s environmental screening, done properly. It gives you more to go on before you talk to an
-                inspector, an engineer or an insurer. It doesn&apos;t replace any of them.
-              </p>
-            </div>
+            <figure style={{ margin: "28px 0 0" }}>
+              <AboutScene label="Illustration: an architect's model of a city block of white row houses, one of them marked. Five clear sheets rise off the block one at a time and hang above it like the layers of an architect's drawing, each a map of the same block: ground movement drawn as contours, flood water in the low streets, heat warmest over asphalt and coolest in the park, wind streaming down the streets, and fire embers drifting in from one side. A dashed line drops through all five sheets at the marked house." />
+              <figcaption className="mp-caption">Five models, one block, read at your house. An illustration on a made-up block, not a result.</figcaption>
+            </figure>
           </div>
-          <div className="story-art">
-            <StoryArt />
-            <div className="card" style={{ padding: 24, marginTop: 16 }}>
-              <div className="kicker">at a glance</div>
-              <dl className="dl" style={{ marginTop: 12 }}>
-                <dt>founded</dt><dd className="mono">{FOUNDED_YEAR} · {OFFICE_CITY}, {OFFICE_STATE}</dd>
-                <dt>entity</dt><dd className="mono">{COMPANY_LEGAL}</dd>
-                <dt>free</dt><dd className="mono">the public record, any US address</dd>
-                <dt>paid</dt><dd className="mono">the SPARC Labs Field Kit · Storm Ahead</dd>
-                <dt>contact</dt><dd className="mono">{EMAIL_PRIMARY}</dd>
-              </dl>
-            </div>
-          </div>
-        </div>
-      </Section>
+        </section>
 
-      <Section sunken kicker="principles" title="What the site is built to." id="principles">
-        <div className="grid-2" style={{ gap: 18 }}>
-          {PRINCIPLES.map((p) => (
-            <div key={p.k} className="card" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 16, padding: 22 }}>
-              <span className="mono" style={{ fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 3, background: "var(--ink)", color: "#fff", height: "fit-content", letterSpacing: "0.1em" }}>{p.k}</span>
-              <div>
-                <h3 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.015em", margin: "0 0 8px" }}>{p.t}</h3>
-                <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.55, margin: 0 }}>{p.b}</p>
+        <section id="story">
+          <div className="wrap ab-story">
+            <div>
+              <div className="kicker">why we exist</div>
+              <h2 className="ab-quote">Nature is stronger than any of us. Knowing what it can do to your home shouldn&apos;t be a privilege.</h2>
+              <div className="prose">
+                <p>
+                  When Hurricane Sandy came ashore on the New Jersey coast, our founder&apos;s family home caught fire,
+                  and the power stayed off for three weeks. It was a lesson in how strong nature is, and in how little
+                  most families know about what it can do to the place they live, until it does it.
+                </p>
+                <p>
+                  That founder is an environmental planner, with a degree in environmental science, a master&apos;s in
+                  sustainable urban environments and five years on climate adaptation and infrastructure projects. Those
+                  projects run on flood models, heat studies and ground surveys that home buyers never get to see.{" "}
+                  {COMPANY} exists to change that.
+                </p>
+                <p>
+                  We love the natural world, too. Helping people understand what it does where they live is how people
+                  and nature both get to thrive.
+                </p>
               </div>
             </div>
-          ))}
-        </div>
-      </Section>
+            <aside className="ab-mission" aria-label="Our mission">
+              <div className="kicker">our mission</div>
+              <p>
+                Protect our neighbors. Give every home buyer the tools and the knowledge they should have before the
+                biggest decision of their lives, so nobody is taken advantage of or left to guess.
+              </p>
+              <span className="ab-mission-foot">Environmental screening, done properly: more to go on before you talk to an inspector, an engineer or an insurer.</span>
+            </aside>
+          </div>
+        </section>
 
-      <Section kicker="get in touch" title="Want a report, or have a question?">
-        <div className="row" style={{ gap: 10 }}>
-          <Link href="/start" className="btn btn-accent">Get a report <span className="arrow">→</span></Link>
-          <Link href="/map" className="btn">Look up an address</Link>
-        </div>
-        <p className="mono" style={{ marginTop: 24, fontSize: 11, color: "var(--muted)", letterSpacing: "0.1em" }}>
-          {COMPANY_LEGAL} · {OFFICE_FULL}
-        </p>
-      </Section>
+        <section style={{ background: "var(--paper-2)" }} id="what-we-make">
+          <div className="wrap">
+            <div className="kicker">what we make</div>
+            <h2 style={{ margin: "8px 0 8px" }}>Free to look. Paid to go deep.</h2>
+            <p className="ab-sub">In the order most people meet them.</p>
+            <div className="ab-products">
+              {PRODUCTS.map((p, i) => (
+                <Link key={p.name} href={p.href} className="ab-product" style={{ ["--pc" as string]: p.col } as React.CSSProperties}>
+                  <span className="ab-step">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="ab-tag">{p.tag}</span>
+                  <h3>{p.name}</h3>
+                  <p>{p.body}</p>
+                  <span className="ab-cta">
+                    {p.cta} <span className="arrow">→</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <p className="ab-soon">
+              <b>Coming soon:</b> <Link href="/acorn">Acorn</Link>, a small sensor for your own yard.
+            </p>
+          </div>
+        </section>
 
+        <section id="principles">
+          <div className="wrap">
+            <div className="kicker">how we work</div>
+            <h2 style={{ margin: "8px 0 24px" }}>The rules we hold ourselves to.</h2>
+            <ol className="ab-rules">
+              {PRINCIPLES.map((p, i) => (
+                <li key={p.t}>
+                  <span className="ab-num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{p.t}</h3>
+                  <p>
+                    {p.b}
+                    {p.link && (
+                      <>
+                        {" "}
+                        <Link href={p.link.href}>{p.link.label} →</Link>
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="ab-end">
+          <div className="wrap">
+            <h2 style={{ margin: "0 0 14px" }}>Want a report, or have a question?</h2>
+            <ModelLimit />
+            <div className="row" style={{ gap: 10, marginTop: 18 }}>
+              <Link href="/start" className="btn btn-accent">
+                Get a report <span className="arrow">→</span>
+              </Link>
+              <Link href="/map" className="btn">
+                Look up a home
+              </Link>
+              <a href={`mailto:${EMAIL_PRIMARY}`} className="btn">
+                {EMAIL_PRIMARY}
+              </a>
+            </div>
+            <p className="ab-company">
+              {COMPANY_LEGAL} · founded {FOUNDED_YEAR} · {OFFICE_CITY}, {OFFICE_STATE}
+            </p>
+          </div>
+        </section>
       </main>
 
       <Footer />

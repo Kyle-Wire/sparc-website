@@ -17,7 +17,8 @@ import { STORM_AHEAD_STAGES } from "@/lib/model-scenes/engine";
  * ground and on the roofs it passes over, rain falls under the heavy cells,
  * the sun dims while the storm is overhead, and the rain that fell stays on
  * the ground for the After stage. Storm Ahead's five stages light in turn
- * below the model. There is no forecast cone.
+ * below the model. There is no forecast cone. Seen bird's-eye, straight
+ * down, and framed so the model fills the whole box (Kyle, 2 Dec 2026).
  *
  * An illustration, not a result: a made-up block, a made-up storm, no
  * numbers. Seeded, so every reader sees the same town. Plays while on screen,
@@ -490,21 +491,21 @@ export function StormAheadScene({ label }: { label: string }) {
         text.setAttribute("text-anchor", dx < 0 ? "end" : "start");
       };
 
-      let az = 0, lastStage = -1;
-      const place = (t: number) => {
+      let lastStage = -1;
+      // bird's-eye, straight down (Kyle, 2 Dec 2026), framed so the model fills
+      // the whole box: the view never reaches the slab's edges
+      const place = () => {
         const w = el.clientWidth, h = el.clientHeight;
-        const narrow = w / h < 1.6;
         camera.aspect = w / h;
-        // a slow drift about the block, so the model reads as solid
-        az = 0.08 * Math.sin((t / LOOP) * Math.PI * 2);
-        const target = narrow ? new THREE.Vector3(mine.x - 22, 0, mine.z - 4) : new THREE.Vector3(4, 0, 8);
-        const el2 = narrow ? 0.82 : 0.8; // camera elevation, radians
         const halfV = (camera.fov / 2) * (Math.PI / 180), halfH = Math.atan(Math.tan(halfV) * camera.aspect);
-        const fitW = narrow ? SX * 0.68 : SX;
-        const dist = Math.max(fitW / 2 / Math.tan(halfH), ((SZ / 2) * Math.sin(el2) * 1.3) / Math.tan(halfV)) * 1.04;
-        const yaw = -0.16 + az;
-        camera.position.set(target.x + Math.sin(yaw) * Math.cos(el2) * dist, Math.sin(el2) * dist, target.z + Math.cos(yaw) * Math.cos(el2) * dist);
-        camera.lookAt(target);
+        // the widest view that stays inside the slab, centred on the town, or on your house when the box is narrow
+        const dist = Math.min(SX / 2 / Math.tan(halfH), SZ / 2 / Math.tan(halfV)) * 0.97;
+        const halfW = dist * Math.tan(halfH), halfD = dist * Math.tan(halfV);
+        const cx = clamp(mine.x - 12, -SX / 2 + halfW, SX / 2 - halfW);
+        const cz = clamp(mine.z + 10, -SZ / 2 + halfD, SZ / 2 - halfD);
+        camera.up.set(0, 0, -1);
+        camera.position.set(cx, dist, cz + 0.001);
+        camera.lookAt(cx, 0, cz);
         camera.updateProjectionMatrix();
       };
 
@@ -515,7 +516,7 @@ export function StormAheadScene({ label }: { label: string }) {
           lastStage = st;
           setStage(st);
         }
-        place(t);
+        place();
         // the sun dims while the storm is overhead
         const over = clamp(Z[cellAt(mine.x, mine.z)] / 0.9);
         const dim = Math.max(over * 0.8, grow * 0.25);
@@ -539,11 +540,11 @@ export function StormAheadScene({ label }: { label: string }) {
             rainPos[o + 1] = rainPos[o + 4] = -50;
             continue;
           }
-          const sx = p.x + (30 - p.y) * 0.12;
+          const sx = p.x + (30 - p.y) * 0.5;
           rainPos[o] = sx;
           rainPos[o + 1] = p.y;
           rainPos[o + 2] = p.z;
-          rainPos[o + 3] = sx - 0.4;
+          rainPos[o + 3] = sx - 1.6;
           rainPos[o + 4] = p.y + 2.4;
           rainPos[o + 5] = p.z;
         }

@@ -195,6 +195,7 @@ export function SketchPad({
   overlay,
   notice = true,
   under,
+  view,
 }: {
   plan: Plan | null;
   sketch: Sketch;
@@ -205,6 +206,8 @@ export function SketchPad({
   notice?: boolean;
   /** Shown under the plan, before the list. */
   under?: React.ReactNode;
+  /** A view that replaces the flat plan (the 3D lot): it reports taps on the ground in plan metres. */
+  view?: (a: { drawing: Item | null; tap: (p: Pt) => void; select: (id: string) => void; selected: string | null; flat: React.ReactNode }) => React.ReactNode;
 }) {
   const [drawing, setDrawing] = React.useState<Item | null>(null);
   const [sel, setSel] = React.useState<string | null>(null);
@@ -252,9 +255,15 @@ export function SketchPad({
   }
 
   function tap(e: React.PointerEvent<SVGSVGElement>) {
-    if (!drawing) return;
     const p = at(e);
-    if (!p) return;
+    if (p) addPoint(p);
+  }
+
+  /** A point on the plan, in metres, from the plan or from a 3D view. */
+  function addPoint(raw: Pt) {
+    if (!drawing || !plan) return;
+    const p: Pt = [Math.round(raw[0] * 4) / 4, Math.round(raw[1] * 4) / 4]; // quarter-metre steps
+    if (p[0] < 0 || p[1] < 0 || p[0] > plan.w * plan.cell || p[1] > plan.h * plan.cell) return;
     const next = { ...drawing, pts: [...drawing.pts, p] };
     if (KIND[drawing.kind].shape === "point") finish(next);
     else setDrawing(next);
@@ -336,6 +345,87 @@ export function SketchPad({
   const dk = drawing ? KIND[drawing.kind] : null;
   const scaleFt = 10;
 
+  const flat = plan && (
+    <svg
+      ref={svg}
+      className={`sk-plan${drawing ? " drawing" : ""}`}
+      viewBox={`-2 -2 ${W + 4} ${H + 4}`}
+      role="img"
+      aria-label={`Plan of the lot, ${Math.round((plan.w * plan.cell) / FT)} by ${Math.round((plan.h * plan.cell) / FT)} ft, with ${items.length} project${items.length === 1 ? "" : "s"} drawn`}
+      onPointerUp={tap}
+    >
+      <rect x={0} y={0} width={W} height={H} fill="#e6e3dc" />
+      {plan.context &&
+        runs(plan, plan.context).map((r) => <rect key={`c${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX} height={PX} fill="#cbc4b4" />)}
+      {runs(plan, plan.lot).map((r) => (
+        <rect key={`l${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#fbfbf5" />
+      ))}
+      {plan.paving &&
+        runs(plan, plan.paving).map((r) => <rect key={`p${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#d5d2ca" />)}
+      {strip && (
+        <path
+          d={outline(plan, plan.house)}
+          stroke={KIND.clear_zone.colour}
+          strokeOpacity={0.55}
+          strokeWidth={1.524 * 2 * PX}
+          strokeLinejoin="round"
+          fill="none"
+          onClick={() => !drawing && setSel(strip.id)}
+        />
+      )}
+      {runs(plan, plan.house).map((r) => (
+        <rect
+          key={`h${r.x}-${r.y}`}
+          x={r.x * PX}
+          y={r.y * PX}
+          width={r.w * PX + 0.5}
+          height={PX + 0.5}
+          fill={roof ? KIND.cool_roof.colour : "#7d7a72"}
+          fillOpacity={roof ? 0.45 : 1}
+        />
+      ))}
+      <path d={outline(plan, [...plan.lot, ...plan.house])} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="5 4" fill="none" />
+      {(() => {
+        const hs = runs(plan, plan.house);
+        if (!hs.length) return null;
+        const cx = hs.reduce((a, r) => a + (r.x + r.w / 2) * r.w, 0) / hs.reduce((a, r) => a + r.w, 0),
+          cy = hs.reduce((a, r) => a + (r.y + 0.5) * r.w, 0) / hs.reduce((a, r) => a + r.w, 0);
+        return (
+          <text x={cx * PX} y={cy * PX} textAnchor="middle" className="sk-label-svg" fill="#fff" onClick={() => !drawing && roof && setSel(roof.id)}>
+            {roof ? "Cool roof" : "House"}
+          </text>
+        );
+      })()}
+      {overlay}
+      {items.map((it) => draw(it))}
+      {drawing && draw(drawing, true)}
+      {plan.top && (
+        <text x={W / 2} y={14} textAnchor="middle" className="sk-edge">
+          {plan.top}
+        </text>
+      )}
+      {plan.bottom && (
+        <text x={W / 2} y={H - 6} textAnchor="middle" className="sk-edge">
+          {plan.bottom}
+        </text>
+      )}
+      <g transform={`translate(${8},${H - 22})`}>
+        <rect x={-4} y={-14} width={scaleFt * FT * PX + 8} height={22} fill="#fff" fillOpacity={0.8} />
+        <line x1={0} x2={scaleFt * FT * PX} y1={0} y2={0} stroke="var(--ink)" strokeWidth={2} />
+        <line x1={0} x2={0} y1={-4} y2={4} stroke="var(--ink)" strokeWidth={2} />
+        <line x1={scaleFt * FT * PX} x2={scaleFt * FT * PX} y1={-4} y2={4} stroke="var(--ink)" strokeWidth={2} />
+        <text x={(scaleFt * FT * PX) / 2} y={-4} textAnchor="middle" className="sk-edge">
+          {scaleFt} ft
+        </text>
+      </g>
+      {plan.frame.kind === "floodsim-grid" && (
+        <text x={W - 10} y={18} textAnchor="end" className="sk-edge">
+          ↑ N
+        </text>
+      )}
+    </svg>
+  );
+
   return (
     <div className="sk">
       <div className="sk-tools" role="toolbar" aria-label="Add a project">
@@ -405,84 +495,7 @@ export function SketchPad({
                   <span>Pick a project above, then draw it on your lot. Rough is fine.</span>
                 )}
               </div>
-              <svg
-                ref={svg}
-                className={`sk-plan${drawing ? " drawing" : ""}`}
-                viewBox={`-2 -2 ${W + 4} ${H + 4}`}
-                role="img"
-                aria-label={`Plan of the lot, ${Math.round((plan.w * plan.cell) / FT)} by ${Math.round((plan.h * plan.cell) / FT)} ft, with ${items.length} project${items.length === 1 ? "" : "s"} drawn`}
-                onPointerUp={tap}
-              >
-                <rect x={0} y={0} width={W} height={H} fill="#e6e3dc" />
-                {plan.context &&
-                  runs(plan, plan.context).map((r) => <rect key={`c${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX} height={PX} fill="#cbc4b4" />)}
-                {runs(plan, plan.lot).map((r) => (
-                  <rect key={`l${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#fbfbf5" />
-                ))}
-                {plan.paving &&
-                  runs(plan, plan.paving).map((r) => <rect key={`p${r.x}-${r.y}`} x={r.x * PX} y={r.y * PX} width={r.w * PX + 0.5} height={PX + 0.5} fill="#d5d2ca" />)}
-                {strip && (
-                  <path
-                    d={outline(plan, plan.house)}
-                    stroke={KIND.clear_zone.colour}
-                    strokeOpacity={0.55}
-                    strokeWidth={1.524 * 2 * PX}
-                    strokeLinejoin="round"
-                    fill="none"
-                    onClick={() => !drawing && setSel(strip.id)}
-                  />
-                )}
-                {runs(plan, plan.house).map((r) => (
-                  <rect
-                    key={`h${r.x}-${r.y}`}
-                    x={r.x * PX}
-                    y={r.y * PX}
-                    width={r.w * PX + 0.5}
-                    height={PX + 0.5}
-                    fill={roof ? KIND.cool_roof.colour : "#7d7a72"}
-                    fillOpacity={roof ? 0.45 : 1}
-                  />
-                ))}
-                <path d={outline(plan, [...plan.lot, ...plan.house])} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="5 4" fill="none" />
-                {(() => {
-                  const hs = runs(plan, plan.house);
-                  if (!hs.length) return null;
-                  const cx = hs.reduce((a, r) => a + (r.x + r.w / 2) * r.w, 0) / hs.reduce((a, r) => a + r.w, 0),
-                    cy = hs.reduce((a, r) => a + (r.y + 0.5) * r.w, 0) / hs.reduce((a, r) => a + r.w, 0);
-                  return (
-                    <text x={cx * PX} y={cy * PX} textAnchor="middle" className="sk-label-svg" fill="#fff" onClick={() => !drawing && roof && setSel(roof.id)}>
-                      {roof ? "Cool roof" : "House"}
-                    </text>
-                  );
-                })()}
-                {overlay}
-                {items.map((it) => draw(it))}
-                {drawing && draw(drawing, true)}
-                {plan.top && (
-                  <text x={W / 2} y={14} textAnchor="middle" className="sk-edge">
-                    {plan.top}
-                  </text>
-                )}
-                {plan.bottom && (
-                  <text x={W / 2} y={H - 6} textAnchor="middle" className="sk-edge">
-                    {plan.bottom}
-                  </text>
-                )}
-                <g transform={`translate(${8},${H - 22})`}>
-                  <rect x={-4} y={-14} width={scaleFt * FT * PX + 8} height={22} fill="#fff" fillOpacity={0.8} />
-                  <line x1={0} x2={scaleFt * FT * PX} y1={0} y2={0} stroke="var(--ink)" strokeWidth={2} />
-                  <line x1={0} x2={0} y1={-4} y2={4} stroke="var(--ink)" strokeWidth={2} />
-                  <line x1={scaleFt * FT * PX} x2={scaleFt * FT * PX} y1={-4} y2={4} stroke="var(--ink)" strokeWidth={2} />
-                  <text x={(scaleFt * FT * PX) / 2} y={-4} textAnchor="middle" className="sk-edge">
-                    {scaleFt} ft
-                  </text>
-                </g>
-                {plan.frame.kind === "floodsim-grid" && (
-                  <text x={W - 10} y={18} textAnchor="end" className="sk-edge">
-                    ↑ N
-                  </text>
-                )}
-              </svg>
+              {view ? view({ drawing, tap: addPoint, select: (id) => !drawing && setSel(id), selected: sel, flat }) : flat}
               <p className="sk-small">{planNote}</p>
               {under}
             </>

@@ -73,6 +73,14 @@ const SRC = {
     url: "https://tfsweb.tamu.edu/wp-content/uploads/2025/01/FirewiseFactSheetsImmediateNoncombustible-Zone_wLogo.pdf",
   },
   lbnl: { text: "Lawrence Berkeley National Laboratory, Cool roofs", url: "https://heatisland.lbl.gov/node/22" },
+  czm: {
+    text: "Massachusetts CZM, Vegetated swales for homeowners",
+    url: "https://www.mass.gov/doc/stormwater-solutions-for-homeowners-fact-sheet-vegetated-swales/download",
+  },
+  irc: {
+    text: "IRC R401.3, Drainage",
+    url: "https://gocodebook.com/us/california/california-residential-code/foundations/general-requirements/site-drainage-and-grading-near-foundations",
+  },
   pwd: { text: "Philadelphia Water, Homeowner's guide to stormwater management", url: "https://water.phila.gov/pool/files/homeowners-stormwater-handbook.pdf" },
 } satisfies Record<string, Source>;
 
@@ -196,6 +204,18 @@ function flood(plan: Plan, sk: Sketch, o: Options): Panel {
     const near = Math.min(...it.pts.map((p) => toHouse(plan, p)));
     if (near < 10 * FT) notes.push(`The rain garden is ${ft(near)} ft from the house. Philadelphia Water says at least 10 ft from a basement, so the water it soaks in stays away from the foundation.`);
   }
+  for (const it of drawn(sk, "swale")) {
+    const v = vals(it);
+    // water stands 6 in below the top (Massachusetts CZM: 4-6 in of freeboard); sides 3:1 to 4:1 (25-33%)
+    const y = Math.max(0, v.depth - 6 * 0.0254);
+    const vol = (z: number) => gal(length(it.pts) * (v.bottomW * y + z * y * y));
+    mid += vol(3);
+    lo += vol(3);
+    hi += vol(4);
+    const near = Math.min(...it.pts.map((p) => toHouse(plan, p)));
+    if (near < 10 * FT) notes.push(`The swale comes within ${ft(near)} ft of the house. Guidance is at least 10 ft from a foundation.`);
+    notes.push("A swale mostly carries water along it, slowly, and soaks some in. What it holds at one time is counted here.");
+  }
   let barrelGal = 0;
   for (const it of drawn(sk, "rain_barrel")) {
     const v = vals(it);
@@ -209,22 +229,51 @@ function flood(plan: Plan, sk: Sketch, o: Options): Panel {
   if (barrelGal && o.rainIn >= 2) notes.push("A barrel fills in the first part of a big storm and then overflows. Empty it between storms or it holds nothing next time.");
   if (items(sk, "backwater_valve").length) notes.push("The backwater valve stops sewer water from backing up through floor drains. It changes nothing outside, so it isn't counted here.");
   if (drawn(sk, "shade_tree").length) notes.push("Trees catch some rain on their leaves. It's small in a big storm, so it isn't counted.");
+  // what a project adds: rain on a new roof or new paving runs off like the rest
+  let added = 0;
+  for (const it of [...drawn(sk, "building"), ...drawn(sk, "paving")]) added += (area(it.pts) / (FT * FT)) * o.rainIn * GAL_PER_SQFT_INCH;
+  if (added > 0)
+    notes.unshift(`The new ${drawn(sk, "building").length ? "roof" : "paving"} adds about ${fmt(round(added, 10))} gallons of runoff in this storm. On your house, the full flood model builds it into the ground and reruns the storm.`);
+  const grade = items(sk, "regrade")[0];
+  let apronGal = 0;
+  if (grade) {
+    const v = vals(grade);
+    const lot = new Set(plan.lot);
+    let cells = 0;
+    for (const k of lot) if (toHouse(plan, centre(plan, k)) < 10 * FT) cells++;
+    apronGal = cells * cellSqft * o.rainIn * GAL_PER_SQFT_INCH;
+    notes.push(
+      `With the ground falling ${Math.round(v.fall / 0.0254)} in over the first 10 ft, the ${fmt(round(apronGal, 10))} gallons of rain that land within 10 ft of the walls run away from the house instead of toward it.`,
+    );
+    if (plan.paving?.some((k) => toHouse(plan, centre(plan, k)) < 10 * FT))
+      notes.push("Paving within 10 ft of the house should slope at least 2% away from it, the code's rule for hard surfaces.");
+  }
   const any = mid > 0;
   if (any) notes.push("Water that soaks into the ground during the storm isn't counted, so storage is the least these hold. Whether rain actually reaches each one depends on where water runs, which the full flood model works out on your house.");
 
+  const total = runoff + added;
+  const flagged = notes.some((n) => n.includes("10 ft from a") || n.includes("from a basement"));
+  const verdict: Verdict = !any && !added && !grade ? "none" : added > mid ? (any || grade ? "mixed" : "worse") : flagged ? "mixed" : "better";
+  const sources = [SRC.pwd];
+  if (drawn(sk, "swale").length) sources.push(SRC.czm);
+  if (grade) sources.push(SRC.irc);
   return {
     hazard: "flood",
-    verdict: !any ? "none" : notes.some((n) => n.includes("10 ft")) ? "mixed" : "better",
-    head: !any
-      ? `In a ${o.rainIn}-inch storm, about ${fmt(round(runoff, 10))} gallons run off this roof and drive. Add a project to hold some of it.`
-      : mid >= runoff
-        ? `There's room for all ${fmt(round(runoff, 10))} gallons that run off the roof and drive in a ${o.rainIn}-inch storm, if downspouts and slopes lead the water there.`
-        : `There's room for about ${Math.round((100 * mid) / runoff)}% of the ${fmt(round(runoff, 10))} gallons that run off the roof and drive in a ${o.rainIn}-inch storm, if the water is led there.`,
-    big: any ? rangeText(mid, lo, hi, "gal", mid > 200 ? 10 : 5) : undefined,
-    label: any ? "room to hold water, at least" : undefined,
+    verdict,
+    head: any
+      ? mid >= total
+        ? `There's room for all ${fmt(round(total, 10))} gallons that run off the roof and paving in a ${o.rainIn}-inch storm, if downspouts and slopes lead the water there.`
+        : `There's room for about ${Math.round((100 * mid) / total)}% of the ${fmt(round(total, 10))} gallons that run off the roof and paving in a ${o.rainIn}-inch storm, if the water is led there.`
+      : added > 0
+        ? `The new ${drawn(sk, "building").length ? "building" : "paving"} adds about ${fmt(round(added, 10))} gallons to the ${fmt(round(runoff, 10))} that already run off in a ${o.rainIn}-inch storm.`
+        : grade
+          ? `The ground now sheds rain away from the walls instead of toward them.`
+          : `In a ${o.rainIn}-inch storm, about ${fmt(round(runoff, 10))} gallons run off this roof and drive. Add a project to hold some of it.`,
+    big: any ? rangeText(mid, lo, hi, "gal", mid > 200 ? 10 : 5) : added > 0 ? `+${fmt(round(added, 10))} gal` : grade ? `${fmt(round(apronGal, 10))} gal` : undefined,
+    label: any ? "room to hold water, at least" : added > 0 ? "more runoff in this storm" : grade ? "of rain turned away from the walls" : undefined,
     notes,
     tiers: ["A"],
-    sources: [SRC.pwd],
+    sources,
   };
 }
 
@@ -269,6 +318,9 @@ function heat(plan: Plan, sk: Sketch): Panel {
     tiers.push("B");
     sources.push(SRC.lbnl);
   }
+  if (drawn(sk, "building").length)
+    notes.push("A new building casts its own shade: the 3D view shows its shadow at each hour. The full heat model counts that shade on your house.");
+  if (drawn(sk, "paving").length) notes.push("Paving in sun gets hotter than lawn, and it gives that heat back in the evening.");
   const strip = items(sk, "clear_zone")[0];
   if (strip) notes.push("Stone against the walls gets hotter in sun than lawn or plants, so the walls warm a little more in summer.");
   return { hazard: "heat", verdict, head, big, label, notes, tiers: tiers.length ? tiers : ["A"], sources };
@@ -280,17 +332,19 @@ export function behind(plan: Plan, it: Item, windFrom: number): { minH: number; 
   const a = (windFrom * Math.PI) / 180;
   const u: Pt = [-Math.sin(a), Math.cos(a)]; // where the wind goes, on the plan (y is south)
   const n: Pt = [-u[1], u[0]];
-  const tree = it.kind === "shade_tree";
-  const H = v.height;
+  const tree = it.kind === "shade_tree",
+    bld = it.kind === "building";
+  const H = bld ? buildingHeight(it) : v.height;
   // the barrier's footprint across the wind, sampled every half metre
   const pts: Pt[] = [];
   if (tree) {
     const r = v.spread / 2;
     for (let s = -r; s <= r; s += 0.5) pts.push([it.pts[0][0] + n[0] * s, it.pts[0][1] + n[1] * s]);
   } else {
-    for (let i = 1; i < it.pts.length; i++) {
-      const [ax, ay] = it.pts[i - 1],
-        [bx, by] = it.pts[i];
+    const line = bld ? [...it.pts, it.pts[0]] : it.pts;
+    for (let i = 1; i < line.length; i++) {
+      const [ax, ay] = line[i - 1],
+        [bx, by] = line[i];
       const m = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.5));
       for (let s = 0; s <= m; s++) pts.push([ax + ((bx - ax) * s) / m, ay + ((by - ay) * s) / m]);
     }
@@ -298,7 +352,7 @@ export function behind(plan: Plan, it: Item, windFrom: number): { minH: number; 
   // its width across the wind
   const across = pts.map((p) => p[0] * n[0] + p[1] * n[1]);
   const len = across.length ? Math.max(...across) - Math.min(...across) : 0;
-  const dense = tree ? (v.leaves === "evergreen" ? 0.6 : 0.5) : v.type === "hedge" ? 0.5 : 0.95;
+  const dense = tree ? (v.leaves === "evergreen" ? 0.6 : 0.5) : bld ? 1 : v.type === "hedge" ? 0.5 : 0.95;
   let minH = Infinity,
     maxH = -Infinity;
   for (const k of plan.house) {
@@ -317,11 +371,14 @@ export function behind(plan: Plan, it: Item, windFrom: number): { minH: number; 
   return { minH, maxH, hit: minH < Infinity, H, len, dense };
 }
 
+/** A drawn building's height: FloodSim's presets, single-family 7.5 m and shed 3 m. */
+export const buildingHeight = (it: Item) => (vals(it).type === "shed" ? 3 : 7.5);
+
 const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 export const compass = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 
 function wind(plan: Plan, sk: Sketch, o: Options): Panel {
-  const barriers = [...drawn(sk, "windbreak"), ...drawn(sk, "shade_tree")];
+  const barriers = [...drawn(sk, "windbreak"), ...drawn(sk, "shade_tree"), ...drawn(sk, "building")];
   const from = compass(o.windFrom);
   const notes: string[] = [];
   let best: ReturnType<typeof behind> | null = null,
@@ -349,12 +406,13 @@ function wind(plan: Plan, sk: Sketch, o: Options): Panel {
     notes.push(`Shelter reaches downwind of a barrier, so put it on the ${from} side of the house, between the house and the wind.`);
     return { hazard: "wind", verdict: "none", head: `Nothing you drew is upwind of the house for a wind from the ${from}.`, notes, tiers: ["B"], sources: [SRC.nfs] };
   }
-  const name = bestItem.kind === "shade_tree" ? "tree" : best.dense > 0.8 ? "fence" : "hedge";
+  const name = bestItem.kind === "shade_tree" ? "tree" : bestItem.kind === "building" ? "new building" : best.dense > 0.8 ? "fence" : "hedge";
   const lo = best.minH < 0.25 ? "0" : best.minH.toFixed(1),
     hi = best.maxH.toFixed(1);
   notes.push("Wind is slowed most close behind a barrier and comes back gradually with distance. It is slowed a little upwind of it too, for 2 to 5 heights.");
-  if (best.dense > 0.8) notes.push("A solid fence makes eddies behind it, so its shelter can fade beyond about 8 heights. A hedge or slatted fence about half open shelters the most ground.");
-  if (best.len < 10 * best.H)
+  if (bestItem.kind === "building") notes.push("A building is a solid barrier: wind speeds up around its corners and swirls behind it, so its shelter is patchy close in.");
+  else if (best.dense > 0.8) notes.push("A solid fence makes eddies behind it, so its shelter can fade beyond about 8 heights. A hedge or slatted fence about half open shelters the most ground.");
+  if (best.len < 10 * best.H && bestItem.kind !== "building")
     notes.push(
       `It is ${ft(best.len)} ft across the wind and ${ft(best.H)} ft tall. A windbreak works best when it runs at least 10 times as long as it is tall; a shorter one lets the wind wrap around its ends, so its shelter is a narrow patch.`,
     );
@@ -362,7 +420,7 @@ function wind(plan: Plan, sk: Sketch, o: Options): Panel {
     notes.push("A tree that drops its leaves lets most of the winter wind through. An evergreen shelters more in winter.");
   return {
     hazard: "wind",
-    verdict: best.len < 10 * best.H ? "mixed" : "better",
+    verdict: best.len < 10 * best.H || bestItem.kind === "building" ? "mixed" : "better",
     head:
       lo === "0"
         ? `The ${name} stands right against the house, which sits up to ${hi} of its heights behind it, inside the ground it shelters from a ${from} wind.`
@@ -404,6 +462,18 @@ function fire(plan: Plan, sk: Sketch): Panel {
   for (const h of drawn(sk, "windbreak").filter((x) => vals(x).type === "hedge")) {
     const near = Math.min(...h.pts.map((p) => toHouse(plan, p)));
     if (near < 5 * FT) worse.push(`The hedge comes within ${ft(near)} ft of the house, inside the first 5 ft where shrubs aren't recommended.`);
+  }
+  for (const b of drawn(sk, "building")) {
+    const near = Math.min(...b.pts.map((p) => toHouse(plan, p)));
+    if (near < 30 * FT)
+      worse.push(
+        near < 1
+          ? "The addition joins the house, so the walls and roof to keep clear grow with it."
+          : `The new building is ${ft(near)} ft from the house, inside 30 ft: one more thing embers can light, close enough to pass fire on.`,
+      );
+  }
+  for (const p of drawn(sk, "paving")) {
+    if (Math.min(...p.pts.map((q) => toHouse(plan, q))) < 5 * FT) better.push("The paving reaches the first 5 ft around the house, where a hard surface leaves embers nothing to burn.");
   }
   if (items(sk, "clear_zone").length) better.push("Stone 5 ft out from every wall means embers that land against the house find nothing to burn.");
   const verdict: Verdict = worse.length && better.length ? "mixed" : worse.length ? "worse" : better.length ? "better" : "none";

@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import type * as THREEtypes from "three";
-import { SUN_HOURS, fireZones, sun, type Hazard, type Options } from "@/lib/playground/effects";
-import { KIND, defaults, ready, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { SUN_HOURS, buildingHeight, fireZones, sun, type Hazard, type Options } from "@/lib/playground/effects";
+import { KIND, defaults, ready, toHouse, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
 
 /**
  * The sample lot as a 3D model, in the look of the report's block view
@@ -65,6 +65,9 @@ interface Props {
   select: (id: string) => void;
   /** The flat plan, shown on the Plan view and wherever WebGL is missing. */
   flat: React.ReactNode;
+  /** Whether the hazard's layer is painted on the ground. */
+  layer: boolean;
+  onLayer: (on: boolean) => void;
 }
 
 interface Ctx {
@@ -79,6 +82,10 @@ interface Ctx {
   dyn: THREEtypes.Group;
   render: () => void;
   setView: (v: "angle" | "overhead") => void;
+  /** Adds a building to a group: a plan rectangle (scene x, z centre; w, d), walls, roof pitch. */
+  addBuilding: (b: { w: number; d: number; x: number; z: number }, wallH: number, pitch: number, parent: THREEtypes.Object3D, id?: string) => void;
+  /** The ground surface, reshaped by grading projects. */
+  surface: THREEtypes.Mesh;
 }
 
 export function Lot3D(p: Props) {
@@ -149,11 +156,19 @@ export function Lot3D(p: Props) {
       tex.anisotropy = 8;
       const top = new THREE.MeshLambertMaterial({ map: tex });
       const side = new THREE.MeshLambertMaterial({ color: COL.side });
-      const slabG = new THREE.BoxGeometry(W, 1.2, H);
-      const ground = new THREE.Mesh(slabG, [side, side, top, side, side, side]);
-      ground.position.y = -0.6;
-      ground.receiveShadow = true;
+      const slabG = new THREE.BoxGeometry(W, 2.2, H);
+      // the slab's top is left open: the ground surface sits there and can dip below it
+      const open = new THREE.MeshBasicMaterial({ visible: false });
+      const ground = new THREE.Mesh(slabG, [side, side, open, side, side, side]);
+      ground.position.y = -1.12;
       scene.add(ground);
+      // the ground itself: a surface every half metre that grading projects reshape
+      const surfG = new THREE.PlaneGeometry(W, H, Math.round(W * 2), Math.round(H * 2));
+      surfG.rotateX(-Math.PI / 2);
+      const surface = new THREE.Mesh(surfG, top);
+      surface.receiveShadow = true;
+      surface.name = "surface";
+      scene.add(surface);
 
       // the houses, as an architect's model: warm white walls, gable roofs with
       // eaves, windows and a door picked out in grey, the street (south) side the front
@@ -162,6 +177,7 @@ export function Lot3D(p: Props) {
       const glassM = new THREE.MeshStandardMaterial({ color: COL.glass, roughness: 0.35, metalness: 0.1 });
       const doorM = new THREE.MeshStandardMaterial({ color: COL.door, roughness: 0.8 });
       const edgeM = new THREE.LineBasicMaterial({ color: COL.edge, transparent: true, opacity: 0.35 });
+      for (const m of [wallM, roofM, glassM, doorM, edgeM]) m.userData.keep = true;
       const box = (cells: number[]) => {
         let i0 = Infinity,
           i1 = -Infinity,
@@ -186,9 +202,15 @@ export function Lot3D(p: Props) {
         e.rotation.copy(m.rotation);
         parent.add(e);
       };
-      const building = (cells: number[], wallH: number, pitch: number, name: string, roofName?: string) => {
-        if (!cells.length) return;
-        const b = box(cells);
+      const building = (
+        b: { w: number; d: number; x: number; z: number },
+        wallH: number,
+        pitch: number,
+        name: string,
+        roofName?: string,
+        parent: THREEtypes.Object3D = scene,
+        id?: string,
+      ) => {
         const g = new THREE.Group();
         g.position.set(b.x, 0, b.z);
         g.name = name;
@@ -238,12 +260,14 @@ export function Lot3D(p: Props) {
           t.castShadow = true;
           g.add(t);
         }
-        // a chimney near one end of the ridge
+        // a chimney near one end of the ridge (not on a drawn building)
+        if (name !== "drawn") {
         const ch = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.6, 0.7), wallM);
         ch.position.set(alongX ? b.w * 0.3 : 0, wallH + rise * 0.75 + 0.5, alongX ? 0 : -b.d * 0.3);
         ch.castShadow = true;
         g.add(ch);
         outline(ch, g);
+        }
         // windows on all four sides, two storeys; a door in the middle of the front
         const storeys = wallH > 4.6 ? 2 : 1;
         const face = (wlen: number, put: (m: THREEtypes.Mesh, u: number, y: number) => void, door: boolean) => {
@@ -257,17 +281,20 @@ export function Lot3D(p: Props) {
               g.add(m);
             }
         };
-        face(b.w, (m, u, y) => m.position.set(u, y, b.d / 2 + 0.03), name === "house");
+        face(b.w, (m, u, y) => m.position.set(u, y, b.d / 2 + 0.03), name !== "n1" && name !== "n2");
         face(b.w, (m, u, y) => m.position.set(u, y, -b.d / 2 - 0.03), false);
         face(b.d, (m, u, y) => (m.rotation.y = Math.PI / 2, m.position.set(b.w / 2 + 0.03, y, u)), false);
         face(b.d, (m, u, y) => (m.rotation.y = Math.PI / 2, m.position.set(-b.w / 2 - 0.03, y, u)), false);
-        scene.add(g);
+        if (id) g.traverse((o) => (o.userData.id = id));
+        parent.add(g);
       };
-      building(p.plan.house, (p.plan.roofH ?? 7) - 1.8, 0.62, "house", "roof");
+      building(box(p.plan.house), (p.plan.roofH ?? 7) - 1.8, 0.62, "house", "roof");
       // neighbours: each run of context cells on its own side
       const ctxCells = p.plan.context ?? [];
-      building(ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2), 5.6, 0.7, "n1");
-      building(ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2), 5.2, 0.62, "n2");
+      const west = ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2),
+        east = ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2);
+      if (west.length) building(box(west), 5.6, 0.7, "n1");
+      if (east.length) building(box(east), 5.2, 0.62, "n2");
 
       const dyn = new THREE.Group();
       scene.add(dyn);
@@ -339,7 +366,21 @@ export function Lot3D(p: Props) {
       renderer.domElement.addEventListener("pointermove", onMove);
       renderer.domElement.addEventListener("pointercancel", () => (down = null));
 
-      ctx.current = { THREE, renderer, scene, camera, sun: sunL, ground, tex, canvas, dyn, render, setView: place };
+      ctx.current = {
+        THREE,
+        renderer,
+        scene,
+        camera,
+        sun: sunL,
+        ground,
+        tex,
+        canvas,
+        dyn,
+        render,
+        setView: place,
+        surface,
+        addBuilding: (b, wallH, pitch, parent, id) => building(b, wallH, pitch, "drawn", undefined, parent, id),
+      };
       place("angle");
       setOk(true);
       teardown = () => {
@@ -375,12 +416,17 @@ export function Lot3D(p: Props) {
         const m = o as THREEtypes.Mesh;
         m.geometry?.dispose?.();
         const mm = m.material as THREEtypes.Material | THREEtypes.Material[] | undefined;
-        if (Array.isArray(mm)) mm.forEach((x) => x.dispose());
-        else mm?.dispose?.();
+        for (const x of Array.isArray(mm) ? mm : mm ? [mm] : []) if (!x.userData.keep) x.dispose();
       });
     }
-    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing);
+    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing, p.layer);
     c.tex.needsUpdate = true;
+    // reshape the ground: grading, swales and rain gardens, drawn GROUND_X times deeper so a 6 in change shows
+    const pos = c.surface.geometry.getAttribute("position") as THREEtypes.BufferAttribute;
+    const lift = ground(p.plan, p.sketch);
+    for (let n = 0; n < pos.count; n++) pos.setY(n, GROUND_X * lift(pos.getX(n) + W / 2, pos.getZ(n) + H / 2));
+    pos.needsUpdate = true;
+    c.surface.geometry.computeVertexNormals();
 
     const items = [...p.sketch.items.filter((i) => ready(i) && i.pts.length), ...(p.drawing ? [p.drawing] : [])];
     const sel = (it: Item) => it.id === p.selected;
@@ -477,6 +523,16 @@ export function Lot3D(p: Props) {
           }
           dyn.add(seg);
         }
+      } else if (it.kind === "building" && it.pts.length > 2) {
+        const xs = it.pts.map((q) => q[0]),
+          ys = it.pts.map((q) => q[1]);
+        const w = Math.max(1, Math.max(...xs) - Math.min(...xs)),
+          d = Math.max(1, Math.max(...ys) - Math.min(...ys));
+        const shed = v.type === "shed",
+          pitch = shed ? 0.35 : 0.62,
+          rise = (Math.min(w, d) / 2) * pitch,
+          total = buildingHeight(it);
+        c.addBuilding({ w, d, x: X(Math.min(...xs) + w / 2), z: Z(Math.min(...ys) + d / 2) }, Math.max(2.2, total - rise), pitch, dyn, it.id);
       } else if (it.kind === "rain_barrel" && it.pts[0]) {
         const g = new THREE.Group();
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.3, 0.9, 20), new THREE.MeshStandardMaterial({ color: COL.barrel, roughness: 0.6 }));
@@ -511,7 +567,7 @@ export function Lot3D(p: Props) {
     c.sun.position.set(Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R, -Math.cos(a) * Math.cos(e) * R);
     c.render();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected]);
+  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected, p.layer]);
 
   const flat = ok === false || view === "plan";
   return (
@@ -525,17 +581,77 @@ export function Lot3D(p: Props) {
               {v === "angle" ? "3D" : v === "overhead" ? "From above" : "Plan"}
             </button>
           ))}
+          <button type="button" className="l3-layer" aria-pressed={p.layer} onClick={() => p.onLayer(!p.layer)}>
+            {p.hazard[0].toUpperCase() + p.hazard.slice(1)} layer {p.layer ? "on" : "off"}
+          </button>
         </div>
       )}
     </div>
   );
 }
 
+/** Ground changes are drawn this many times deeper than they are, so inches show at the scale of a lot. */
+export const GROUND_X = 3;
+
+function inside(pts: Pt[], x: number, y: number): boolean {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i],
+      [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+function toLine(pts: Pt[], x: number, y: number): number {
+  let best = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1],
+      [bx, by] = pts[i];
+    const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2));
+    best = Math.min(best, Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)));
+  }
+  return best;
+}
+
+/**
+ * Height of the ground (m) at a plan point after the sketch's earthwork:
+ * the ground falling away from the walls over 10 ft (regrading), a swale's
+ * channel (flat bottom, 3:1 sides, FloodSim's default), a rain garden's bowl.
+ */
+export function ground(plan: Plan, sk: Sketch): (x: number, y: number) => number {
+  const ready3 = sk.items.filter((i) => ready(i));
+  const grade = ready3.find((i) => i.kind === "regrade");
+  const fall = grade ? (vals(grade).fall as number) : 0;
+  const swales = ready3.filter((i) => i.kind === "swale" && i.pts.length > 1);
+  const gardens = ready3.filter((i) => i.kind === "rain_garden" && i.pts.length > 2);
+  const lot = new Set(plan.lot);
+  const R = 10 * 0.3048;
+  return (x, y) => {
+    let z = 0;
+    const i = Math.floor(x / plan.cell),
+      j = Math.floor(y / plan.cell);
+    if (fall && lot.has(j * plan.w + i)) {
+      const d = toHouse(plan, [x, y]);
+      if (d < R) z += fall * (1 - d / R);
+    }
+    for (const s of swales) {
+      const v = vals(s),
+        dl = toLine(s.pts, x, y);
+      const dip = dl <= v.bottomW / 2 ? v.depth : v.depth - (dl - v.bottomW / 2) / 3;
+      if (dip > 0) z -= dip;
+    }
+    for (const g of gardens) if (inside(g.pts, x, y)) z -= vals(g).ponding as number;
+    return z;
+  };
+}
+
 export const HEAT_HOURS = SUN_HOURS.filter((h) => h % 2 === 1);
 
 // ---------------------------------------------------------------- the ground
 
-function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null) {
+function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null, layer = true) {
   const g = cv.getContext("2d")!;
   const W = plan.w * plan.cell,
     H = plan.h * plan.cell;
@@ -637,6 +753,25 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
       g.lineWidth = Math.max(px(v.width), 3);
       g.lineCap = "round";
       g.stroke();
+    } else if (it.kind === "paving" && it.pts.length > 2) {
+      poly(it.pts);
+      g.closePath();
+      g.fillStyle = hazard === "flood" ? "#9fb7c2" : COL.pave;
+      g.fill();
+      g.strokeStyle = "rgba(60,55,50,0.35)";
+      g.lineWidth = 1.5;
+      g.stroke();
+    } else if (it.kind === "swale" && it.pts.length > 1) {
+      poly(it.pts);
+      g.strokeStyle = hazard === "flood" ? "#6fa3bd" : "#a9c48e";
+      g.lineWidth = px(v.bottomW + 6 * Math.max(0, v.depth));
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.stroke();
+      poly(it.pts);
+      g.strokeStyle = hazard === "flood" ? "#3f86ad" : "#7fa565";
+      g.lineWidth = Math.max(px(v.bottomW), 3);
+      g.stroke();
     } else if (it === drawing && it.pts.length > 1) {
       poly(it.pts);
       g.strokeStyle = KIND[it.kind].colour;
@@ -648,7 +783,9 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
   }
 
   // the hazard's layer
-  if (hazard === "fire") {
+  if (!layer) {
+    // the hazard layer is switched off: the lot as it is
+  } else if (hazard === "fire") {
     const z = fireZones(plan);
     cells(z.mid, "#9a3f0c", 0.12);
     cells(z.near, "#9a3f0c", 0.34);

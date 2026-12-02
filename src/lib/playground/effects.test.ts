@@ -73,3 +73,31 @@ test("a cool roof's surface change spans LBNL's two worked examples", () => {
   assert.equal(p.verdict, "better");
   assert.match(p.notes[0], /about 35–37 °F cooler/);
 });
+
+test("a new building adds its roof's rain to the runoff and is a solid wind barrier", () => {
+  const shed: Item = { id: "aaab2", kind: "building", pts: [[8, 8], [12, 8], [12, 11], [8, 11]], vals: { type: "shed" } };
+  const p = effects(plan, sk(shed), { rainIn: 2, windFrom: 315 });
+  const added = (12 / (FT * FT)) * 2 * GAL_PER_SQFT_INCH; // 12 m² of roof
+  assert.equal(p.flood.verdict, "worse");
+  assert.equal(p.flood.big, `+${Math.round(added / 10) * 10} gal`);
+  assert.equal(p.fire.verdict, "worse"); // inside 30 ft of the house
+});
+
+test("a swale holds length x (bottom x water depth + side x depth²), 3:1 to 4:1 sides, 6 in below the top", () => {
+  const sw: Item = { id: "aaab3", kind: "swale", pts: [[8, 6], [26, 6]], vals: {} };
+  const p = effects(plan, sk(sw)).flood;
+  const y = 0.4572 - 0.1524,
+    L = 18;
+  const g3 = (L * (0.6096 * y + 3 * y * y)) / M3_PER_GAL,
+    g4 = (L * (0.6096 * y + 4 * y * y)) / M3_PER_GAL;
+  assert.equal(p.verdict, "better");
+  assert.equal(p.big, rangeText(g3, g3, g4, "gal", g3 > 200 ? 10 : 5));
+});
+
+test("sloping the ground away turns the rain within 10 ft of the walls away from the house", () => {
+  const g: Item = { id: "aaab4", kind: "regrade", pts: [], vals: {} };
+  const p = effects(plan, sk(g)).flood;
+  assert.equal(p.verdict, "better");
+  assert.match(p.notes.join(" "), /falling 6 in over the first 10 ft/);
+  assert.ok(p.sources.some((s) => /R401\.3/.test(s.text)));
+});

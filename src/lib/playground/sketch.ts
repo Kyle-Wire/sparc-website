@@ -245,6 +245,22 @@ const S = {
     text: "Philadelphia Water, Homeowner's guide to stormwater management",
     url: "https://water.phila.gov/pool/files/homeowners-stormwater-handbook.pdf",
   },
+  floodsimDesign: {
+    text: "FloodSim's site design tools: building presets, paving, swales and grading",
+    url: "https://sparclabs.co/how-we-test",
+  },
+  irc: {
+    text: "International Residential Code R401.3, Drainage (as adopted in the California Residential Code)",
+    url: "https://gocodebook.com/us/california/california-residential-code/foundations/general-requirements/site-drainage-and-grading-near-foundations",
+  },
+  czmSwale: {
+    text: "Massachusetts Office of Coastal Zone Management, Stormwater solutions for homeowners: vegetated swales",
+    url: "https://www.mass.gov/doc/stormwater-solutions-for-homeowners-fact-sheet-vegetated-swales/download",
+  },
+  epaSwale: {
+    text: "US EPA, Stormwater best management practice: grassed swales",
+    url: "https://www.epa.gov/system/files/documents/2021-11/bmp-grassed-swales.pdf",
+  },
   floodsim: {
     text: "FloodSim's rain garden defaults and our what-if study's French drain",
     url: "https://sparclabs.co/how-we-test",
@@ -489,6 +505,87 @@ export const KINDS: Kind[] = [
     sources: [S.osu, S.ibhs],
   },
   {
+    id: "building",
+    name: "New building or addition",
+    how: "Tap the corners of its outline, then Done.",
+    shape: "area",
+    colour: "#9a948a",
+    fields: [
+      {
+        key: "type",
+        label: "What it is",
+        show: "choice",
+        def: "sfr",
+        choices: [
+          { value: "sfr", label: "Addition or new house, two storeys (25 ft)" },
+          { value: "shed", label: "Shed or garage, one storey (10 ft)" },
+        ],
+        help: "On your own house the full flood model sets it on a pad 6 in above the highest ground at its walls and slopes the ground away from it.",
+        from: "FloodSim's building presets: single-family 7.5 m, shed 3 m",
+      },
+    ],
+    sources: [S.floodsimDesign],
+  },
+  {
+    id: "paving",
+    name: "New paving",
+    how: "Tap the corners of the patio or drive, then Done.",
+    shape: "area",
+    colour: "#8f8a80",
+    fields: [],
+    sources: [S.floodsimDesign],
+  },
+  {
+    id: "swale",
+    name: "Grassed swale",
+    how: "Tap along where it runs, downhill, then Done.",
+    shape: "line",
+    colour: "#4f8a5b",
+    fields: [
+      {
+        key: "depth",
+        label: "Depth",
+        show: "in",
+        def: 0.4572,
+        min: 0.2286,
+        max: 0.6096,
+        help: "About 18 in deep holds 12 in of water with room to spare.",
+        from: "Massachusetts CZM: about 18 in deep for 12 in of water",
+      },
+      {
+        key: "bottomW",
+        label: "Width at the bottom",
+        show: "ft",
+        def: 0.6096,
+        min: 0.6096,
+        max: 3.048,
+        help: "Two to ten feet across the base, with gentle sides.",
+        from: "Massachusetts CZM: 2 to 10 ft wide at the base",
+      },
+    ],
+    sources: [S.czmSwale, S.epaSwale],
+  },
+  {
+    id: "regrade",
+    name: "Slope the ground away",
+    how: "Tap the house: the ground falls away from every wall for 10 ft.",
+    shape: "ring",
+    colour: "#a08b5f",
+    fields: [
+      {
+        key: "fall",
+        label: "Drop over the first 10 ft",
+        show: "in",
+        def: 0.1524,
+        min: 0.1524,
+        max: 0.3048,
+        help: "Building code asks for at least 6 in in the first 10 ft from the foundation.",
+        from: "IRC R401.3: at least 6 in within the first 10 ft",
+      },
+    ],
+    sources: [S.irc],
+  },
+  {
     id: "backwater_valve",
     name: "Backwater valve",
     how: "Nothing to draw: it goes on the sewer line inside.",
@@ -558,6 +655,14 @@ export function describe(item: Item, plan: Plan | null): string {
       return `${f("gallons")} under a downspout that takes ${f("share")} of the roof`;
     case "clear_zone":
       return "Gravel or stone, no plants or mulch, 5 ft out from every wall";
+    case "building":
+      return `${Math.round(area(item.pts) / SQFT)} sq ft, ${f("type").toLowerCase()}`;
+    case "paving":
+      return `${Math.round(area(item.pts) / SQFT)} sq ft of hard surface that sheds rain like a roof`;
+    case "swale":
+      return `${Math.round(length(item.pts) / M_PER_FT)} ft long, ${f("depth")} deep, ${f("bottomW")} wide at the bottom`;
+    case "regrade":
+      return `The ground falls ${f("fall")} over the first 10 ft from every wall`;
     case "cool_roof": {
       const roof = plan ? plan.house.length * plan.cell * plan.cell : 0;
       return `${roof ? `${Math.round(roof / SQFT)} sq ft of roof, ` : ""}reflects ${f("reflectance")} of sunlight`;
@@ -575,7 +680,7 @@ function cellAt(plan: Plan, p: Pt): number {
 
 /** Points along a line or around an outline, about every half metre, for the checks below. */
 function samples(item: Item): Pt[] {
-  const pts = item.kind === "rain_garden" && item.pts.length > 2 ? [...item.pts, item.pts[0]] : item.pts;
+  const pts = KIND[item.kind]?.shape === "area" && item.pts.length > 2 ? [...item.pts, item.pts[0]] : item.pts;
   if (pts.length < 2) return pts;
   const out: Pt[] = [];
   for (let i = 1; i < pts.length; i++) {
@@ -614,7 +719,9 @@ export function checks(item: Item, plan: Plan | null): string[] {
   const off = cells.filter((c) => c < 0 || (!lot.has(c) && !house.has(c))).length;
   if (off === cells.length) out.push("It's off your lot, so the models will leave it out.");
   else if (off > 0) out.push("Part of it is off your lot. The models take only the part on your lot.");
-  if (item.kind !== "windbreak" && cells.some((c) => house.has(c))) out.push("Part of it is under the house. Move it into the yard.");
+  if (!["windbreak", "building"].includes(item.kind) && cells.some((c) => house.has(c))) out.push("Part of it is under the house. Move it into the yard.");
+  if (item.kind === "swale" && item.pts.length > 1 && Math.min(...pts.map((p) => toHouse(plan, p))) < 3.05)
+    out.push("Guidance is to keep a swale at least 10 ft from the foundation.");
   if (item.kind === "rain_garden" && item.pts.length > 2) {
     const near = Math.min(...pts.map((p) => toHouse(plan, p)));
     if (near < 3.05)
@@ -713,7 +820,7 @@ export interface ModelInputs {
     type: "Feature";
     id: string;
     properties: Record<string, unknown>;
-    geometry: { type: "MultiPolygon" | "Polygon"; coordinates: unknown };
+    geometry: { type: "MultiPolygon" | "Polygon" | "LineString"; coordinates: unknown };
   }[];
   heat: {
     kind: "trees" | "cool_roofs";
@@ -843,6 +950,31 @@ export function toModels(sketch: Sketch): ModelInputs {
         amount: 1,
         albedo: v.reflectance,
       });
+    } else if (it.kind === "building") {
+      out.flood.push({
+        type: "Feature",
+        id: it.id,
+        properties: { type: "building", name: v.type === "shed" ? "Shed" : "Addition", preset: v.type, ffeMode: "auto" },
+        geometry: { type: "Polygon", coordinates: [ring([...it.pts, it.pts[0]])] },
+      });
+      const H = v.type === "shed" ? 3 : 7.5;
+      out.wind.push({ name: v.type === "shed" ? "Shed" : "Addition", id: it.id, height_m: H, porosity: 0, ring: ring([...it.pts, it.pts[0]]), kind: "fence" });
+    } else if (it.kind === "paving") {
+      out.flood.push({
+        type: "Feature",
+        id: it.id,
+        properties: { type: "paved", name: "New paving", use: "driveway", surface: "concrete" },
+        geometry: { type: "Polygon", coordinates: [ring([...it.pts, it.pts[0]])] },
+      });
+    } else if (it.kind === "swale") {
+      out.flood.push({
+        type: "Feature",
+        id: it.id,
+        properties: { type: "swale", name: "Grassed swale", depth: v.depth, bottomW: v.bottomW, sideSlope: 3, n: 0.035, invertUp: null, invertDn: null },
+        geometry: { type: "LineString", coordinates: ring(it.pts) },
+      });
+    } else if (it.kind === "regrade") {
+      out.other.push({ id: it.id, kind: it.kind, vals: v, note: "flood: grade the ground around the house to fall this much over 3.05 m (FloodSim's apron rule)" });
     } else if (it.kind === "rain_barrel") {
       out.other.push({ id: it.id, kind: it.kind, vals: v, note: "storage only: counted against the roof's runoff, not placed in the flood grid" });
     } else if (it.kind === "clear_zone") {

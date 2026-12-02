@@ -187,6 +187,14 @@ function ItemCard({
  * there for anyone who knows their build. Nothing here runs a model: the
  * sketch is what the models take (src/lib/playground/sketch.ts).
  */
+/** The project picker, grouped the way a homeowner thinks about them. */
+const TOOL_GROUPS: { name: string; ids: string[] }[] = [
+  { name: "Water", ids: ["rain_garden", "french_drain", "rain_barrel", "swale", "backwater_valve"] },
+  { name: "Trees and shelter", ids: ["shade_tree", "windbreak"] },
+  { name: "Build and grade", ids: ["building", "paving", "regrade", "cool_roof"] },
+  { name: "Fire", ids: ["clear_zone"] },
+];
+
 export function SketchPad({
   plan,
   sketch,
@@ -196,6 +204,8 @@ export function SketchPad({
   notice = true,
   under,
   view,
+  side = false,
+  aside,
 }: {
   plan: Plan | null;
   sketch: Sketch;
@@ -207,6 +217,10 @@ export function SketchPad({
   /** Shown under the plan, before the list. */
   under?: React.ReactNode;
   /** A view that replaces the flat plan (the 3D lot): it reports taps on the ground in plan metres. */
+  /** Model on the left, results and the project list on the right (the public sample). */
+  side?: boolean;
+  /** Shown at the top of the right-hand column in the side layout. */
+  aside?: React.ReactNode;
   view?: (a: { drawing: Item | null; tap: (p: Pt) => void; select: (id: string) => void; selected: string | null; flat: React.ReactNode }) => React.ReactNode;
 }) {
   const [drawing, setDrawing] = React.useState<Item | null>(null);
@@ -426,28 +440,48 @@ export function SketchPad({
     </svg>
   );
 
+  const tool = (k: (typeof KINDS)[number]) => {
+    const once = ON_HOUSE.includes(k.shape) && has(k.id);
+    return (
+      <button
+        key={k.id}
+        type="button"
+        className={`sk-tool${drawing?.kind === k.id ? " on" : ""}`}
+        style={{ ["--k" as string]: k.colour }}
+        onClick={() => (drawing?.kind === k.id ? setDrawing(null) : start(k.id))}
+        disabled={once || items.length >= MAX_ITEMS}
+        aria-pressed={drawing?.kind === k.id}
+      >
+        <i aria-hidden />
+        {k.name}
+        {once && " ✓"}
+      </button>
+    );
+  };
+  const grouped = new Set(TOOL_GROUPS.flatMap((g) => g.ids));
+  const tools = (
+    <div className="sk-tools" role="toolbar" aria-label="Add a project">
+      {TOOL_GROUPS.map((g) => {
+        const ks = g.ids.map((id) => KINDS.find((k) => k.id === id)).filter((k): k is (typeof KINDS)[number] => !!k);
+        return ks.length ? (
+          <div key={g.name} className="sk-group">
+            <span className="sk-group-name">{g.name}</span>
+            {ks.map(tool)}
+          </div>
+        ) : null;
+      })}
+      {KINDS.some((k) => !grouped.has(k.id)) && (
+        <div className="sk-group">
+          <span className="sk-group-name">More</span>
+          {KINDS.filter((k) => !grouped.has(k.id)).map(tool)}
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="sk">
-      <div className="sk-tools" role="toolbar" aria-label="Add a project">
-        {KINDS.map((k) => {
-          const once = ON_HOUSE.includes(k.shape) && has(k.id);
-          return (
-            <button
-              key={k.id}
-              type="button"
-              className={`sk-tool${drawing?.kind === k.id ? " on" : ""}`}
-              style={{ ["--k" as string]: k.colour }}
-              onClick={() => (drawing?.kind === k.id ? setDrawing(null) : start(k.id))}
-              disabled={once || items.length >= MAX_ITEMS}
-              aria-pressed={drawing?.kind === k.id}
-            >
-              <i aria-hidden />
-              {k.name}
-              {once && " ✓"}
-            </button>
-          );
-        })}
-      </div>
+    <div className={`sk${side ? " sk-side" : ""}`}>
+      {!side && tools}
 
       {notice && <p className="sk-notice">
         This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
@@ -457,6 +491,7 @@ export function SketchPad({
       </p>}
       <div className="sk-body">
         <div className="sk-planwrap">
+          {side && tools}
           {plan ? (
             <>
               <div className={`sk-prompt${dk ? " on" : ""}`} role="status">
@@ -497,7 +532,7 @@ export function SketchPad({
               </div>
               {view ? view({ drawing, tap: addPoint, select: (id) => !drawing && setSel(id), selected: sel, flat }) : flat}
               <p className="sk-small">{planNote}</p>
-              {under}
+              {!side && under}
             </>
           ) : (
             <p className="sk-small">{planNote}</p>
@@ -505,6 +540,9 @@ export function SketchPad({
         </div>
 
         <div className="sk-list">
+          {side && aside}
+          {side && under}
+          {side && <h3 className="sk-list-head">Your projects</h3>}
           {items.length === 0 ? (
             <p className="sk-small">Nothing drawn yet. Each project you add shows here with its typical numbers, which you can change.</p>
           ) : (

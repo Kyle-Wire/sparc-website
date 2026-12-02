@@ -171,6 +171,7 @@ export function SamplePlayground() {
   const [hazard, setHazard] = React.useState<Hazard>("heat");
   const [opts, setOpts] = React.useState<Options>(DEFAULT_OPTIONS);
   const [hour, setHour] = React.useState(15);
+  const [layer, setLayer] = React.useState(true);
 
   React.useEffect(() => {
     // Read once after hydration (the server has no storage); same pattern as Playground.
@@ -227,7 +228,7 @@ export function SamplePlayground() {
           <span>Wind from:</span>
           {WINDS.map((d) => (
             <button key={d} type="button" aria-pressed={opts.windFrom === d} onClick={() => setOpts({ ...opts, windFrom: d })}>
-              {compass(d)}
+              {compass(d)[0].toUpperCase() + compass(d).slice(1)}
             </button>
           ))}
         </div>
@@ -264,39 +265,44 @@ export function SamplePlayground() {
     </div>
   );
 
+  const tilesEl = (
+      <div className="spg-tiles" role="tablist" aria-label="What changed">
+      {HAZARDS.map((h) => {
+        const q = panels[h.id];
+        return (
+          <button
+            key={h.id}
+            type="button"
+            role="tab"
+            aria-selected={hazard === h.id}
+            className="spg-tile"
+            style={{ ["--c" as string]: h.colour }}
+            onClick={() => setHazard(h.id)}
+          >
+            <span className="kicker">{h.name}</span>
+            <span className={`spg-verdict v-${q.verdict}`}>{VERDICT[q.verdict]}</span>
+            {q.big && <b className="spg-tile-big">{q.big}</b>}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="spg">
-      <div className="spg-tiles" role="tablist" aria-label="What changed">
-        {HAZARDS.map((h) => {
-          const q = panels[h.id];
-          return (
-            <button
-              key={h.id}
-              type="button"
-              role="tab"
-              aria-selected={hazard === h.id}
-              className="spg-tile"
-              style={{ ["--c" as string]: h.colour }}
-              onClick={() => setHazard(h.id)}
-            >
-              <span className="kicker">{h.name}</span>
-              <span className={`spg-verdict v-${q.verdict}`}>{VERDICT[q.verdict]}</span>
-              {q.big && <b className="spg-tile-big">{q.big}</b>}
-            </button>
-          );
-        })}
-      </div>
       <SketchPad
         plan={plan}
         sketch={sketch}
         onChange={change}
-        overlay={<Overlay hazard={hazard} sketch={sketch} opts={opts} />}
+        overlay={layer ? <Overlay hazard={hazard} sketch={sketch} opts={opts} /> : null}
+        side
+        aside={tilesEl}
         notice={false}
         view={(a) => (
-          <Lot3D plan={plan} sketch={sketch} hazard={hazard} opts={opts} hour={hour} drawing={a.drawing} selected={a.selected} tap={a.tap} select={a.select} flat={a.flat} />
+          <Lot3D plan={plan} sketch={sketch} hazard={hazard} opts={opts} hour={hour} drawing={a.drawing} selected={a.selected} tap={a.tap} select={a.select} flat={a.flat} layer={layer} onLayer={setLayer} />
         )}
         under={detail}
-        planNote="A made-up house on a 79 by 105 ft lot, with Philadelphia's sun. Tap a project above, then tap the ground to put it on the lot. Drag sideways to turn the view. Tap a hazard to see its layer."
+        planNote="A made-up house on a 79 by 105 ft lot, with Philadelphia's sun. Pick a project, then tap the ground to put it on the lot. Drag sideways to turn the view. Tap a hazard to see its layer."
       />
       <div className="spg-foot">
         <button type="button" className="btn btn-sm" onClick={() => change(starter())}>

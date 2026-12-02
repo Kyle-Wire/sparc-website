@@ -5,7 +5,7 @@ import * as React from "react";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PlaceSearch, type SearchWords } from "@/components/place/PlaceSearch";
 import { HazardBar, Stamp } from "@/components/marketing/brand";
-import { HeroTimelapse } from "@/components/marketing/HeroTimelapse";
+import { HeroSwitch } from "@/components/marketing/HeroSwitch";
 
 // The landing page's layout, in any language. Its words come in as `copy`:
 // src/lib/copy/marketing.ts (English, at /) or marketing.es.ts (Spanish, at /es).
@@ -55,7 +55,7 @@ export function Landing({ copy, lang = "en", top }: { copy: LandingCopy; lang?: 
               </p>
             )}
           </div>
-          <HeroTimelapse />
+          <HeroSwitch />
         </div>
       </section>
 

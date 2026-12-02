@@ -1074,7 +1074,7 @@ function hurricaneScene(): Scene {
  * and carry no result. (Replaces the tree-ring scene, 2 Dec 2026: Kyle asked
  * for formulas being solved and numbers in a matrix, not a tree.) */
 function bristleScene(): Scene {
-  const COLS = 20, ROWS = 8;
+  const COLS = 30, ROWS = 10; // edge to edge: 30 × 32 = 960 wide, 10 × 33.6 = 336 tall
   const PX0 = 24, PX1 = 296; // the formula panel
   const BONE = "#efe4c8", AMBER = "#f0a83a", BG = "#110f0b";
   const MONO = `"JetBrains Mono", ui-monospace, Menlo, monospace`;
@@ -1090,7 +1090,9 @@ function bristleScene(): Scene {
     const r = rng(2000 + k * 31);
     const tiles: Tile[] = [];
     const surprises = new Set<number>();
-    while (surprises.size < 7) surprises.add(Math.floor(r() * COLS * ROWS));
+    // surprises sit clear of the formula card (left), the chip and Pause
+    // button (top rows) and the phone's formula band (bottom row)
+    while (surprises.size < 10) surprises.add((2 + Math.floor(r() * (ROWS - 3))) * COLS + 11 + Math.floor(r() * (COLS - 15)));
     const tilt = 0.6 + r() * 0.8, off = r() * 6;
     for (let j = 0; j < ROWS; j++)
       for (let i = 0; i < COLS; i++) {
@@ -1124,10 +1126,10 @@ function bristleScene(): Scene {
     const n = Math.floor(hash2(Math.floor(seed), Math.floor(t * 18), 3) * 90) / 10;
     return (hash2(Math.floor(seed), Math.floor(t * 18), 4) < 0.5 ? "+" : "−") + n.toFixed(1);
   };
-  // wide: formula panel on the left, numbered squares on the right; narrow
-  // (phones): squares across the whole width, no digits, the term below
-  const geo = (narrow: boolean) =>
-    narrow ? { GX: 12, GY: 100, TW: (W - 24) / COLS, TH: 24 } : { GX: 322, GY: 66, TW: 31, TH: 31 };
+  // the squares fill the whole box, seen straight down (Kyle, 2 Dec 2026);
+  // the formulas sit on a card over the left side (wide) or a band along the
+  // bottom (phones, where the squares carry no digits)
+  const geo = (narrow: boolean) => ({ GX: 0, GY: 0, TW: W / COLS, TH: H / ROWS, narrow });
   const sweepAt = (step: number, i: number, lt: number) => {
     // 0 before the sweep reaches column i, 1 once it has passed
     const s = STEPS[step];
@@ -1255,7 +1257,15 @@ function bristleScene(): Scene {
       if (narrow) {
         // phones: the latest term and its verdict under the grid, bar at the right
         const sNow = [2, 1, 0].find((q) => lt > STEPS[q].t0);
-        const by = 302;
+        const by = 296;
+        g.fillStyle = "rgba(17,15,11,.88)";
+        g.fillRect(0, by - 4, W, H - by + 4);
+        g.strokeStyle = "rgba(239,228,200,.22)";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(0, by - 3.5);
+        g.lineTo(W, by - 3.5);
+        g.stroke();
         if (sNow !== undefined) {
           const st = STEPS[sNow], term = S.terms[sNow];
           const done = lt > st.t0 + TYPE + SWEEP + 0.3;
@@ -1283,7 +1293,13 @@ function bristleScene(): Scene {
         g.fillStyle = lt > STEPS[2].t1 ? AMBER : BONE;
         g.fillRect(W - 300, by + 8, 288 * frac, 14);
       } else {
-      // ---- the formula panel ----
+      // ---- the formula panel, on a card over the squares ----
+      g.fillStyle = "rgba(17,15,11,.9)";
+      g.strokeStyle = "rgba(239,228,200,.22)";
+      g.lineWidth = 1;
+      roundRect(g, 10, 60, PX1 + 12, H - 70, 10);
+      g.fill();
+      g.stroke();
       const hdr = Math.max(11, 11 / f.s);
       g.font = `600 ${Math.min(hdr, 26)}px ${f.font}`;
       g.fillStyle = "rgba(239,228,200,.6)";
@@ -1357,8 +1373,8 @@ function bristleScene(): Scene {
         });
         if (best >= 0) {
           const i = best % COLS, j = Math.floor(best / COLS);
-          const to = { x: GX + i * TW + 2, y: GY + (j + 0.5) * TH };
-          label(f, "a surprise the physics can't predict", to.x - 26, to.y < GY + 2 * TH ? to.y + 40 : to.y - 40, { dark: true, minW: 600, align: "right", to });
+          const to = { x: GX + (i + 1) * TW - 2, y: GY + (j + 0.5) * TH };
+          label(f, "a surprise the physics can't predict", to.x + 24, to.y < 4 * TH ? to.y + 44 : to.y - 44, { dark: true, minW: 600, to });
         }
       }
     },

@@ -582,13 +582,32 @@ export function Lot3D(p: Props) {
             </button>
           ))}
           <button type="button" className="l3-layer" aria-pressed={p.layer} onClick={() => p.onLayer(!p.layer)}>
-            {p.hazard[0].toUpperCase() + p.hazard.slice(1)} layer {p.layer ? "on" : "off"}
+            <span className="l3-switch" aria-hidden />
+            {p.hazard[0].toUpperCase() + p.hazard.slice(1)} layer
           </button>
+        </div>
+      )}
+      {ok !== false && p.layer && !flat && (
+        <div className={`l3-key l3-key-${p.hazard}`} aria-label="Layer key">
+          {LAYER_KEY[p.hazard].map(([sw, t]) => (
+            <span key={t}>
+              <i style={{ background: sw }} />
+              {t}
+            </span>
+          ))}
         </div>
       )}
     </div>
   );
 }
+
+/** What each colour on the ground means, per hazard. */
+const LAYER_KEY: Record<Hazard, [string, string][]> = {
+  wind: [["#2b4a36", "Wind direction"], ["rgba(63,107,78,0.45)", "Sheltered behind trees and fences"]],
+  heat: [["rgba(200,70,30,0.7)", "Paving in sun, hottest"], ["rgba(227,162,58,0.45)", "Lawn in sun"], ["rgba(60,60,60,0.35)", "Shade at the hour picked"]],
+  fire: [["rgba(154,63,12,0.7)", "0 to 5 ft from the house"], ["rgba(180,80,15,0.4)", "5 to 30 ft"]],
+  flood: [["rgba(11,106,136,0.65)", "Rain runs off, doesn't soak in"]],
+};
 
 /** Ground changes are drawn this many times deeper than they are, so inches show at the scale of a lot. */
 export const GROUND_X = 3;
@@ -787,10 +806,25 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
     // the hazard layer is switched off: the lot as it is
   } else if (hazard === "fire") {
     const z = fireZones(plan);
-    cells(z.mid, "#9a3f0c", 0.12);
-    cells(z.near, "#9a3f0c", 0.34);
+    cells(z.mid, "#b4500f", 0.28);
+    cells(z.near, "#9a3f0c", 0.6);
+  } else if (hazard === "heat") {
+    // sun-baked ground: paving gets hottest, open lawn warms; the real
+    // shadows of the hour picked fall on top, so shade reads as cooler
+    cells(plan.lot, "#e3a23a", 0.28);
+    cells(plan.paving ?? [], "#c8461e", 0.6);
   } else if (hazard === "flood") {
-    cells(plan.paving ?? [], "#0b6a88", 0.35);
+    // where rain runs off instead of soaking in: paving, and the strip by the
+    // walls where roof water comes down
+    const house = new Set(plan.house);
+    const drip: number[] = [];
+    for (const k of plan.house)
+      for (const d of [-1, 1, -plan.w, plan.w]) {
+        const q = k + d;
+        if (!house.has(q) && q >= 0 && q < plan.w * plan.h && !drip.includes(q)) drip.push(q);
+      }
+    cells(plan.paving ?? [], "#0b6a88", 0.55);
+    cells(drip, "#0b6a88", 0.45);
   } else if (hazard === "wind") {
     const a = (opts.windFrom * Math.PI) / 180;
     const u: Pt = [-Math.sin(a), Math.cos(a)],

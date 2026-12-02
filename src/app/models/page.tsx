@@ -70,7 +70,7 @@ export default function ModelsPage() {
               className={`grove-card${m.slug === "bristlecone" ? " grove-dark" : ""}`}
               style={{ ["--gc" as string]: m.color } as React.CSSProperties}
             >
-              <ModelArt slug={m.slug} />
+              <ModelArt slug={m.slug} quiet={m.slug === "bristlecone"} />
               {m.slug === "bristlecone" ? (
                 // the checker's scene fills the whole callout; its words sit on a card over it
                 <div className="grove-over">{groveText(m)}</div>

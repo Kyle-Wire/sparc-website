@@ -35,16 +35,16 @@ const MODEL_ALT: Record<ModelSlug, string> = {
   wind: "Illustration: wind blows from the west through a block of row houses; it speeds up down the open streets and goes calm in the sheltered yards behind the buildings.",
   wildfire: "Illustration: a fire front burns east through a forest toward a row of houses; embers blow ahead of it and start small fires in the yards.",
   hurricane: "Illustration: a weather-radar view of a hurricane coming ashore. Spiral rain bands, coloured from light rain to the heaviest, wind into a ring of heavy rain around a clear eye, as the storm moves along its track and comes ashore.",
-  bristlecone: "Illustration: the growth rings of an ancient bristlecone pine, laid down one by one with a fire scar, then read one at a time by a sweeping line.",
+  bristlecone: "Illustration: a grid of numbers, a model's misses, rains in square by square. Physics formulas are tried on them one at a time; every number a formula explains drops out to a black square, until only a few glowing surprises are left.",
 };
 
-export function ModelArt({ slug, mode = "hover" }: { slug: ModelSlug; mode?: "hover" | "auto" }) {
+export function ModelArt({ slug, mode = "hover", quiet = false }: { slug: ModelSlug; mode?: "hover" | "auto"; quiet?: boolean }) {
   const img = MODEL_IMAGES[slug];
   if (img) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={img.src} width={img.w} height={img.h} alt={MODEL_ALT[slug]} className="model-art model-art-img" loading="lazy" decoding="async" />;
   }
-  return <ModelScene slug={slug} label={MODEL_ALT[slug]} mode={mode} />;
+  return <ModelScene slug={slug} label={MODEL_ALT[slug]} mode={mode} quiet={quiet} />;
 }
 
 /* ---------------- Storm Ahead: the five stages ---------------- */

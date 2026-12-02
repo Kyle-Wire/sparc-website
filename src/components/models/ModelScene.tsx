@@ -16,7 +16,7 @@ const subscribeRM = (cb: () => void) => {
   return () => mq.removeEventListener("change", cb);
 };
 
-export function ModelScene({ slug, label, mode }: { slug: SceneSlug; label: string; mode: "hover" | "auto" }) {
+export function ModelScene({ slug, label, mode, quiet = false }: { slug: SceneSlug; label: string; mode: "hover" | "auto"; quiet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -28,7 +28,7 @@ export function ModelScene({ slug, label, mode }: { slug: SceneSlug; label: stri
     if (!canvas) return;
     let e: Engine;
     try {
-      e = new Engine(canvas, slug);
+      e = new Engine(canvas, slug, { quiet });
     } catch {
       return; // no canvas: the label still says what it shows
     }
@@ -85,7 +85,7 @@ export function ModelScene({ slug, label, mode }: { slug: SceneSlug; label: stri
       e.destroy();
       engine.current = null;
     };
-  }, [slug, mode]);
+  }, [slug, mode, quiet]);
 
   const toggle = () => {
     const e = engine.current;

@@ -1215,7 +1215,11 @@ function hurricaneScene(): Scene {
  * terms (flood, heat, wind). Squares stand for misses; the digits are made up
  * and carry no result. (Replaces the tree-ring scene, 2 Dec 2026: Kyle asked
  * for formulas being solved and numbers in a matrix, not a tree.) */
-function bristleScene(): Scene {
+function bristleScene(opts: SceneOpts = {}): Scene {
+  // quiet: the slim callout under the grove on /models (Kyle, 2 Dec 2026: the
+  // full scene "overpowers" the physics models). Squares only, no formulas,
+  // no chip, and the surprises kept in the middle rows the slim crop shows.
+  const quiet = !!opts.quiet;
   const COLS = 30, ROWS = 10; // edge to edge: 30 × 32 = 960 wide, 10 × 33.6 = 336 tall
   const PX0 = 24, PX1 = 296; // the formula panel
   const BONE = "#efe4c8", AMBER = "#f0a83a", BG = "#110f0b";
@@ -1235,7 +1239,8 @@ function bristleScene(): Scene {
     // surprises sit clear of the formula card (left), the chip and Pause
     // button (top rows), the phone's formula band (bottom row) and the words
     // card over the lower right of the /models callout
-    while (surprises.size < 10) surprises.add((2 + Math.floor(r() * 4)) * COLS + 11 + Math.floor(r() * 8));
+    while (surprises.size < 10)
+      surprises.add(quiet ? (4 + Math.floor(r() * 3)) * COLS + 13 + Math.floor(r() * 15) : (2 + Math.floor(r() * 4)) * COLS + 11 + Math.floor(r() * 8));
     const tilt = 0.6 + r() * 0.8, off = r() * 6;
     for (let j = 0; j < ROWS; j++)
       for (let i = 0; i < COLS; i++) {
@@ -1397,7 +1402,9 @@ function bristleScene(): Scene {
       g.textBaseline = "alphabetic";
       const total = COLS * ROWS;
       const frac = (alive / total) * smooth(0.2, T_RAIN, lt);
-      if (narrow) {
+      if (quiet) {
+        // no words on the squares: the card around them carries the words
+      } else if (narrow) {
         // phones: the latest term and its verdict under the grid, bar at the right
         const sNow = [2, 1, 0].find((q) => lt > STEPS[q].t0);
         const by = 296;
@@ -1506,7 +1513,7 @@ function bristleScene(): Scene {
         g.fillStyle = `rgba(17,15,11,${cover})`;
         g.fillRect(0, 0, W, H);
       }
-      chip(f, "Physics explains the misses it can. Only the surprises are kept.", AMBER, true, "Only the surprises are kept");
+      if (!quiet) chip(f, "Physics explains the misses it can. Only the surprises are kept.", AMBER, true, "Only the surprises are kept");
     },
   };
 }
@@ -1718,7 +1725,8 @@ function stormAheadScene(): Scene {
   };
 }
 
-const MAKERS: Record<SceneSlug, () => Scene> = {
+export type SceneOpts = { quiet?: boolean };
+const MAKERS: Record<SceneSlug, (o: SceneOpts) => Scene> = {
   flood: floodScene,
   heat: heatScene,
   ground: groundScene,
@@ -1742,11 +1750,11 @@ export class ModelScene {
   private font: string;
   playing = false;
 
-  constructor(private canvas: HTMLCanvasElement, slug: SceneSlug) {
+  constructor(private canvas: HTMLCanvasElement, slug: SceneSlug, opts: SceneOpts = {}) {
     const g = canvas.getContext("2d");
     if (!g) throw new Error("no 2d context");
     this.g = g;
-    this.scene = MAKERS[slug]();
+    this.scene = MAKERS[slug](opts);
     this.t = this.scene.still;
     this.font = getComputedStyle(canvas).fontFamily || "system-ui, sans-serif";
     this.resize();

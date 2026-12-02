@@ -3,7 +3,10 @@
 import * as React from "react";
 import type * as THREEtypes from "three";
 import { SUN_HOURS, buildingHeight, fireZones, sun, type Hazard, type Options } from "@/lib/playground/effects";
-import { KIND, defaults, ready, toHouse, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { KIND, defaults, ready, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { ground } from "@/lib/playground/fields";
+
+export { ground };
 
 /**
  * The sample lot as a 3D model, in the look of the report's block view
@@ -68,6 +71,12 @@ interface Props {
   /** Whether the hazard's layer is painted on the ground. */
   layer: boolean;
   onLayer: (on: boolean) => void;
+  /** The hazard's map: a colour per plan cell (null: not drawn). Fire has none. */
+  field?: (string | null)[] | null;
+  /** The map's key: a title and its colours. */
+  legend?: { title: string; items: [string, string][] } | null;
+  /** A note shown on the view while the map is being worked out. */
+  busy?: string | null;
 }
 
 interface Ctx {
@@ -419,7 +428,7 @@ export function Lot3D(p: Props) {
         for (const x of Array.isArray(mm) ? mm : mm ? [mm] : []) if (!x.userData.keep) x.dispose();
       });
     }
-    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing, p.layer);
+    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing, p.layer, p.field ?? null);
     c.tex.needsUpdate = true;
     // reshape the ground: grading, swales and rain gardens, drawn GROUND_X times deeper so a 6 in change shows
     const pos = c.surface.geometry.getAttribute("position") as THREEtypes.BufferAttribute;
@@ -567,7 +576,7 @@ export function Lot3D(p: Props) {
     c.sun.position.set(Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R, -Math.cos(a) * Math.cos(e) * R);
     c.render();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected, p.layer]);
+  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected, p.layer, p.field]);
 
   const flat = ok === false || view === "plan";
   return (
@@ -587,90 +596,43 @@ export function Lot3D(p: Props) {
           </button>
         </div>
       )}
-      {ok !== false && p.layer && !flat && (
-        <div className={`l3-key l3-key-${p.hazard}`} aria-label="Layer key">
-          {LAYER_KEY[p.hazard].map(([sw, t]) => (
+      {ok !== false && p.layer && !flat && (p.legend ?? FIRE_KEY) && p.hazard !== "fire" ? (
+        <div className={`l3-key l3-key-${p.hazard}`} aria-label="Map key">
+          {p.legend && <b>{p.legend.title}</b>}
+          {(p.legend?.items ?? []).map(([sw, t]) => (
             <span key={t}>
               <i style={{ background: sw }} />
               {t}
             </span>
           ))}
         </div>
-      )}
+      ) : ok !== false && p.layer && !flat ? (
+        <div className="l3-key l3-key-fire" aria-label="Map key">
+          <b>Around the house</b>
+          {FIRE_KEY.map(([sw, t]) => (
+            <span key={t}>
+              <i style={{ background: sw }} />
+              {t}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {p.busy && <div className="l3-busy">{p.busy}</div>}
     </div>
   );
 }
 
-/** What each colour on the ground means, per hazard. */
-const LAYER_KEY: Record<Hazard, [string, string][]> = {
-  wind: [["#2b4a36", "Wind direction"], ["rgba(63,107,78,0.45)", "Sheltered behind trees and fences"]],
-  heat: [["rgba(200,70,30,0.7)", "Paving in sun, hottest"], ["rgba(227,162,58,0.45)", "Lawn in sun"], ["rgba(60,60,60,0.35)", "Shade at the hour picked"]],
-  fire: [["rgba(154,63,12,0.7)", "0 to 5 ft from the house"], ["rgba(180,80,15,0.4)", "5 to 30 ft"]],
-  flood: [["rgba(11,106,136,0.65)", "Rain runs off, doesn't soak in"]],
-};
+/** Fire's key: the home ignition zones. */
+const FIRE_KEY: [string, string][] = [["rgba(154,63,12,0.7)", "0 to 5 ft from the house"], ["rgba(180,80,15,0.4)", "5 to 30 ft"]];
 
 /** Ground changes are drawn this many times deeper than they are, so inches show at the scale of a lot. */
 export const GROUND_X = 3;
-
-function inside(pts: Pt[], x: number, y: number): boolean {
-  let c = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i],
-      [xj, yj] = pts[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
-
-function toLine(pts: Pt[], x: number, y: number): number {
-  let best = Infinity;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, ay] = pts[i - 1],
-      [bx, by] = pts[i];
-    const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2));
-    best = Math.min(best, Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)));
-  }
-  return best;
-}
-
-/**
- * Height of the ground (m) at a plan point after the sketch's earthwork:
- * the ground falling away from the walls over 10 ft (regrading), a swale's
- * channel (flat bottom, 3:1 sides, FloodSim's default), a rain garden's bowl.
- */
-export function ground(plan: Plan, sk: Sketch): (x: number, y: number) => number {
-  const ready3 = sk.items.filter((i) => ready(i));
-  const grade = ready3.find((i) => i.kind === "regrade");
-  const fall = grade ? (vals(grade).fall as number) : 0;
-  const swales = ready3.filter((i) => i.kind === "swale" && i.pts.length > 1);
-  const gardens = ready3.filter((i) => i.kind === "rain_garden" && i.pts.length > 2);
-  const lot = new Set(plan.lot);
-  const R = 10 * 0.3048;
-  return (x, y) => {
-    let z = 0;
-    const i = Math.floor(x / plan.cell),
-      j = Math.floor(y / plan.cell);
-    if (fall && lot.has(j * plan.w + i)) {
-      const d = toHouse(plan, [x, y]);
-      if (d < R) z += fall * (1 - d / R);
-    }
-    for (const s of swales) {
-      const v = vals(s),
-        dl = toLine(s.pts, x, y);
-      const dip = dl <= v.bottomW / 2 ? v.depth : v.depth - (dl - v.bottomW / 2) / 3;
-      if (dip > 0) z -= dip;
-    }
-    for (const g of gardens) if (inside(g.pts, x, y)) z -= vals(g).ponding as number;
-    return z;
-  };
-}
 
 export const HEAT_HOURS = SUN_HOURS.filter((h) => h % 2 === 1);
 
 // ---------------------------------------------------------------- the ground
 
-function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null, layer = true) {
+function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null, layer = true, field: (string | null)[] | null = null) {
   const g = cv.getContext("2d")!;
   const W = plan.w * plan.cell,
     H = plan.h * plan.cell;
@@ -808,59 +770,29 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
     const z = fireZones(plan);
     cells(z.mid, "#b4500f", 0.28);
     cells(z.near, "#9a3f0c", 0.6);
-  } else if (hazard === "heat") {
-    // sun-baked ground: paving gets hottest, open lawn warms; the real
-    // shadows of the hour picked fall on top, so shade reads as cooler
-    cells(plan.lot, "#e3a23a", 0.28);
-    cells(plan.paving ?? [], "#c8461e", 0.6);
-  } else if (hazard === "flood") {
-    // where rain runs off instead of soaking in: paving, and the strip by the
-    // walls where roof water comes down
-    const house = new Set(plan.house);
-    const drip: number[] = [];
-    for (const k of plan.house)
-      for (const d of [-1, 1, -plan.w, plan.w]) {
-        const q = k + d;
-        if (!house.has(q) && q >= 0 && q < plan.w * plan.h && !drip.includes(q)) drip.push(q);
-      }
-    cells(plan.paving ?? [], "#0b6a88", 0.55);
-    cells(drip, "#0b6a88", 0.45);
-  } else if (hazard === "wind") {
+  } else {
+    // the hazard's map, in the report's colours, one colour at a time so cells leave no seams
+    if (field) {
+      const by = new Map<string, number[]>();
+      field.forEach((c, k) => {
+        if (!c) return;
+        const list = by.get(c);
+        if (list) list.push(k);
+        else by.set(c, [k]);
+      });
+      for (const [c, ks] of by) cells(ks, c, 0.88);
+    }
+  }
+  if (layer && hazard === "wind") {
     const a = (opts.windFrom * Math.PI) / 180;
     const u: Pt = [-Math.sin(a), Math.cos(a)],
       n: Pt = [-u[1], u[0]];
-    for (const it of items.filter((i) => i !== drawing && (i.kind === "windbreak" || i.kind === "shade_tree"))) {
-      const v = vals(it);
-      const solid = it.kind === "windbreak" && v.type !== "hedge";
-      const segs: [Pt, Pt][] = [];
-      if (it.kind === "shade_tree") {
-        const r = v.spread / 2,
-          c = it.pts[0];
-        segs.push([
-          [c[0] - n[0] * r, c[1] - n[1] * r],
-          [c[0] + n[0] * r, c[1] + n[1] * r],
-        ]);
-      } else for (let i = 1; i < it.pts.length; i++) segs.push([it.pts[i - 1], it.pts[i]]);
-      const across = segs.flat().map((q) => q[0] * n[0] + q[1] * n[1]);
-      const fade = Math.max(0.25, Math.min(1, (Math.max(...across) - Math.min(...across)) / (10 * v.height)));
-      const bands = solid ? [[0, 4, 0.3], [4, 8, 0.16]] : [[0, 5, 0.3], [5, 15, 0.18], [15, 30, 0.08]];
-      for (const [d0, d1, o] of bands)
-        for (const [s, e] of segs) {
-          const P = (q: Pt, d: number): Pt => [q[0] + u[0] * d * v.height, q[1] + u[1] * d * v.height];
-          poly([P(s, d0), P(e, d0), P(e, d1), P(s, d1)]);
-          g.closePath();
-          g.globalAlpha = o * fade;
-          g.fillStyle = "#3f6b4e";
-          g.fill();
-          g.globalAlpha = 1;
-        }
-    }
     // wind arrows across the ground
-    g.strokeStyle = "#2b4a36";
-    g.fillStyle = "#2b4a36";
-    g.lineWidth = 3;
-    for (let gx = 3; gx < W; gx += 6)
-      for (let gy = 3; gy < H; gy += 6) {
+    g.strokeStyle = "rgba(20,30,40,0.55)";
+    g.fillStyle = "rgba(20,30,40,0.55)";
+    g.lineWidth = 2.5;
+    for (let gx = 4; gx < W; gx += 8)
+      for (let gy = 4; gy < H; gy += 8) {
         const x0 = px(gx - u[0] * 1.4),
           y0 = px(gy - u[1] * 1.4),
           x1 = px(gx + u[0] * 1.4),

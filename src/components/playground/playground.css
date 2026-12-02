@@ -210,3 +210,12 @@
 .st-rail, .st-bar, .st-panel, .st-canvas { min-width: 0; max-width: 100%; }
 .st-rail { width: 100%; }
 @media (min-width: 1101px) { .sk-studio { grid-template-columns: 206px minmax(0, 1fr) minmax(300px, 340px); } .st-rail .sk-tool { font-size: 12.5px; padding: 8px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+.l3-key b { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+.l3-busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; background: rgba(20,20,20,.78); color: #fff; font-size: 13px; pointer-events: none; }
+.spg-mode { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 2px 0 10px; font-size: 13px; }
+.spg-mode button { padding: 4px 10px; border: 1px solid var(--line); background: var(--white); font: inherit; cursor: pointer; }
+.spg-mode button[aria-pressed="true"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.spg-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; }
+.spg-compare div { border: 1px solid var(--line); padding: 8px 10px; }
+.spg-compare span { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.spg-compare b { font-size: 20px; }

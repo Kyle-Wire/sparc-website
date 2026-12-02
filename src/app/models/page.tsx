@@ -90,14 +90,10 @@ export default function ModelsPage() {
       </Section>
 
       <Section sunken kicker="what if" title="See what a project would change." id="playground">
-        <div className="prose" style={{ marginBottom: 18 }}>
-          <p>
-            Put a tree, a drain, a rain garden or a hedge on this sample house, and wind, heat, fire and flood each show what changed. A tree that shades the
-            walls can also put fuel close to the house; a rain garden that holds the storm can send water toward a basement. Seeing all four at once is the
-            point. Free to play with: it&rsquo;s a made-up house, worked out in your browser from standard formulas, each with its range and its source.
-          </p>
-          <p>After you buy, the same tools work on your own lot, and the full models run with your projects in them.</p>
-        </div>
+        <p className="spg-intro">
+          Put projects on a sample house, a made-up 79 by 105 ft lot in Philadelphia, and see wind, heat, fire and flood change together. Free to play with.
+          After you buy, the same tools work on your own lot.
+        </p>
         <SamplePlayground />
       </Section>
 

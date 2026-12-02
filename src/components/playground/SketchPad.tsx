@@ -479,9 +479,95 @@ export function SketchPad({
     </div>
   );
 
+  const prompt = (
+    <div className={`sk-prompt${dk ? " on" : ""}`} role="status">
+      {dk ? (
+        <>
+          <span>
+            <b>{dk.name}:</b> {dk.how}
+          </span>
+          <span className="sk-row">
+            {dk.shape !== "point" && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={!drawing?.pts.length}
+                  onClick={() => setDrawing((d) => d && { ...d, pts: d.pts.slice(0, -1) })}
+                >
+                  Undo point
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-accent btn-sm"
+                  disabled={(drawing?.pts.length ?? 0) < (dk.shape === "area" ? 3 : 2)}
+                  onClick={() => finish()}
+                >
+                  Done
+                </button>
+              </>
+            )}
+            <button type="button" className="btn btn-sm" onClick={() => setDrawing(null)}>
+              Cancel
+            </button>
+          </span>
+        </>
+      ) : (
+        <span>{side ? "Pick a project, then tap the ground to place it. Drag to turn the view." : "Pick a project above, then draw it on your lot. Rough is fine."}</span>
+      )}
+    </div>
+  );
+  const list = (
+    <>
+    {items.length === 0 ? (
+      <p className="sk-small">Nothing drawn yet. Each project you add shows here with its typical numbers, which you can change.</p>
+    ) : (
+      <ul>
+        {items.map((it) => (
+          <ItemCard
+            key={it.id}
+            item={it}
+            plan={plan}
+            selected={sel === it.id}
+            onSelect={() => setSel(sel === it.id ? null : it.id)}
+            onChange={(n) => set(items.map((x) => (x.id === it.id ? n : x)))}
+            onRemove={() => {
+              set(items.filter((x) => x.id !== it.id));
+              if (sel === it.id) setSel(null);
+            }}
+          />
+        ))}
+      </ul>
+    )}
+    </>
+  );
+  const canvas = view ? view({ drawing, tap: addPoint, select: (id) => !drawing && setSel(id), selected: sel, flat }) : flat;
+
+  if (side)
+    // the studio (the public sample): tools on a rail, the model as the hero,
+    // results docked beside it, as product configurators keep the preview and
+    // its price in view while options change
+    return (
+      <div className="sk sk-studio">
+        <div className="st-bar">{aside}</div>
+        <nav className="st-rail" aria-label="Projects">
+          {tools}
+        </nav>
+        <div className={`st-canvas${drawing ? " drawing" : ""}`}>
+          {plan ? canvas : <p className="sk-small">{planNote}</p>}
+          <div className="st-prompt">{prompt}</div>
+        </div>
+        <div className="st-panel">
+          {under}
+          <h3 className="sk-list-head">Your projects</h3>
+          {list}
+        </div>
+      </div>
+    );
+
   return (
-    <div className={`sk${side ? " sk-side" : ""}`}>
-      {!side && tools}
+    <div className="sk">
+      {tools}
 
       {notice && <p className="sk-notice">
         This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
@@ -491,48 +577,12 @@ export function SketchPad({
       </p>}
       <div className="sk-body">
         <div className="sk-planwrap">
-          {side && tools}
           {plan ? (
             <>
-              <div className={`sk-prompt${dk ? " on" : ""}`} role="status">
-                {dk ? (
-                  <>
-                    <span>
-                      <b>{dk.name}:</b> {dk.how}
-                    </span>
-                    <span className="sk-row">
-                      {dk.shape !== "point" && (
-                        <>
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            disabled={!drawing?.pts.length}
-                            onClick={() => setDrawing((d) => d && { ...d, pts: d.pts.slice(0, -1) })}
-                          >
-                            Undo point
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-accent btn-sm"
-                            disabled={(drawing?.pts.length ?? 0) < (dk.shape === "area" ? 3 : 2)}
-                            onClick={() => finish()}
-                          >
-                            Done
-                          </button>
-                        </>
-                      )}
-                      <button type="button" className="btn btn-sm" onClick={() => setDrawing(null)}>
-                        Cancel
-                      </button>
-                    </span>
-                  </>
-                ) : (
-                  <span>Pick a project above, then draw it on your lot. Rough is fine.</span>
-                )}
-              </div>
-              {view ? view({ drawing, tap: addPoint, select: (id) => !drawing && setSel(id), selected: sel, flat }) : flat}
+              {prompt}
+              {canvas}
               <p className="sk-small">{planNote}</p>
-              {!side && under}
+              {under}
             </>
           ) : (
             <p className="sk-small">{planNote}</p>
@@ -540,29 +590,7 @@ export function SketchPad({
         </div>
 
         <div className="sk-list">
-          {side && aside}
-          {side && under}
-          {side && <h3 className="sk-list-head">Your projects</h3>}
-          {items.length === 0 ? (
-            <p className="sk-small">Nothing drawn yet. Each project you add shows here with its typical numbers, which you can change.</p>
-          ) : (
-            <ul>
-              {items.map((it) => (
-                <ItemCard
-                  key={it.id}
-                  item={it}
-                  plan={plan}
-                  selected={sel === it.id}
-                  onSelect={() => setSel(sel === it.id ? null : it.id)}
-                  onChange={(n) => set(items.map((x) => (x.id === it.id ? n : x)))}
-                  onRemove={() => {
-                    set(items.filter((x) => x.id !== it.id));
-                    if (sel === it.id) setSel(null);
-                  }}
-                />
-              ))}
-            </ul>
-          )}
+          {list}
         </div>
       </div>
     </div>

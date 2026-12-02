@@ -214,25 +214,24 @@
 body:has(.home-under-nav) .nav-inner { max-width: none; }
 
 .grove-card.grove-dark h3 { color: #f7edd2; }
-/* Bristlecone's callout (Kyle, 2 Dec 2026: "should take up the whole call
-   out"): the scene fills the card edge to edge and the words sit on a dark
-   card over its lower right, clear of the scene's own formula card. */
-.grove-card.grove-dark { grid-column: 1 / -1; display: block; position: relative; aspect-ratio: 960 / 336; padding: 0; }
-.grove-card.grove-dark .model-scene { position: absolute; inset: 0; }
-.grove-card.grove-dark .model-scene-canvas { width: 100%; height: 100%; border: 0; border-radius: 0; }
+/* Bristlecone's callout under the grove: a slim band, not a hero (Kyle,
+   2 Dec 2026: the full scene "overpowers" the physics models). The quiet
+   scene (squares only) fills the band, cropped to its middle rows, and the
+   words sit on the left over a fade into the squares. */
+.grove-card.grove-dark { grid-column: 1 / -1; display: block; position: relative; height: 150px; padding: 0; }
+.grove-card.grove-dark .model-scene { position: absolute; inset: 0; overflow: hidden; }
+.grove-card.grove-dark .model-scene-canvas { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); border: 0; border-radius: 0; opacity: .8; }
 .grove-over {
-  position: absolute; right: 18px; bottom: 18px; width: min(400px, 36%); display: grid; gap: 8px; padding: 18px 20px 16px;
-  background: rgba(17, 15, 11, .86); border: 1px solid #4a3f29; border-radius: 10px; box-shadow: 0 12px 30px -16px rgba(0, 0, 0, .8);
+  position: absolute; inset: 0 auto 0 0; width: min(520px, 50%); display: grid; align-content: center; gap: 6px; padding: 0 22px;
+  background: linear-gradient(90deg, #17150f 0%, #17150f 62%, rgba(23, 21, 15, 0) 100%);
 }
 .grove-card.grove-dark .grove-over h3, .grove-card.grove-dark .grove-over p, .grove-card.grove-dark .grove-over .grove-go { margin: 0; }
-.grove-card.grove-dark h3 { font-size: 30px; }
-.grove-card.grove-dark p { font-size: 16px; }
-@media (max-width: 1000px) {
-  .grove-card.grove-dark { aspect-ratio: auto; }
-  .grove-card.grove-dark .model-scene { position: relative; inset: auto; }
-  .grove-card.grove-dark .model-scene-canvas { height: auto; }
-  .grove-over { position: static; width: auto; background: none; border: 0; box-shadow: none; padding: 14px 16px 16px; }
-  .grove-card.grove-dark h3 { font-size: 24px; }
+.grove-card.grove-dark h3 { font-size: 22px; }
+.grove-card.grove-dark p { font-size: 14px; }
+@media (max-width: 600px) {
+  .grove-card.grove-dark { height: auto; }
+  .grove-card.grove-dark .model-scene { position: relative; inset: auto; height: 96px; }
+  .grove-over { position: static; width: auto; background: none; padding: 12px 16px 16px; }
 }
 
 /* Kyle's model drawings (25 Nov 2026): photos of ink, so fill the box and keep the paper white */

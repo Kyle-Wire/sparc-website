@@ -214,19 +214,30 @@
 body:has(.home-under-nav) .nav-inner { max-width: none; }
 
 .grove-card.grove-dark h3 { color: #f7edd2; }
-.grove-card.grove-dark { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto auto auto 1fr; align-content: start; padding: 0; }
-.grove-card.grove-dark .model-art { grid-row: 1 / -1; border-bottom: 0; border-right: 1px solid #4a3f29; }
-.grove-card.grove-dark h3 { margin-top: 28px; font-size: 30px; }
+/* Bristlecone's callout (Kyle, 2 Dec 2026: "should take up the whole call
+   out"): the scene fills the card edge to edge and the words sit on a dark
+   card over its lower right, clear of the scene's own formula card. */
+.grove-card.grove-dark { grid-column: 1 / -1; display: block; position: relative; aspect-ratio: 960 / 336; padding: 0; }
+.grove-card.grove-dark .model-scene { position: absolute; inset: 0; }
+.grove-card.grove-dark .model-scene-canvas { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.grove-over {
+  position: absolute; right: 18px; bottom: 18px; width: min(400px, 36%); display: grid; gap: 8px; padding: 18px 20px 16px;
+  background: rgba(17, 15, 11, .86); border: 1px solid #4a3f29; border-radius: 10px; box-shadow: 0 12px 30px -16px rgba(0, 0, 0, .8);
+}
+.grove-card.grove-dark .grove-over h3, .grove-card.grove-dark .grove-over p, .grove-card.grove-dark .grove-over .grove-go { margin: 0; }
+.grove-card.grove-dark h3 { font-size: 30px; }
 .grove-card.grove-dark p { font-size: 16px; }
-@media (max-width: 600px) {
-  .grove-card.grove-dark { grid-template-columns: 1fr; padding-bottom: 16px; }
-  .grove-card.grove-dark .model-art { grid-row: auto; border-right: 0; border-bottom: 1px solid #4a3f29; }
-  .grove-card.grove-dark h3 { margin-top: 4px; font-size: 24px; }
+@media (max-width: 1000px) {
+  .grove-card.grove-dark { aspect-ratio: auto; }
+  .grove-card.grove-dark .model-scene { position: relative; inset: auto; }
+  .grove-card.grove-dark .model-scene-canvas { height: auto; }
+  .grove-over { position: static; width: auto; background: none; border: 0; box-shadow: none; padding: 14px 16px 16px; }
+  .grove-card.grove-dark h3 { font-size: 24px; }
 }
 
 /* Kyle's model drawings (25 Nov 2026): photos of ink, so fill the box and keep the paper white */
 .model-art-img { object-fit: cover; background: #fff; }
-.grove-card.grove-dark .model-art-img { height: 100%; }
+.grove-card.grove-dark .model-art-img { width: 100%; height: 100%; }
 
 /* ---------- the live model scenes (src/components/models/ModelScene.tsx) ---------- */
 .model-scene { position: relative; }
@@ -238,7 +249,6 @@ body:has(.home-under-nav) .nav-inner { max-width: none; }
 }
 .model-scene-dark .model-scene-btn { background: rgba(12, 14, 22, .75); color: #fff; border-color: rgba(255, 255, 255, .3); }
 .model-scene-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.grove-card.grove-dark .model-scene { align-self: center; }
 
 /* The right end of the menu bar (30 Nov 2026, Kyle: "Español" stacked above
    the account button "just looks a bit odd"). The old wrapper took the

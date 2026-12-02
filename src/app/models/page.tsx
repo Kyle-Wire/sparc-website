@@ -33,6 +33,22 @@ export const metadata: Metadata = withPage("/models", {
 // described in their finished form (Kyle, 23 Nov 2026: no temporary
 // "validation ongoing" wording).
 
+/** A grove card's title, line and link. */
+function groveText(m: (typeof MODEL_PAGES)[number]) {
+  return (
+    <>
+      <h3>
+        {m.name}
+        <small>{m.slug === "bristlecone" ? "the checker" : m.hazard.toLowerCase()}</small>
+      </h3>
+      <p>{m.line}</p>
+      <span className="grove-go">
+        Meet {m.name} <span className="arrow">→</span>
+      </span>
+    </>
+  );
+}
+
 export default function ModelsPage() {
   return (
     <>
@@ -55,14 +71,12 @@ export default function ModelsPage() {
               style={{ ["--gc" as string]: m.color } as React.CSSProperties}
             >
               <ModelArt slug={m.slug} />
-              <h3>
-                {m.name}
-                <small>{m.slug === "bristlecone" ? "the checker" : m.hazard.toLowerCase()}</small>
-              </h3>
-              <p>{m.line}</p>
-              <span className="grove-go">
-                Meet {m.name} <span className="arrow">→</span>
-              </span>
+              {m.slug === "bristlecone" ? (
+                // the checker's scene fills the whole callout; its words sit on a card over it
+                <div className="grove-over">{groveText(m)}</div>
+              ) : (
+                groveText(m)
+              )}
             </Link>
           ))}
         </div>

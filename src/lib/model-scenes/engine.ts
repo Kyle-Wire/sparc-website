@@ -1233,8 +1233,9 @@ function bristleScene(): Scene {
     const tiles: Tile[] = [];
     const surprises = new Set<number>();
     // surprises sit clear of the formula card (left), the chip and Pause
-    // button (top rows) and the phone's formula band (bottom row)
-    while (surprises.size < 10) surprises.add((2 + Math.floor(r() * (ROWS - 3))) * COLS + 11 + Math.floor(r() * (COLS - 15)));
+    // button (top rows), the phone's formula band (bottom row) and the words
+    // card over the lower right of the /models callout
+    while (surprises.size < 10) surprises.add((2 + Math.floor(r() * 4)) * COLS + 11 + Math.floor(r() * 8));
     const tilt = 0.6 + r() * 0.8, off = r() * 6;
     for (let j = 0; j < ROWS; j++)
       for (let i = 0; i < COLS; i++) {
@@ -1506,19 +1507,6 @@ function bristleScene(): Scene {
         g.fillRect(0, 0, W, H);
       }
       chip(f, "Physics explains the misses it can. Only the surprises are kept.", AMBER, true, "Only the surprises are kept");
-      if (lt > STEPS[2].t1 + 0.5) {
-        // point at the leftmost surprise, with the words to its left
-        let best = -1, bx = 1e9;
-        tiles.forEach((T, n) => {
-          if (!T.surprise) return;
-          if (n % COLS < bx) { bx = n % COLS; best = n; }
-        });
-        if (best >= 0) {
-          const i = best % COLS, j = Math.floor(best / COLS);
-          const to = { x: GX + (i + 1) * TW - 2, y: GY + (j + 0.5) * TH };
-          label(f, "a surprise the physics can't predict", to.x + 24, to.y < 4 * TH ? to.y + 44 : to.y - 44, { dark: true, minW: 600, to });
-        }
-      }
     },
   };
 }

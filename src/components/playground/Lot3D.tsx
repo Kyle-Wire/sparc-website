@@ -20,12 +20,35 @@ const COL = {
   bg: "#ebebea",
   street: "#d9d3c7",
   lot: "#f4f2ec",
-  lawn: "#e6ead9",
+  lawn: "#dfe7cc",
   pave: "#cfcbc2",
   side: "#1a1416",
-  white: 0xffffff,
+  wall: 0xf6f3ec,
+  roof: 0xc9c3b8,
+  coolRoof: 0xffffff,
+  glass: 0x6f7a84,
+  door: 0x7a6a5a,
   edge: 0x8a8076,
+  bark: 0x7a6a58,
+  leaf: 0x93ab78,
+  ever: 0x6b8a62,
+  hedge: 0x7f9a66,
+  fence: 0xc8b496,
+  barrel: 0x4d7fa6,
+  barrelLid: 0x3d6a8c,
 };
+
+/** A small repeatable random series from a string (mulberry32 on a string hash). */
+function seeded(key: string) {
+  let h = 1779033703;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 3432918353);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 type V = Record<string, number & string>;
 const vals = (it: Item) => ({ ...defaults(it.kind), ...it.vals }) as V;
@@ -100,14 +123,16 @@ export function Lot3D(p: Props) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
       renderer.domElement.className = "l3-gl";
       el.prepend(renderer.domElement);
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(COL.bg);
       const camera = new THREE.PerspectiveCamera(30, el.clientWidth / el.clientHeight, 1, 2000);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xa8a296, 1.5));
-      const sunL = new THREE.DirectionalLight(0xfff6e8, 2.3);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b0a2, 1.7));
+      const sunL = new THREE.DirectionalLight(0xfff3e2, 2.6);
       sunL.castShadow = true;
       sunL.shadow.mapSize.set(2048, 2048);
       Object.assign(sunL.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 });
@@ -130,11 +155,14 @@ export function Lot3D(p: Props) {
       ground.receiveShadow = true;
       scene.add(ground);
 
-      // the houses: the sample house with a low hip roof, neighbours as plain blocks
-      const white = new THREE.MeshLambertMaterial({ color: COL.white });
-      const edgeM = new THREE.LineBasicMaterial({ color: COL.edge, transparent: true, opacity: 0.5 });
-      const block = (cells: number[], ht: number, name: string) => {
-        if (!cells.length) return;
+      // the houses, as an architect's model: warm white walls, gable roofs with
+      // eaves, windows and a door picked out in grey, the street (south) side the front
+      const wallM = new THREE.MeshStandardMaterial({ color: COL.wall, roughness: 0.92 });
+      const roofM = new THREE.MeshStandardMaterial({ color: COL.roof, roughness: 0.85 });
+      const glassM = new THREE.MeshStandardMaterial({ color: COL.glass, roughness: 0.35, metalness: 0.1 });
+      const doorM = new THREE.MeshStandardMaterial({ color: COL.door, roughness: 0.8 });
+      const edgeM = new THREE.LineBasicMaterial({ color: COL.edge, transparent: true, opacity: 0.35 });
+      const box = (cells: number[]) => {
         let i0 = Infinity,
           i1 = -Infinity,
           j0 = Infinity,
@@ -150,39 +178,96 @@ export function Lot3D(p: Props) {
         const c = p.plan.cell,
           w = (i1 - i0 + 1) * c,
           d = (j1 - j0 + 1) * c;
-        const g = new THREE.BoxGeometry(w, ht, d);
-        const m = new THREE.Mesh(g, white);
-        m.position.set(X(i0 * c + w / 2), ht / 2, Z(j0 * c + d / 2));
-        m.castShadow = m.receiveShadow = true;
-        m.name = name;
-        scene.add(m);
-        const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeM);
-        e.position.copy(m.position);
-        scene.add(e);
-        return { w, d, x: m.position.x, z: m.position.z };
+        return { w, d, x: X(i0 * c + w / 2), z: Z(j0 * c + d / 2) };
       };
-      const wallH = (p.plan.roofH ?? 7) - 1.6;
-      const hb = block(p.plan.house, wallH, "house");
-      if (hb) {
-        // hip roof as a squashed pyramid over the box
-        const roof = new THREE.ConeGeometry(Math.hypot(hb.w, hb.d) / 2, 1.6, 4, 1);
-        roof.rotateY(Math.PI / 4);
-        roof.scale(hb.w / Math.hypot(hb.w, hb.d) * Math.SQRT2, 1, hb.d / Math.hypot(hb.w, hb.d) * Math.SQRT2);
-        const rm = new THREE.Mesh(roof, new THREE.MeshLambertMaterial({ color: 0x9c968c }));
-        rm.name = "roof";
-        rm.position.set(hb.x, wallH + 0.8, hb.z);
-        rm.castShadow = rm.receiveShadow = true;
-        scene.add(rm);
-        const re = new THREE.LineSegments(new THREE.EdgesGeometry(roof), edgeM);
-        re.position.copy(rm.position);
-        scene.add(re);
-      }
+      const outline = (m: THREEtypes.Mesh, parent: THREEtypes.Object3D) => {
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), edgeM);
+        e.position.copy(m.position);
+        e.rotation.copy(m.rotation);
+        parent.add(e);
+      };
+      const building = (cells: number[], wallH: number, pitch: number, name: string, roofName?: string) => {
+        if (!cells.length) return;
+        const b = box(cells);
+        const g = new THREE.Group();
+        g.position.set(b.x, 0, b.z);
+        g.name = name;
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(b.w, wallH, b.d), wallM);
+        walls.position.y = wallH / 2;
+        walls.castShadow = walls.receiveShadow = true;
+        g.add(walls);
+        outline(walls, g);
+        // gable roof, ridge along the longer side, 0.35 m eaves
+        const alongX = b.w >= b.d,
+          span = alongX ? b.d : b.w,
+          len = (alongX ? b.w : b.d) + 0.5,
+          o = 0.35,
+          rise = (span / 2) * pitch;
+        const prof = new THREE.Shape();
+        prof.moveTo(-span / 2 - o, -o * pitch);
+        prof.lineTo(0, rise);
+        prof.lineTo(span / 2 + o, -o * pitch);
+        prof.lineTo(span / 2 + o, -o * pitch + 0.18);
+        prof.lineTo(0, rise + 0.18);
+        prof.lineTo(-span / 2 - o, -o * pitch + 0.18);
+        prof.closePath();
+        const rg = new THREE.ExtrudeGeometry(prof, { depth: len, bevelEnabled: false });
+        rg.translate(0, 0, -len / 2);
+        if (alongX) rg.rotateY(Math.PI / 2);
+        const roof = new THREE.Mesh(rg, roofName ? roofM.clone() : roofM);
+        roof.position.y = wallH;
+        roof.castShadow = roof.receiveShadow = true;
+        if (roofName) roof.name = roofName;
+        g.add(roof);
+        outline(roof, g);
+        // gable ends: fill the triangle under the roof
+        const tri = new THREE.Shape();
+        tri.moveTo(-span / 2, 0);
+        tri.lineTo(0, rise);
+        tri.lineTo(span / 2, 0);
+        tri.closePath();
+        for (const sgn of [-1, 1]) {
+          const tg = new THREE.ShapeGeometry(tri);
+          const t = new THREE.Mesh(tg, wallM);
+          t.position.y = wallH;
+          if (alongX) {
+            t.rotation.y = Math.PI / 2;
+            t.position.x = (sgn * b.w) / 2;
+          } else t.position.z = (sgn * b.d) / 2;
+          if (sgn < 0) t.rotation.y += Math.PI;
+          t.castShadow = true;
+          g.add(t);
+        }
+        // a chimney near one end of the ridge
+        const ch = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.6, 0.7), wallM);
+        ch.position.set(alongX ? b.w * 0.3 : 0, wallH + rise * 0.75 + 0.5, alongX ? 0 : -b.d * 0.3);
+        ch.castShadow = true;
+        g.add(ch);
+        outline(ch, g);
+        // windows on all four sides, two storeys; a door in the middle of the front
+        const storeys = wallH > 4.6 ? 2 : 1;
+        const face = (wlen: number, put: (m: THREEtypes.Mesh, u: number, y: number) => void, door: boolean) => {
+          const n = Math.max(1, Math.floor((wlen - 1.2) / 2.6));
+          for (let s2 = 0; s2 < storeys; s2++)
+            for (let q = 0; q < n; q++) {
+              const u = -wlen / 2 + (wlen / n) * (q + 0.5);
+              const isDoor = door && s2 === 0 && q === Math.floor(n / 2);
+              const m = new THREE.Mesh(new THREE.BoxGeometry(isDoor ? 1.0 : 1.0, isDoor ? 2.1 : 1.35, 0.06), isDoor ? doorM : glassM);
+              put(m, u, isDoor ? 1.05 : 1.55 + s2 * 2.7);
+              g.add(m);
+            }
+        };
+        face(b.w, (m, u, y) => m.position.set(u, y, b.d / 2 + 0.03), name === "house");
+        face(b.w, (m, u, y) => m.position.set(u, y, -b.d / 2 - 0.03), false);
+        face(b.d, (m, u, y) => (m.rotation.y = Math.PI / 2, m.position.set(b.w / 2 + 0.03, y, u)), false);
+        face(b.d, (m, u, y) => (m.rotation.y = Math.PI / 2, m.position.set(-b.w / 2 - 0.03, y, u)), false);
+        scene.add(g);
+      };
+      building(p.plan.house, (p.plan.roofH ?? 7) - 1.8, 0.62, "house", "roof");
       // neighbours: each run of context cells on its own side
       const ctxCells = p.plan.context ?? [];
-      const west = ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2),
-        east = ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2);
-      block(west, 6.5, "n1");
-      block(east, 6, "n2");
+      building(ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2), 5.6, 0.7, "n1");
+      building(ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2), 5.2, 0.62, "n2");
 
       const dyn = new THREE.Group();
       scene.add(dyn);
@@ -289,6 +374,9 @@ export function Lot3D(p: Props) {
       ch.traverse((o) => {
         const m = o as THREEtypes.Mesh;
         m.geometry?.dispose?.();
+        const mm = m.material as THREEtypes.Material | THREEtypes.Material[] | undefined;
+        if (Array.isArray(mm)) mm.forEach((x) => x.dispose());
+        else mm?.dispose?.();
       });
     }
     paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing);
@@ -300,43 +388,108 @@ export function Lot3D(p: Props) {
       const v = vals(it);
       const k = KIND[it.kind];
       if (it.kind === "shade_tree" && it.pts[0]) {
+        // a clustered canopy: a few faceted lumps inside the crown's size, the
+        // same for the same tree every time (seeded by its id)
         const r = v.spread / 2,
-          hc = Math.max(r, v.height - r);
+          hc = Math.max(r, v.height - r),
+          ever = v.leaves === "evergreen";
+        const rnd = seeded(it.id);
         const g = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, hc, 8), new THREE.MeshLambertMaterial({ color: 0x6b5a44 }));
+        const bark = new THREE.MeshStandardMaterial({ color: COL.bark, roughness: 0.95 });
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, hc, 7), bark);
         trunk.position.y = hc / 2;
         trunk.castShadow = true;
-        const crown = new THREE.Mesh(
-          new THREE.SphereGeometry(r, 20, 14),
-          new THREE.MeshLambertMaterial({ color: v.leaves === "evergreen" ? 0x5d7f4f : 0x8fae6e, emissive: sel(it) ? 0x33401f : 0x000000 }),
-        );
-        crown.scale.y = Math.min(1, (v.height - hc + r) / (2 * r) + 0.15);
-        crown.position.y = hc;
-        crown.castShadow = crown.receiveShadow = true;
-        crown.userData.id = trunk.userData.id = it.id;
-        g.add(trunk, crown);
+        trunk.userData.id = it.id;
+        g.add(trunk);
+        for (const t of [0.8, 2.9, 4.9]) {
+          // three limbs into the crown
+          const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, r * 0.75, 5), bark);
+          limb.position.set(Math.cos(t) * r * 0.2, hc - r * 0.15, Math.sin(t) * r * 0.2);
+          limb.rotation.set(Math.sin(t) * 0.7, 0, -Math.cos(t) * 0.7);
+          g.add(limb);
+        }
+        const leaf = new THREE.MeshStandardMaterial({
+          color: ever ? COL.ever : COL.leaf,
+          roughness: 0.9,
+          flatShading: true,
+          emissive: sel(it) ? 0x2a3418 : 0x000000,
+        });
+        const squash = Math.min(1, (v.height - hc + r) / (2 * r) + 0.15);
+        const lumps = ever ? 6 : 9;
+        for (let q = 0; q < lumps; q++) {
+          const ang = rnd() * Math.PI * 2,
+            rad = q === 0 ? 0 : r * (0.35 + rnd() * 0.25),
+            ly = q === 0 ? 0 : (rnd() - 0.4) * r * 0.7,
+            lr = q === 0 ? r * 0.72 : r * (0.38 + rnd() * 0.18);
+          const m = new THREE.Mesh(new THREE.IcosahedronGeometry(lr, 1), leaf);
+          m.position.set(Math.cos(ang) * rad, hc + ly * squash, Math.sin(ang) * rad);
+          m.scale.y = squash;
+          m.rotation.set(rnd() * 3, rnd() * 3, 0);
+          m.castShadow = m.receiveShadow = true;
+          m.userData.id = it.id;
+          g.add(m);
+        }
         g.position.set(X(it.pts[0][0]), 0, Z(it.pts[0][1]));
         dyn.add(g);
       } else if (it.kind === "windbreak" && it.pts.length > 1) {
         const hedge = v.type === "hedge";
-        const mat = new THREE.MeshLambertMaterial({ color: hedge ? 0x6f8f55 : 0xb59a78, emissive: sel(it) ? 0x302010 : 0x000000 });
+        const mat = new THREE.MeshStandardMaterial({
+          color: hedge ? COL.hedge : COL.fence,
+          roughness: 0.9,
+          flatShading: hedge,
+          emissive: sel(it) ? 0x302010 : 0x000000,
+        });
         for (let i = 1; i < it.pts.length; i++) {
           const [ax, ay] = it.pts[i - 1],
             [bx, by] = it.pts[i];
           const L = Math.hypot(bx - ax, by - ay);
-          const m = new THREE.Mesh(new THREE.BoxGeometry(L, v.height, hedge ? 0.9 : 0.12), mat);
-          m.position.set(X((ax + bx) / 2), v.height / 2, Z((ay + by) / 2));
-          m.rotation.y = -Math.atan2(by - ay, bx - ax);
-          m.castShadow = m.receiveShadow = true;
-          m.userData.id = it.id;
-          dyn.add(m);
+          const seg = new THREE.Group();
+          seg.position.set(X((ax + bx) / 2), 0, Z((ay + by) / 2));
+          seg.rotation.y = -Math.atan2(by - ay, bx - ax);
+          if (hedge) {
+            // a clipped hedge: a block with a rounded top
+            const w = 0.9,
+              body = new THREE.Mesh(new THREE.BoxGeometry(L, v.height - w / 2, w, Math.max(2, Math.round(L)), 2, 1), mat);
+            body.position.y = (v.height - w / 2) / 2;
+            const top = new THREE.Mesh(new THREE.CapsuleGeometry(w / 2, Math.max(0.01, L - w), 3, 8), mat);
+            top.rotation.z = Math.PI / 2;
+            top.position.y = v.height - w / 2;
+            for (const m of [body, top]) {
+              m.castShadow = m.receiveShadow = true;
+              m.userData.id = it.id;
+              seg.add(m);
+            }
+          } else {
+            // a board fence: a thin panel between posts every 2.4 m
+            const panel = new THREE.Mesh(new THREE.BoxGeometry(L, v.height, 0.05), mat);
+            panel.position.y = v.height / 2;
+            panel.castShadow = panel.receiveShadow = true;
+            panel.userData.id = it.id;
+            seg.add(panel);
+            const n = Math.max(1, Math.round(L / 2.4));
+            for (let q = 0; q <= n; q++) {
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, v.height + 0.1, 0.12), mat);
+              post.position.set(-L / 2 + (L / n) * q, (v.height + 0.1) / 2, 0);
+              post.castShadow = true;
+              post.userData.id = it.id;
+              seg.add(post);
+            }
+          }
+          dyn.add(seg);
         }
       } else if (it.kind === "rain_barrel" && it.pts[0]) {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.9, 16), new THREE.MeshLambertMaterial({ color: 0x3b6f9a }));
-        m.position.set(X(it.pts[0][0]), 0.45, Z(it.pts[0][1]));
-        m.castShadow = true;
-        m.userData.id = it.id;
-        dyn.add(m);
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.3, 0.9, 20), new THREE.MeshStandardMaterial({ color: COL.barrel, roughness: 0.6 }));
+        body.position.y = 0.45;
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 20), new THREE.MeshStandardMaterial({ color: COL.barrelLid, roughness: 0.6 }));
+        lid.position.y = 0.92;
+        for (const m of [body, lid]) {
+          m.castShadow = true;
+          m.userData.id = it.id;
+          g.add(m);
+        }
+        g.position.set(X(it.pts[0][0]), 0, Z(it.pts[0][1]));
+        dyn.add(g);
       } else if (it === p.drawing) {
         // points of a line or outline still being drawn
         for (const q of it.pts) {
@@ -348,7 +501,7 @@ export function Lot3D(p: Props) {
     }
     // a cool roof reads white
     const roof = c.scene.getObjectByName("roof") as THREEtypes.Mesh | undefined;
-    if (roof) (roof.material as THREEtypes.MeshLambertMaterial).color.set(p.sketch.items.some((i) => i.kind === "cool_roof") ? 0xf7f5ee : 0x9c968c);
+    if (roof) (roof.material as THREEtypes.MeshStandardMaterial).color.set(p.sketch.items.some((i) => i.kind === "cool_roof") ? COL.coolRoof : COL.roof);
 
     // the sun: the hour picked on the heat layer, mid-afternoon otherwise
     const s = sun(p.plan.lat ?? 40, p.hazard === "heat" ? p.hour : 15);
@@ -390,13 +543,44 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
   g.fillStyle = COL.street;
   g.fillRect(0, 0, cv.width, cv.height);
   const cells = (list: number[], fill: string, alpha = 1) => {
-    g.globalAlpha = alpha;
-    g.fillStyle = fill;
-    for (const k of list) g.fillRect(px((k % plan.w) * plan.cell), px(Math.floor(k / plan.w) * plan.cell), px(plan.cell) + 0.5, px(plan.cell) + 0.5);
-    g.globalAlpha = 1;
+    // see-through layers go down in one piece, so neighbouring cells leave no seams
+    const off = alpha < 1 ? document.createElement("canvas") : cv;
+    if (off !== cv) {
+      off.width = cv.width;
+      off.height = cv.height;
+    }
+    const o = off.getContext("2d")!;
+    o.fillStyle = fill;
+    for (const k of list) o.fillRect(px((k % plan.w) * plan.cell), px(Math.floor(k / plan.w) * plan.cell), px(plan.cell) + 0.5, px(plan.cell) + 0.5);
+    if (off !== cv) {
+      g.globalAlpha = alpha;
+      g.drawImage(off, 0, 0);
+      g.globalAlpha = 1;
+    }
   };
   cells(plan.lot, COL.lawn);
   cells(plan.paving ?? [], COL.pave);
+  // soft contact shadow where each building meets the ground
+  const ctx2 = plan.context ?? [];
+  for (const group of [plan.house, ctx2.filter((k) => k % plan.w < plan.w / 2), ctx2.filter((k) => k % plan.w >= plan.w / 2)]) {
+    if (!group.length) continue;
+    let a = Infinity,
+      b = -Infinity,
+      c = Infinity,
+      d = -Infinity;
+    for (const k of group) {
+      a = Math.min(a, k % plan.w);
+      b = Math.max(b, k % plan.w);
+      c = Math.min(c, Math.floor(k / plan.w));
+      d = Math.max(d, Math.floor(k / plan.w));
+    }
+    g.save();
+    g.shadowColor = "rgba(40,30,20,0.35)";
+    g.shadowBlur = px(0.9);
+    g.fillStyle = "#cfc8bb";
+    g.fillRect(px(a * plan.cell), px(c * plan.cell), px((b - a + 1) * plan.cell), px((d - c + 1) * plan.cell));
+    g.restore();
+  }
   // lot line
   g.setLineDash([px(0.6), px(0.4)]);
   g.strokeStyle = "rgba(20,20,20,0.55)";

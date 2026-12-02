@@ -312,3 +312,49 @@ footer { padding: 44px 0 28px; }
    the offer, not a footnote. */
 .model-limit { margin: 16px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--ink); font-size: 16px; line-height: 1.55; color: var(--ink); max-width: 68ch; }
 .plan .model-limit, .ex-pdf + .model-limit { font-size: 15px; }
+
+/* ---------- Storm Ahead as an architect's model (src/components/stormahead/StormAheadScene.tsx, 2 Dec 2026) ---------- */
+.sa3d { border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: #ebebea; }
+.sa3d-stage { position: relative; aspect-ratio: 960 / 430; }
+.sa3d-gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.sa3d-labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.sa3d-dot { fill: var(--ink); }
+.sa3d-chip {
+  position: absolute; left: 12px; top: 12px; max-width: min(460px, calc(100% - 110px)); display: grid; gap: 3px;
+  padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(20, 20, 20, .14);
+  font: 500 14px/1.35 var(--font-sans); color: var(--ink-2);
+}
+.sa3d-chip b { font-weight: 650; color: var(--ink); font-size: 13px; letter-spacing: .01em; }
+.sa3d-runs {
+  position: absolute; left: 12px; bottom: 12px; width: 196px; display: grid; gap: 6px; padding: 10px 12px; border-radius: 9px;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(20, 20, 20, .14); font: 500 13px/1 var(--font-sans); color: var(--ink);
+  opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s;
+}
+.sa3d-runs[data-on] { opacity: 1; transform: none; }
+.sa3d-runs b { font-weight: 650; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; }
+.sa3d-run { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 8px; }
+.sa3d-run i { height: 8px; border-radius: 4px; background: rgba(20, 20, 20, .1); overflow: hidden; }
+.sa3d-run i span { display: block; height: 100%; transform-origin: left; transform: scaleX(0); }
+.sa3d-legend {
+  position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px;
+  background: rgba(255, 255, 255, .9); border: 1px solid rgba(20, 20, 20, .14); font: 500 12px/1 var(--font-sans); color: var(--ink-2);
+}
+.sa3d-legend i { width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #cfe7ef, #5aa3c0 35%, #0b6a88 62%, #e0a93b 80%, #c8442c); }
+.sa3d-stages { list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; background: #f5f4f0; border-top: 1px solid var(--line); }
+.sa3d-stages li {
+  text-align: center; padding: 8px 4px; border-radius: 8px; border: 1px solid rgba(20, 20, 20, .2); background: #fff;
+  font: 600 13px/1.1 var(--font-sans); color: var(--ink); transition: background .3s, color .3s, border-color .3s;
+}
+.sa3d-stages li[data-past] { color: var(--muted); background: rgba(255, 255, 255, .6); }
+.sa3d-stages li[data-on] { background: var(--sc); border-color: var(--sc); color: #fff; font-weight: 700; }
+@media (max-width: 600px) {
+  .sa3d-stage { aspect-ratio: 4 / 4.4; }
+  .sa3d-chip { font-size: 13px; padding: 8px 10px; left: 8px; top: 8px; max-width: calc(100% - 96px); }
+  .sa3d-chip b { font-size: 12px; }
+  .sa3d-runs { left: 8px; bottom: 8px; width: 160px; font-size: 12px; padding: 8px 10px; }
+  .sa3d-run { grid-template-columns: 52px 1fr; }
+  .sa3d-legend { right: 8px; bottom: 8px; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 11px; padding: 6px 8px; }
+  .sa3d-legend i { width: 64px; }
+  .sa3d-stages { gap: 4px; padding: 8px; }
+  .sa3d-stages li { font-size: 10.5px; padding: 7px 1px; white-space: nowrap; letter-spacing: -0.01em; }
+}

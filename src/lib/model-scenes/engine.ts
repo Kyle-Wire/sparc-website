@@ -18,9 +18,11 @@
  *              toward the coast
  *   bristlecone tree rings laid down one by one, then read by a sweeping line
  *   stormahead a squall line of rain cells, each growing and dying, carried by
- *              the steering wind toward one house, with the official forecast
- *              cone ahead of it and Storm Ahead's five stages lit as it comes
- *              (added 30 Nov 2026 for the Storm Ahead page)
+ *              the steering wind toward one house, with Storm Ahead's five
+ *              stages lit as it comes (added 30 Nov 2026 for the Storm Ahead
+ *              page; the forecast cone came out 2 Dec 2026, Kyle). The page
+ *              now shows it as a 3D model (components/stormahead); this flat
+ *              version is the fallback where WebGL is missing.
  *
  * They are illustrations, not results: no real place, no numbers, words only.
  * No circular map crops (Kyle, 23 Nov 2026). Everything is seeded, so every
@@ -1285,28 +1287,6 @@ function stormAheadScene(): Scene {
       });
       field.draw(g);
       const stage = stageOf(u);
-      // the official forecast cone, ahead of the storm
-      if (stage >= 1 && stage <= 3) {
-        const L = 560, w0 = 50, w1 = 150;
-        const p0 = c, p1 = { x: c.x + DIR.x * L, y: c.y + DIR.y * L };
-        g.save();
-        g.fillStyle = "rgba(20,20,20,.05)";
-        g.strokeStyle = "rgba(20,20,20,.5)";
-        g.lineWidth = 1.2;
-        g.setLineDash([6, 6]);
-        g.beginPath();
-        g.moveTo(p0.x + NRM.x * w0, p0.y + NRM.y * w0);
-        g.lineTo(p1.x + NRM.x * w1, p1.y + NRM.y * w1);
-        g.lineTo(p1.x - NRM.x * w1, p1.y - NRM.y * w1);
-        g.lineTo(p0.x - NRM.x * w0, p0.y - NRM.y * w0);
-        g.closePath();
-        g.fill();
-        g.stroke();
-        g.setLineDash([]);
-        g.restore();
-        const ly = clamp(p1.y - w1 * 0.55, 64, H - 80);
-        label(f, "the official forecast path", Math.min(p1.x, W - 20), ly, { align: "right", minW: 640 });
-      }
       // rain falling where the radar is heavy
       if (!f.still) {
         g.strokeStyle = "rgba(11,79,104,.5)";

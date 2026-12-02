@@ -4,7 +4,7 @@ import Link from "next/link";
 import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { STORM_STAGES } from "@/components/models/ModelArt";
-import { ModelScene } from "@/components/models/ModelScene";
+import { StormAheadScene } from "@/components/stormahead/StormAheadScene";
 
 export const metadata: Metadata = withPage("/storm-ahead", {
   title: "Storm Ahead",
@@ -40,11 +40,7 @@ export default function StormAheadPage() {
               models on that storm, before it arrives, and tells you plainly what they show.
             </p>
             <figure style={{ margin: "28px 0 0" }}>
-              <ModelScene
-                slug="stormahead"
-                mode="auto"
-                label="Illustration: a line of rain cells moves across a map toward one house, with the official forecast path drawn ahead of it. Along the bottom, Storm Ahead's five stages light up in turn as it comes: quiet, watching, preparing (the house's models run on a lighter, middle and heavier version of the storm), storm here, and after."
-              />
+              <StormAheadScene label="Illustration: a model of a neighborhood of white row houses. A line of rain cells, shown as radar colors on the ground and roofs, moves across it toward one house, with rain falling under the heaviest cells. Below, Storm Ahead's five stages light up in turn as it comes: quiet, watching, preparing (the house's models run on a lighter, middle and heavier version of the storm), storm here, and after, when the rain that fell is left on the ground." />
               <figcaption className="mp-caption">An illustration of the five stages, drawn from a made-up storm, not a forecast.</figcaption>
             </figure>
           </div>

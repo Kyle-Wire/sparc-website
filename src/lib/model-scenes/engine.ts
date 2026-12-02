@@ -1059,34 +1059,45 @@ function hurricaneScene(): Scene {
     if (r > 330) return 0;
     const th = Math.atan2(dy, dx); // canvas angle (clockwise positive)
     const thr = th + ang; // sample the rotating pattern: the storm turns counter-clockwise on the map
-    // storm-relative coordinates for the convective texture
-    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const Re = lerp(13, 22, 1 - inten), Rw0 = Re + 12;
+    // the cells ride a differential spin (fast near the eye, slow outside), so they shear into arcs
+    const spin = ang * (0.8 + 0.45 * (Rw0 / (r + Rw0)));
+    const ca = Math.cos(spin), sa = Math.sin(spin);
     const ux = dx * ca - dy * sa, uy = dx * sa + dy * ca;
-    const cell = fbm(ux / 15 + 40, uy / 15 + t * 0.12, 11, 4);
-    const fine = vnoise(ux / 5 + t * 0.3, uy / 5, 23);
-    const Re = lerp(13, 22, 1 - inten), Rw = Re + 12;
-    // eyewall: heaviest rain, strongest front-right (the track heads east-north-east)
+    // two drifting cell fields, cross-faded unevenly in space and time: cells bloom and die
+    const cA = fbm(ux / 14 + t * 0.32, uy / 14 - t * 0.21, 11, 3);
+    const cB = fbm(ux / 13 - t * 0.27, uy / 13 + t * 0.3, 47, 3);
+    const life = 0.5 + 0.5 * Math.sin(t * 0.7 + vnoise(ux / 60, uy / 60, 5) * 6.3);
+    const cell = lerp(cA, cB, life) * 1.12;
+    // a large slow wobble that bends the bands as they turn
+    const ca2 = Math.cos(ang * 0.8), sa2 = Math.sin(ang * 0.8);
+    const wx = dx * ca2 - dy * sa2, wy = dx * sa2 + dy * ca2;
+    const warp = fbm(wx / 95 + t * 0.09, wy / 95 - t * 0.07, 61, 2) - 0.5;
+    // eyewall: heaviest rain, strongest front-right; it wobbles into an oval that turns
+    const Rw = Rw0 * (1 + 0.1 * Math.sin(2 * th - t * 1.9) + 0.05 * Math.sin(3 * th + t * 1.3));
     const fr = 0.72 + 0.28 * Math.cos(th + 0.35);
-    const open = inten < 0.85 ? smooth(0.3, 0.9, 0.5 + 0.5 * Math.cos(th - 2.4)) * (0.85 - inten) * 2.2 : 0;
-    let z = 62 * Math.exp(-(((r - Rw) / 10) ** 2)) * fr * inten * (1 - clamp(open)) * (0.75 + 0.5 * cell);
+    const open = inten < 0.85 ? smooth(0.3, 0.9, 0.5 + 0.5 * Math.cos(th - 2.4 + warp * 2)) * (0.85 - inten) * 2.2 : 0;
+    let z = 62 * Math.exp(-(((r - Rw) / 10) ** 2)) * fr * inten * (1 - clamp(open)) * (0.72 + 0.55 * cell);
     if (r < Re) z *= smooth(Re * 0.55, Re, r) * 0.6;
     // inner rain shield beyond a quiet moat
-    const moat = 1 - 0.75 * Math.exp(-(((r - Rw - 22) / 9) ** 2));
-    z = Math.max(z, 44 * smooth(Rw, Rw + 6, r) * Math.exp(-(r - Rw) / 90) * moat * (0.55 + 0.7 * cell));
-    // widespread light (stratiform) rain under the whole circulation
-    z = Math.max(z, 25 * (1 - smooth(150, 260, r)) * smooth(Rw, Rw + 20, r) * (0.55 + 0.8 * fbm(ux / 40, uy / 40 + t * 0.05, 31, 3)));
-    // spiral bands: psi is constant along a logarithmic spiral that trails clockwise outward
-    const lr = Math.log(Math.max(r, 1) / Rw);
-    const psi = thr - 2.3 * lr;
-    const principal = smooth(0.62, 0.96, 0.5 + 0.5 * Math.cos(psi)); // the one long band
-    const minor = smooth(0.66, 0.97, 0.5 + 0.5 * Math.cos(2 * psi + 1.9));
-    const env = smooth(Rw + 25, Rw + 60, r) * (1 - smooth(200, 320, r));
-    const bandZ = (50 * principal + 44 * minor * (1 - principal)) * env * (0.45 + 0.95 * cell) * lerp(0.75, 1, inten);
+    const moat = 1 - 0.75 * Math.exp(-(((r - Rw - 22 - warp * 14) / 9) ** 2));
+    z = Math.max(z, 44 * smooth(Rw, Rw + 6, r) * Math.exp(-(r - Rw) / 90) * moat * (0.5 + 0.75 * cell));
+    // widespread light (stratiform) rain under the whole circulation, ragged at the edge
+    z = Math.max(z, 25 * (1 - smooth(140 + warp * 90, 260 + warp * 60, r)) * smooth(Rw, Rw + 20, r) * (0.5 + 0.9 * fbm(ux / 40 + t * 0.05, uy / 40, 31, 2)));
+    // spiral bands: psi is constant along a logarithmic spiral that trails clockwise outward;
+    // the tightness breathes and the wobble bends each band
+    const lr = Math.log(Math.max(r, 1) / Rw0);
+    const psi = thr - (2.3 + 0.25 * Math.sin(t * 0.37)) * lr + warp * 2.4;
+    const principal = smooth(0.6, 0.95, 0.5 + 0.5 * Math.cos(psi)); // the one long band
+    const minor = smooth(0.66, 0.97, 0.5 + 0.5 * Math.cos(2 * psi + 1.9 + 0.6 * Math.sin(t * 0.29)));
+    const feeder = smooth(0.72, 0.98, 0.5 + 0.5 * Math.cos(3 * psi - 0.8)) * (0.5 + 0.5 * Math.sin(t * 0.23 + 1));
+    const env = smooth(Rw + 25, Rw + 60, r) * (1 - smooth(190 + warp * 80, 320, r));
+    const bandZ = (50 * principal + 44 * minor * (1 - principal) + 34 * feeder * smooth(110, 170, r)) * env * (0.4 + 1.0 * cell) * lerp(0.75, 1, inten);
     z = Math.max(z, bandZ);
-    // stray showers in the outer circulation
-    const outer = smooth(0.66, 0.8, cell) * smooth(120, 200, r) * (1 - smooth(260, 330, r));
-    z = Math.max(z, 32 * outer);
-    return z + (fine - 0.5) * 6;
+    // stray showers in the outer circulation, popping up and dying away
+    const outer = smooth(0.64, 0.8, cell) * smooth(120, 200, r) * (1 - smooth(260, 330, r));
+    z = Math.max(z, 33 * outer);
+    return z;
   };
 
   const img = new ImageData(RW, RH);
@@ -1108,8 +1119,9 @@ function hurricaneScene(): Scene {
   const sOf = (lt: number) => clamp((lt - 0.4) / (LOOP - 1.4)) * 0.6 + smooth(0.4, LOOP - 1, lt) * 0.4;
   const setStorm = (lt: number) => {
     const s = sOf(lt);
-    center = track(s);
-    ang = lt * 0.42;
+    const p = track(s);
+    center = { x: p.x + 3.5 * Math.cos(lt * 1.4), y: p.y + 3 * Math.sin(lt * 1.4) }; // the eye wobbles as it moves
+    ang = lt * 0.5;
     inten = s < sLand ? 1 : clamp(1 - (s - sLand) * 2.6, 0.55, 1);
   };
   const paintAll = (lt: number) => {
@@ -1126,10 +1138,12 @@ function hurricaneScene(): Scene {
       if (f.still || lt < prevLt || lastT < 0 || Math.abs(t - lastT) > 0.5) {
         paintAll(lt); // the still, a fresh loop, or the first frame of play
       } else {
-        // repaint every third row each frame (interlaced): smooth motion at a third of the cost
+        // repaint one bin in each 2x2 block per frame, in a rotating order: smooth motion at a
+        // quarter of the cost, with no visible interlace lines
         setStorm(lt);
-        field = (field + 1) % 3;
-        for (let j = field; j < RH; j += 3) for (let k = j * RW, e = k + RW; k < e; k++) paintBin(k, lt);
+        field = (field + 1) % 4;
+        const oi = [0, 1, 1, 0][field], oj = [0, 1, 0, 1][field];
+        for (let j = oj; j < RH; j += 2) for (let i = oi; i < RW; i += 2) paintBin(j * RW + i, lt);
       }
       prevLt = lt;
       lastT = t;

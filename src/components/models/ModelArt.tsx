@@ -34,7 +34,7 @@ const MODEL_ALT: Record<ModelSlug, string> = {
   ground: "Illustration: a radar pass from orbit sweeps across a block and paints bands of color where the ground moves; the bands crowd together over a patch that is sinking faster.",
   wind: "Illustration: wind blows from the west through a block of row houses; it speeds up down the open streets and goes calm in the sheltered yards behind the buildings.",
   wildfire: "Illustration: a fire front burns east through a forest toward a row of houses; embers blow ahead of it and start small fires in the yards.",
-  hurricane: "Illustration: a hurricane seen from above, its cloud spinning around a clear eye, moves along its track toward the coast.",
+  hurricane: "Illustration: a weather-radar view of a hurricane coming ashore. Spiral rain bands, coloured from light rain to the heaviest, wind into a ring of heavy rain around a clear eye, and a sweeping radar beam repaints the picture as the storm moves along its track.",
   bristlecone: "Illustration: the growth rings of an ancient bristlecone pine, laid down one by one with a fire scar, then read one at a time by a sweeping line.",
 };
 

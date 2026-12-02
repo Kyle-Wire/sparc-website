@@ -56,7 +56,7 @@ const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: str
   {
     name: "Storm Ahead",
     tag: "when a storm is coming",
-    body: "When an official forecast puts a storm on course for you, your house's own models run on it, before it arrives.",
+    body: "When an official forecast puts a storm on course for you, your house's own models run on it. Extra information beside the official warnings, never instead of them.",
     href: "/storm-ahead",
     cta: "See Storm Ahead",
     col: "var(--flood)",

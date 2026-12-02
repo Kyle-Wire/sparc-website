@@ -560,7 +560,7 @@ export function SamplePlayground() {
         overlay={layer ? <Overlay hazard={hazard} sketch={sketch} opts={opts} field={field} /> : null}
         side
         aside={tilesEl}
-        notice={false}
+        notice
         view={(a) => (
           <Lot3D
             plan={plan}
@@ -591,7 +591,7 @@ export function SamplePlayground() {
           Clear the lot
         </button>
         <p className="sk-small">
-          A sketch on a made-up house, worked out in your browser: a small flood model, sun and shade, and wind shelter, drawn in the report&apos;s colours. It shows
+          A sketch on a made-up house, worked out in your browser: a small flood model, sun and shade, and wind shelter, drawn in the report&apos;s colors. It shows
           how a project changes things here, not what it will do at any real house, and it is not a design. On your own house, after you buy, the full models run
           with your projects in them.
         </p>

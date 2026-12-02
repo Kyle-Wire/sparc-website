@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Route } from "next";
 import * as React from "react";
-import { COMPANY, TAGLINE_LONG, COPYRIGHT_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
+import { COMPANY, FOOT_NOTICE, TAGLINE_LONG, COPYRIGHT_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
 import { NavUserStatus } from "./NavUserStatus";
 import { MobileNav } from "./MobileNav";
 import { NavModels } from "./NavModels";
@@ -165,6 +165,7 @@ export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
               <LogoLockup height={32} />
             </Link>
             <p className="foot-tag">{TAGLINE_LONG}</p>
+            {lang !== "es" && <p className="foot-tag foot-notice">{FOOT_NOTICE}</p>}
             {lang === "es" ? (
               <Link href="/" lang="en" hrefLang="en" className="lang-link foot-lang">English</Link>
             ) : (

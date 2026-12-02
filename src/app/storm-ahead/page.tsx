@@ -8,7 +8,7 @@ import { StormAheadScene } from "@/components/stormahead/StormAheadScene";
 
 export const metadata: Metadata = withPage("/storm-ahead", {
   title: "Storm Ahead",
-  description: "When an official forecast puts a storm on course for your area, Storm Ahead runs your house's own models for it. First year free with every SPARC Labs Field Kit report, then $79 a year.",
+  description: "When an official forecast puts a storm on course for your area, Storm Ahead runs your house's own models for it. Extra information, never instead of official warnings. First year free with every SPARC Labs Field Kit report, then $79 a year.",
 });
 
 // Storm Ahead's own page (Kyle, 25 Nov 2026: "storm ahead can be like its own
@@ -37,7 +37,12 @@ export default function StormAheadPage() {
             <p className="mp-lead" style={{ maxWidth: 760 }}>
               Storm Ahead reads the official forecasts for your area around the clock. When one puts a hurricane, a
               flash flood or a damaging wind storm on course for you, it runs your house&apos;s own flood and wind
-              models on that storm, before it arrives, and tells you plainly what they show.
+              models on that storm, and tells you plainly what they show.
+            </p>
+            <p className="mp-lead" style={{ maxWidth: 760, marginTop: 12 }}>
+              It is extra information, not an emergency alert service. It can miss a storm and it can be late, so
+              official warnings always come first: weather.gov and your local officials. No message from us does not
+              mean no danger.
             </p>
             <figure style={{ margin: "28px 0 0" }}>
               <StormAheadScene label="Illustration: a model of a neighborhood of white row houses. A line of rain cells, shown as radar colors on the ground and roofs, moves across it toward one house, with rain falling under the heaviest cells. Below, Storm Ahead's five stages light up in turn as it comes: quiet, watching, preparing (the house's models run on a lighter, middle and heavier version of the storm), storm here, and after, when the rain that fell is left on the ground." />

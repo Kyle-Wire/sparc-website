@@ -35,7 +35,7 @@ export default function ExamplePage() {
       <main id="main">
         <section className="ex-hero">
           <div className="wrap">
-            <div className="kicker">A worked example · {SAMPLE_A.name} · South Street, Philadelphia</div>
+            <div className="kicker">The SPARC Labs Field Kit, worked through · {SAMPLE_A.name} · South Street, Philadelphia</div>
             <h1>How your land works.</h1>
             <p className="lead">
               One real block, run through every model we have, the same way a paid report is made. Four layers, top to

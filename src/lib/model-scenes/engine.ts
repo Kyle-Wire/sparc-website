@@ -15,8 +15,8 @@
  *   wildfire   a cellular fire front runs downwind through a forest; embers
  *              blow ahead and start spot fires in the yards
  *   hurricane  a coastal weather radar's view of a hurricane coming ashore:
- *              reflectivity bands spiralling into the eyewall and eye, painted
- *              by a sweeping beam (radar look added 2 Dec 2026)
+ *              reflectivity bands spiralling into the eyewall and eye as the
+ *              storm moves smoothly ashore (radar look added 2 Dec 2026)
  *   bristlecone tree rings laid down one by one, then read by a sweeping line
  *   stormahead a squall line of rain cells, each growing and dying, carried by
  *              the steering wind toward one house, with the official forecast
@@ -960,9 +960,8 @@ function fireScene(): Scene {
  * (northern hemisphere): a clear eye, a ring of the heaviest rain in the
  * eyewall (strongest in the front-right quadrant), a quieter moat, and
  * logarithmic spiral rain bands made of convective cells that grow and decay.
- * The radar on the coast repaints the picture only where its beam passes, so
- * the image refreshes in a sweep with a seam behind the beam, as real radar
- * does. Over land the storm weakens: the eyewall opens and the eye fills.
+ * The field is repainted smoothly every frame (no sweeping beam: Kyle, 2 Dec
+ * 2026, wanted the storm itself to move, not the radar to spin). Over land the storm weakens: the eyewall opens and the eye fills.
  * Illustration only: no real storm, place or numbers. */
 function hurricaneScene(): Scene {
   // coastline: land to the east and north-east
@@ -970,7 +969,6 @@ function hurricaneScene(): Scene {
   const LOOP = 24;
   const track = (s: number): Pt => ({ x: lerp(200, 870, s), y: lerp(270, 138, s) + 22 * Math.sin(s * 3) });
   const SC = 0.82; // storm size on the chart
-  const RADAR: Pt = { x: 770, y: 252 };
   // landfall: where the track first crosses the coast
   let sLand = 1;
   for (let k = 0; k <= 400; k++) {
@@ -1042,27 +1040,11 @@ function hurricaneScene(): Scene {
     // towns
     g.fillStyle = "rgba(20,20,20,.6)";
     for (const y of [36, 112, 200, 286]) g.fillRect(coastX(y) + 12, y - 2, 4, 4);
-    // range rings around the radar
-    g.strokeStyle = "rgba(20,20,20,.1)";
-    g.lineWidth = 0.8;
-    g.setLineDash([2, 5]);
-    for (let rr = 150; rr < 900; rr += 150) {
-      g.beginPath();
-      g.arc(RADAR.x, RADAR.y, rr, 0, Math.PI * 2);
-      g.stroke();
-    }
-    g.setLineDash([]);
     chart = c;
   };
 
   /* --- the reflectivity field --- */
   const RW = W / 2, RH = H / 2, RS = 2; // radar bins: 2 scene px each
-  const AZ = new Float32Array(RW * RH);
-  for (let j = 0; j < RH; j++)
-    for (let i = 0; i < RW; i++) {
-      const a = Math.atan2((j + 0.5) * RS - RADAR.y, (i + 0.5) * RS - RADAR.x);
-      AZ[j * RW + i] = a < 0 ? a + Math.PI * 2 : a;
-    }
   // the colour scale, one colour per 5-dBZ bin from 15 dBZ (light rain) to 65+ (hail)
   const BINS: RGB[] = ["#a6e3b5", "#5cc46a", "#2c9d3f", "#17762c", "#f3e03b", "#e8b417", "#f08a14", "#e0391c", "#b3141c", "#cf3ad6"].map(hex);
   const DBZ0 = 15, DBZ_STEP = 5;
@@ -1121,9 +1103,7 @@ function hurricaneScene(): Scene {
     d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
     d[o + 3] = 228;
   };
-  const SWEEP = (Math.PI * 2) / 1.6; // one turn of the beam every 1.6 s
-  let beam = 0, prevLt = -1, lastT = -1;
-  let shown: Pt = track(0), shownS = 0; // where the radar last saw the eye
+  let prevLt = -1, lastT = -1, field = 0;
 
   const sOf = (lt: number) => clamp((lt - 0.4) / (LOOP - 1.4)) * 0.6 + smooth(0.4, LOOP - 1, lt) * 0.4;
   const setStorm = (lt: number) => {
@@ -1135,8 +1115,6 @@ function hurricaneScene(): Scene {
   const paintAll = (lt: number) => {
     setStorm(lt);
     for (let k = 0; k < RW * RH; k++) paintBin(k, lt);
-    shown = center;
-    shownS = sOf(lt);
   };
 
   return {
@@ -1145,32 +1123,13 @@ function hurricaneScene(): Scene {
       const { g, t } = f;
       if (!chart) drawChart();
       const lt = t % LOOP;
-      if (f.still) {
-        paintAll(lt);
-        beam = 5.2;
-      } else if (lt < prevLt || lastT < 0 || Math.abs(t - lastT) > 0.5) {
-        paintAll(lt); // a fresh loop, or the first frame of play
-        beam = 0;
+      if (f.still || lt < prevLt || lastT < 0 || Math.abs(t - lastT) > 0.5) {
+        paintAll(lt); // the still, a fresh loop, or the first frame of play
       } else {
-        // repaint only the bins the beam swept since the last frame
+        // repaint every third row each frame (interlaced): smooth motion at a third of the cost
         setStorm(lt);
-        const a0 = beam;
-        beam += SWEEP * Math.min(f.dt, 0.05);
-        const a1 = beam;
-        const twoPi = Math.PI * 2;
-        const lo = a0 % twoPi;
-        const span = a1 - a0;
-        for (let k = 0; k < RW * RH; k++) {
-          let da = AZ[k] - lo;
-          if (da < 0) da += twoPi;
-          if (da < span) paintBin(k, lt);
-        }
-        let ea = Math.atan2(center.y - RADAR.y, center.x - RADAR.x) - lo;
-        while (ea < 0) ea += twoPi;
-        if (ea < span) {
-          shown = center;
-          shownS = sOf(lt);
-        }
+        field = (field + 1) % 3;
+        for (let j = field; j < RH; j += 3) for (let k = j * RW, e = k + RW; k < e; k++) paintBin(k, lt);
       }
       prevLt = lt;
       lastT = t;
@@ -1186,48 +1145,8 @@ function hurricaneScene(): Scene {
       coastPath(g);
       g.stroke();
 
-      // the beam: a thin line with a soft trailing wedge
-      const a = beam % (Math.PI * 2);
-      const reach = 1000;
-      g.save();
-      const wedge = 0.5;
-      const conic = (g as Ctx & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
-      if (conic) {
-        const grad = conic.call(g, a - wedge, RADAR.x, RADAR.y);
-        const k = wedge / (Math.PI * 2);
-        grad.addColorStop(0, "rgba(20,20,20,0)");
-        grad.addColorStop(k, "rgba(20,20,20,.07)");
-        grad.addColorStop(k + 0.0001, "rgba(20,20,20,0)");
-        grad.addColorStop(1, "rgba(20,20,20,0)");
-        g.fillStyle = grad;
-        g.beginPath();
-        g.moveTo(RADAR.x, RADAR.y);
-        g.arc(RADAR.x, RADAR.y, reach, a - wedge, a);
-        g.closePath();
-        g.fill();
-      }
-      g.strokeStyle = "rgba(20,20,20,.55)";
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(RADAR.x, RADAR.y);
-      g.lineTo(RADAR.x + Math.cos(a) * reach, RADAR.y + Math.sin(a) * reach);
-      g.stroke();
-      g.restore();
-      // the radar site
-      g.fillStyle = PAPER;
-      g.strokeStyle = INK;
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.arc(RADAR.x, RADAR.y, 4.5, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      g.fillStyle = INK;
-      g.beginPath();
-      g.arc(RADAR.x, RADAR.y, 1.6, 0, Math.PI * 2);
-      g.fill();
-
       // the track so far: six-hourly fixes joined by a line
-      const sNow = shownS;
+      const sNow = sOf(lt);
       g.strokeStyle = "rgba(20,20,20,.55)";
       g.lineWidth = 1.2;
       g.beginPath();
@@ -1236,7 +1155,7 @@ function hurricaneScene(): Scene {
         if (k === 0) g.moveTo(p.x, p.y);
         else g.lineTo(p.x, p.y);
       }
-      g.lineTo(shown.x, shown.y);
+      g.lineTo(center.x, center.y);
       g.stroke();
       g.fillStyle = PAPER;
       g.strokeStyle = INK;
@@ -1254,11 +1173,10 @@ function hurricaneScene(): Scene {
         g.fillStyle = `rgba(245,245,244,${cover})`;
         g.fillRect(0, 0, W, H);
       }
-      const c = shown;
+      const c = center;
       chip(f, "A hurricane on radar: rain bands spiral into the eyewall as it comes ashore", "#e0391c", false, "A hurricane on radar");
       label(f, "the eye", c.x + 40, c.y - 70 < 70 ? c.y + 70 : c.y - 70, { minW: 560, to: { x: c.x, y: c.y } });
       if (c.x > 330) label(f, "spiral rain bands", c.x - 150, c.y + 120 > H - 30 ? c.y - 110 : c.y + 120, { align: "right", minW: 560 });
-      label(f, "radar", RADAR.x + 12, RADAR.y + 16, { minW: 420 });
       const stops: [number, RGB][] = [];
       BINS.forEach((col, i) => {
         stops.push([i / BINS.length, col]);

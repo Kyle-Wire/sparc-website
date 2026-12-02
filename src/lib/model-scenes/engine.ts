@@ -14,8 +14,9 @@
  *              buildings: faster in the gaps, sheltered in the lee
  *   wildfire   a cellular fire front runs downwind through a forest; embers
  *              blow ahead and start spot fires in the yards
- *   hurricane  cloud carried by a spinning vortex that walks along its track
- *              toward the coast
+ *   hurricane  a coastal weather radar's view of a hurricane coming ashore:
+ *              reflectivity bands spiralling into the eyewall and eye as the
+ *              storm moves smoothly ashore (radar look added 2 Dec 2026)
  *   bristlecone a matrix of misses rains in; physics terms are tried one at a
  *              time and every number a term explains drops out, until only
  *              the surprises are left (2 Dec 2026, replacing tree rings)
@@ -955,112 +956,251 @@ function fireScene(): Scene {
   };
 }
 
-/* ---- Palm: hurricane ---- */
+/* ---- Palm: hurricane ----
+ * Drawn the way a coastal weather radar shows a landfalling hurricane: a
+ * reflectivity field (rain intensity, binned in 5-dBZ steps on the familiar
+ * green-yellow-red-magenta scale) over a plain ink-line chart of the coast.
+ * The rain comes from a storm-relative structure that turns counter-clockwise
+ * (northern hemisphere): a clear eye, a ring of the heaviest rain in the
+ * eyewall (strongest in the front-right quadrant), a quieter moat, and
+ * logarithmic spiral rain bands made of convective cells that grow and decay.
+ * The field is repainted smoothly every frame (no sweeping beam: Kyle, 2 Dec
+ * 2026, wanted the storm itself to move, not the radar to spin). Over land the storm weakens: the eyewall opens and the eye fills.
+ * Illustration only: no real storm, place or numbers. */
 function hurricaneScene(): Scene {
-  const r = rng(5);
-  // coastline: land to the east and north-east
-  const coastX = (y: number) => 700 + 90 * Math.sin(y / 70) * 0.4 - (y - 200) * 0.45 + (fbm(0, y / 30, 2) - 0.5) * 50;
-  const land = new FieldLayer();
-  const DEEP = hex("#14203b"), SHELF = hex("#2b4466"), LAND = hex("#3b4434"), LAND2 = hex("#55604a");
-  land.paint((i, j) => {
-    const x = i * CELL, y = j * CELL;
-    const d = x - coastX(y);
-    if (d > 0) {
-      const c = ramp([[0, LAND2], [1, LAND]], clamp(d / 140 + (fbm(i / 12, j / 12, 4) - 0.5) * 0.6));
-      return [c[0], c[1], c[2], 255];
+  // coastline: land to the east and north-east (kept to the right third so the whole storm stays in the box)
+  const coastX = (y: number) => 610 + 90 * Math.sin(y / 70) * 0.4 - (y - 200) * 0.45 + (fbm(0, y / 30, 2) - 0.5) * 50;
+  const LOOP = 24;
+  const track = (s: number): Pt => ({ x: lerp(150, 730, s), y: lerp(250, 150, s) + 22 * Math.sin(s * 3) });
+  const SC = 0.74; // storm size on the chart
+  // landfall: where the track first crosses the coast
+  let sLand = 1;
+  for (let k = 0; k <= 400; k++) {
+    const p = track(k / 400);
+    if (p.x > coastX(p.y)) { sLand = k / 400; break; }
+  }
+
+  /* --- the chart underneath: paper land, pale water, ink coast (drawn once) --- */
+  let chart: HTMLCanvasElement | null = null;
+  const coastPath = (g: Ctx, off = 0) => {
+    g.beginPath();
+    for (let y = -4; y <= H + 4; y += 3) {
+      const x = coastX(y) - off;
+      if (y === -4) g.moveTo(x, y);
+      else g.lineTo(x, y);
     }
-    const c = ramp([[0, DEEP], [1, SHELF]], clamp(1 + d / 160));
-    return [c[0], c[1], c[2], 255];
-  });
-  const track = (s: number): Pt => ({ x: lerp(-40, 700, s), y: lerp(290, 150, s) + 30 * Math.sin(s * 3) });
-  const N = 2000;
-  const ps = Array.from({ length: N }, () => ({ a: r() * Math.PI * 2, rr: 14 + r() * 210, life: r() }));
-  const LOOP = 18;
-  let prev = 0;
+  };
+  const drawChart = () => {
+    const c = document.createElement("canvas");
+    c.width = W * 2;
+    c.height = H * 2;
+    const g = c.getContext("2d")!;
+    g.scale(2, 2);
+    g.fillStyle = "#e6ebee"; // water
+    g.fillRect(0, 0, W, H);
+    // land
+    coastPath(g);
+    g.lineTo(W + 4, H + 4);
+    g.lineTo(W + 4, -4);
+    g.closePath();
+    g.fillStyle = PAPER;
+    g.fill();
+    // graticule
+    g.strokeStyle = "rgba(20,20,20,.07)";
+    g.lineWidth = 0.8;
+    g.beginPath();
+    for (let x = 60; x < W; x += 120) { g.moveTo(x, 0); g.lineTo(x, H); }
+    for (let y = 48; y < H; y += 120) { g.moveTo(0, y); g.lineTo(W, y); }
+    g.stroke();
+    // water lines offset from the shore, the way a chart draws them
+    for (const [off, a] of [[7, 0.22], [15, 0.14], [26, 0.08], [42, 0.05]] as const) {
+      g.strokeStyle = `rgba(52,84,110,${a})`;
+      g.lineWidth = 0.8;
+      coastPath(g, off);
+      g.stroke();
+    }
+    // inland: county lines and a river
+    g.strokeStyle = "rgba(20,20,20,.16)";
+    g.setLineDash([5, 4]);
+    g.lineWidth = 0.8;
+    g.beginPath();
+    for (const y0 of [70, 190, 300]) {
+      const x0 = coastX(y0);
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + 70, y0 - 18);
+      g.lineTo(W + 4, y0 - 34);
+    }
+    g.moveTo(coastX(0) + 120, -4);
+    g.lineTo(coastX(H) + 160, H + 4);
+    g.stroke();
+    g.setLineDash([]);
+    g.strokeStyle = "rgba(52,84,110,.45)";
+    g.lineWidth = 1.1;
+    g.beginPath();
+    const ry = 128;
+    g.moveTo(coastX(ry), ry);
+    for (let x = coastX(ry); x < W + 4; x += 6) g.lineTo(x, ry - (x - coastX(ry)) * 0.32 + 7 * Math.sin(x / 22));
+    g.stroke();
+    // towns
+    g.fillStyle = "rgba(20,20,20,.6)";
+    for (const y of [36, 112, 200, 286]) g.fillRect(coastX(y) + 12, y - 2, 4, 4);
+    chart = c;
+  };
+
+  /* --- the reflectivity field --- */
+  const RW = W / 2, RH = H / 2, RS = 2; // radar bins: 2 scene px each
+  // the colour scale, one colour per 5-dBZ bin from 15 dBZ (light rain) to 65+ (hail)
+  const BINS: RGB[] = ["#a6e3b5", "#5cc46a", "#2c9d3f", "#17762c", "#f3e03b", "#e8b417", "#f08a14", "#e0391c", "#b3141c", "#cf3ad6"].map(hex);
+  const DBZ0 = 15, DBZ_STEP = 5;
+
+  let center: Pt = track(0);
+  let ang = 0; // storm rotation
+  let inten = 1; // 1 over water, falls after landfall
+
+  const dbz = (x: number, y: number, t: number) => {
+    const dx = (x - center.x) / SC, dy = (y - center.y) / 0.94 / SC;
+    const r = Math.hypot(dx, dy);
+    if (r > 330) return 0;
+    const th = Math.atan2(dy, dx); // canvas angle (clockwise positive)
+    const thr = th + ang; // sample the rotating pattern: the storm turns counter-clockwise on the map
+    const Re = lerp(13, 22, 1 - inten), Rw0 = Re + 12;
+    // the cells ride a differential spin (fast near the eye, slow outside), so they shear into arcs
+    const spin = ang * (0.8 + 0.45 * (Rw0 / (r + Rw0)));
+    const ca = Math.cos(spin), sa = Math.sin(spin);
+    const ux = dx * ca - dy * sa, uy = dx * sa + dy * ca;
+    // two drifting cell fields, cross-faded unevenly in space and time: cells bloom and die
+    const cA = fbm(ux / 14 + t * 0.32, uy / 14 - t * 0.21, 11, 3);
+    const cB = fbm(ux / 13 - t * 0.27, uy / 13 + t * 0.3, 47, 3);
+    const life = 0.5 + 0.5 * Math.sin(t * 0.7 + vnoise(ux / 60, uy / 60, 5) * 6.3);
+    const cell = lerp(cA, cB, life) * 1.12;
+    // a large slow wobble that bends the bands as they turn
+    const ca2 = Math.cos(ang * 0.8), sa2 = Math.sin(ang * 0.8);
+    const wx = dx * ca2 - dy * sa2, wy = dx * sa2 + dy * ca2;
+    const warp = fbm(wx / 95 + t * 0.09, wy / 95 - t * 0.07, 61, 2) - 0.5;
+    // eyewall: heaviest rain, strongest front-right; it wobbles into an oval that turns
+    const Rw = Rw0 * (1 + 0.1 * Math.sin(2 * th - t * 1.9) + 0.05 * Math.sin(3 * th + t * 1.3));
+    const fr = 0.72 + 0.28 * Math.cos(th + 0.35);
+    const open = inten < 0.85 ? smooth(0.3, 0.9, 0.5 + 0.5 * Math.cos(th - 2.4 + warp * 2)) * (0.85 - inten) * 2.2 : 0;
+    let z = 62 * Math.exp(-(((r - Rw) / 10) ** 2)) * fr * inten * (1 - clamp(open)) * (0.72 + 0.55 * cell);
+    if (r < Re) z *= smooth(Re * 0.55, Re, r) * 0.6;
+    // inner rain shield beyond a quiet moat
+    const moat = 1 - 0.75 * Math.exp(-(((r - Rw - 22 - warp * 14) / 9) ** 2));
+    z = Math.max(z, 44 * smooth(Rw, Rw + 6, r) * Math.exp(-(r - Rw) / 90) * moat * (0.5 + 0.75 * cell));
+    // widespread light (stratiform) rain under the whole circulation, ragged at the edge
+    z = Math.max(z, 25 * (1 - smooth(140 + warp * 90, 260 + warp * 60, r)) * smooth(Rw, Rw + 20, r) * (0.5 + 0.9 * fbm(ux / 40 + t * 0.05, uy / 40, 31, 2)));
+    // spiral bands: psi is constant along a logarithmic spiral that trails clockwise outward;
+    // the tightness breathes and the wobble bends each band
+    const lr = Math.log(Math.max(r, 1) / Rw0);
+    const psi = thr - (2.3 + 0.25 * Math.sin(t * 0.37)) * lr + warp * 2.4;
+    const principal = smooth(0.6, 0.95, 0.5 + 0.5 * Math.cos(psi)); // the one long band
+    const minor = smooth(0.66, 0.97, 0.5 + 0.5 * Math.cos(2 * psi + 1.9 + 0.6 * Math.sin(t * 0.29)));
+    const feeder = smooth(0.72, 0.98, 0.5 + 0.5 * Math.cos(3 * psi - 0.8)) * (0.5 + 0.5 * Math.sin(t * 0.23 + 1));
+    const env = smooth(Rw + 25, Rw + 60, r) * (1 - smooth(190 + warp * 80, 320, r));
+    const bandZ = (50 * principal + 44 * minor * (1 - principal) + 34 * feeder * smooth(110, 170, r)) * env * (0.4 + 1.0 * cell) * lerp(0.75, 1, inten);
+    z = Math.max(z, bandZ);
+    // stray showers in the outer circulation, popping up and dying away
+    const outer = smooth(0.64, 0.8, cell) * smooth(120, 200, r) * (1 - smooth(260, 330, r));
+    z = Math.max(z, 33 * outer);
+    return z;
+  };
+
+  const img = new ImageData(RW, RH);
+  const radar = document.createElement("canvas");
+  radar.width = RW;
+  radar.height = RH;
+  const paintBin = (k: number, t: number) => {
+    const i = k % RW, j = (k / RW) | 0;
+    const z = dbz((i + 0.5) * RS, (j + 0.5) * RS, t);
+    const d = img.data, o = k * 4;
+    const b = Math.floor((z - DBZ0) / DBZ_STEP);
+    if (b < 0) { d[o + 3] = 0; return; }
+    const c = BINS[Math.min(BINS.length - 1, b)];
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
+    d[o + 3] = 228;
+  };
+  let prevLt = -1, lastT = -1, field = 0;
+
+  const sOf = (lt: number) => clamp((lt - 0.4) / (LOOP - 1.4)) * 0.6 + smooth(0.4, LOOP - 1, lt) * 0.4;
+  const setStorm = (lt: number) => {
+    const s = sOf(lt);
+    const p = track(s);
+    center = { x: p.x + 3.5 * Math.cos(lt * 1.4), y: p.y + 3 * Math.sin(lt * 1.4) }; // the eye wobbles as it moves
+    ang = lt * 0.5;
+    inten = s < sLand ? 1 : clamp(1 - (s - sLand) * 2.6, 0.55, 1);
+  };
+  const paintAll = (lt: number) => {
+    setStorm(lt);
+    for (let k = 0; k < RW * RH; k++) paintBin(k, lt);
+  };
+
   return {
-    still: 9,
-    frame(f, tr) {
-      const { g, t, dt } = f;
+    still: 17.6,
+    frame(f) {
+      const { g, t } = f;
+      if (!chart) drawChart();
       const lt = t % LOOP;
-      if (lt < prev) tr.clear(); // the storm starts its walk again
-      prev = lt;
-      const s = smooth(0, LOOP - 1, lt) * 0.92;
-      const c = track(s);
-      land.draw(g);
-      // the coast line and a few towns along it
-      g.strokeStyle = "rgba(233,236,245,.55)";
+      if (f.still || lt < prevLt || lastT < 0 || Math.abs(t - lastT) > 0.5) {
+        paintAll(lt); // the still, a fresh loop, or the first frame of play
+      } else {
+        // repaint one bin in each 2x2 block per frame, in a rotating order: smooth motion at a
+        // quarter of the cost, with no visible interlace lines
+        setStorm(lt);
+        field = (field + 1) % 4;
+        const oi = [0, 1, 1, 0][field], oj = [0, 1, 0, 1][field];
+        for (let j = oj; j < RH; j += 2) for (let i = oi; i < RW; i += 2) paintBin(j * RW + i, lt);
+      }
+      prevLt = lt;
+      lastT = t;
+      radar.getContext("2d")!.putImageData(img, 0, 0);
+
+      g.drawImage(chart!, 0, 0, W, H);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(radar, 0, 0, W, H);
+      // boundaries on top of the rain, as radar displays draw them
+      g.strokeStyle = "rgba(20,20,20,.7)";
+      g.lineWidth = 1.1;
+      coastPath(g);
+      g.stroke();
+
+      // the track so far: six-hourly fixes joined by a line
+      const sNow = sOf(lt);
+      g.strokeStyle = "rgba(20,20,20,.55)";
       g.lineWidth = 1.2;
       g.beginPath();
-      for (let y = 0; y <= H; y += 4) {
-        const x = coastX(y);
-        if (y === 0) g.moveTo(x, y);
-        else g.lineTo(x, y);
-      }
-      g.stroke();
-      g.fillStyle = "rgba(245,236,200,.85)";
-      for (const y of [40, 120, 210, 290]) g.fillRect(coastX(y) + 14, y - 2, 4, 4);
-      // the path: travelled solid, still to come dashed
-      g.lineWidth = 2;
-      g.strokeStyle = "rgba(233,226,250,.9)";
-      g.beginPath();
       for (let k = 0; k <= 40; k++) {
-        const p = track((k / 40) * s);
+        const p = track((k / 40) * sNow);
         if (k === 0) g.moveTo(p.x, p.y);
         else g.lineTo(p.x, p.y);
       }
+      g.lineTo(center.x, center.y);
       g.stroke();
-      g.setLineDash([6, 8]);
-      g.beginPath();
-      for (let k = 0; k <= 40; k++) {
-        const p = track(s + (k / 40) * (1 - s));
-        if (k === 0) g.moveTo(p.x, p.y);
-        else g.lineTo(p.x, p.y);
+      g.fillStyle = PAPER;
+      g.strokeStyle = INK;
+      g.lineWidth = 1;
+      for (let sk = 0; sk < sNow - 0.04; sk += 0.075) {
+        const p = track(sk);
+        g.beginPath();
+        g.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
       }
-      g.stroke();
-      g.setLineDash([]);
-      // the cloud: particles in a spinning vortex (fast near the eye, slower outside), drifting inward
-      if (f.still) tr.clear();
-      else tr.fade(0.14);
-      const tg = tr.g;
-      tg.lineCap = "round";
-      const steps = f.still ? 14 : 1;
-      const RM = 30; // the eyewall
-      for (let st = 0; st < steps; st++) {
-        const ddt = f.still ? 0.03 : Math.min(dt, 0.05);
-        for (const p of ps) {
-          const vt = p.rr < RM ? p.rr / RM : Math.pow(RM / p.rr, 0.55); // Rankine-like
-          const om = (5.2 * vt) / Math.max(p.rr, 8) * 22;
-          const a0 = p.a, r0 = p.rr;
-          p.a -= om * ddt; // counter-clockwise on a map (northern hemisphere)
-          p.rr -= (4 + 10 * (1 - vt)) * ddt;
-          p.life += ddt * 0.25;
-          const x0 = c.x + Math.cos(a0) * r0, y0 = c.y + Math.sin(a0) * r0 * 0.92;
-          const x1 = c.x + Math.cos(p.a) * p.rr, y1 = c.y + Math.sin(p.a) * p.rr * 0.92;
-          const band = 0.5 + 0.5 * Math.sin(p.a * 2 + Math.log(Math.max(p.rr, 1)) * 5);
-          const al = p.rr < 14 ? 0 : (0.2 + 0.7 * band) * clamp(1.5 - p.rr / 200);
-          tg.strokeStyle = `rgba(240,242,250,${f.still ? al * 0.35 : al})`;
-          tg.lineWidth = 1.2 + 2.2 * clamp(1 - p.rr / 200);
-          tg.beginPath();
-          tg.moveTo(x0, y0);
-          tg.lineTo(x1, y1);
-          tg.stroke();
-          if (p.rr < 10 || p.life > 1) {
-            p.a = r() * Math.PI * 2;
-            p.rr = 50 + r() * 180;
-            p.life = 0;
-          }
-        }
-      }
-      g.drawImage(tr.can, 0, 0, W, H);
+
       const cover = f.still ? 0 : Math.max(1 - smooth(0, 0.8, lt), smooth(LOOP - 0.8, LOOP, lt));
       if (cover > 0) {
-        g.fillStyle = `rgba(20,32,59,${cover})`;
+        g.fillStyle = `rgba(245,245,244,${cover})`;
         g.fillRect(0, 0, W, H);
       }
-      chip(f, "A hurricane walks its track toward the coast", "#8f8ad6", true, "A hurricane heads for the coast");
-      label(f, "the eye", c.x - 60, c.y + 120, { align: "right", minW: 560, dark: true, to: { x: c.x - 4, y: c.y + 4 } });
-      label(f, "the coast", 900, 300, { align: "right", minW: 420, dark: true });
-      label(f, "where it is heading", track(1).x + 40, track(1).y + 60, { minW: 560, dark: true, to: track(1) });
+      const c = center;
+      chip(f, "A hurricane on radar: rain bands spiral into the eyewall as it comes ashore", "#e0391c", false, "A hurricane on radar");
+      label(f, "the eye", c.x + 40, c.y - 70 < 70 ? c.y + 70 : c.y - 70, { minW: 560, to: { x: c.x, y: c.y } });
+      if (c.x > 330) label(f, "spiral rain bands", c.x - 150, c.y + 120 > H - 30 ? c.y - 110 : c.y + 120, { align: "right", minW: 560 });
+      const stops: [number, RGB][] = [];
+      BINS.forEach((col, i) => {
+        stops.push([i / BINS.length, col]);
+        stops.push([(i + 1) / BINS.length - 0.0001, col]);
+      });
+      legend(f, "light rain", "hail", stops);
     },
   };
 }

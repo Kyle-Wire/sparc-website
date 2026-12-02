@@ -102,7 +102,7 @@ export function ModelScene({ slug, label, mode }: { slug: SceneSlug; label: stri
   };
 
   return (
-    <div className={`model-scene${slug === "bristlecone" || slug === "hurricane" ? " model-scene-dark" : ""}`}>
+    <div className={`model-scene${slug === "bristlecone" ? " model-scene-dark" : ""}`}>
       <canvas ref={ref} role="img" aria-label={label} className="model-art model-scene-canvas" />
       {mode === "auto" && !reduced && (
         <button type="button" className="model-scene-btn" onClick={toggle} aria-pressed={!playing}>

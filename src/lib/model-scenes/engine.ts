@@ -964,11 +964,11 @@ function fireScene(): Scene {
  * 2026, wanted the storm itself to move, not the radar to spin). Over land the storm weakens: the eyewall opens and the eye fills.
  * Illustration only: no real storm, place or numbers. */
 function hurricaneScene(): Scene {
-  // coastline: land to the east and north-east
-  const coastX = (y: number) => 700 + 90 * Math.sin(y / 70) * 0.4 - (y - 200) * 0.45 + (fbm(0, y / 30, 2) - 0.5) * 50;
+  // coastline: land to the east and north-east (kept to the right third so the whole storm stays in the box)
+  const coastX = (y: number) => 610 + 90 * Math.sin(y / 70) * 0.4 - (y - 200) * 0.45 + (fbm(0, y / 30, 2) - 0.5) * 50;
   const LOOP = 24;
-  const track = (s: number): Pt => ({ x: lerp(200, 870, s), y: lerp(270, 138, s) + 22 * Math.sin(s * 3) });
-  const SC = 0.82; // storm size on the chart
+  const track = (s: number): Pt => ({ x: lerp(150, 730, s), y: lerp(250, 150, s) + 22 * Math.sin(s * 3) });
+  const SC = 0.74; // storm size on the chart
   // landfall: where the track first crosses the coast
   let sLand = 1;
   for (let k = 0; k <= 400; k++) {

@@ -8,7 +8,7 @@ import { MobileNav } from "./MobileNav";
 import { NavModels } from "./NavModels";
 import { MODEL_PAGES } from "@/lib/model-pages";
 
-export type NavKey = "home" | "how" | "places" | "models" | "storm" | "example" | "pricing" | "about" | "contact" | "account";
+export type NavKey = "home" | "how" | "places" | "models" | "storm" | "example" | "whatif" | "pricing" | "about" | "contact" | "account";
 
 // The menu bar, agreed with Kyle on 25 Nov 2026 (sitemap v2): How it works is
 // the landing page, the map is "Look up a home", Models opens a dropdown of
@@ -18,9 +18,13 @@ const NAV_BEFORE: { href: Route; label: string; key: NavKey }[] = [
   { href: "/", label: "How it works", key: "how" },
   { href: "/map", label: "Look up a home", key: "home" },
 ];
+// Kyle, 2 Dec 2026: "Models - Field Kit - What If - Storm Ahead - Pricing -
+// About". Field Kit opens the worked example (/example), the whole Field Kit
+// on one sample block; What If is the sample playground on its own page.
 const NAV_AFTER: { href: Route; label: string; key: NavKey }[] = [
+  { href: "/example", label: "Field Kit", key: "example" },
+  { href: "/what-if" as Route, label: "What If", key: "whatif" },
   { href: "/storm-ahead", label: "Storm Ahead", key: "storm" },
-  { href: "/example", label: "Example report", key: "example" },
   { href: "/pricing", label: "Pricing", key: "pricing" },
   { href: "/about", label: "About", key: "about" },
 ];
@@ -114,7 +118,8 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
     links: [
       { href: "/map", label: "Look up a home" },
       { href: "/places", label: "Your places" },
-      { href: "/example", label: "Example report" },
+      { href: "/example", label: "The Field Kit, worked through" },
+      { href: "/what-if" as Route, label: "What If" },
       { href: "/pricing", label: "Pricing" },
       { href: "/storm-ahead", label: "Storm Ahead" },
     ],

@@ -5,7 +5,6 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import type * as React from "react";
 import type { Route } from "next";
-import { SamplePlayground } from "@/components/playground/SamplePlayground";
 import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES } from "@/lib/model-pages";
 
@@ -90,11 +89,11 @@ export default function ModelsPage() {
       </Section>
 
       <Section sunken kicker="what if" title="See what a project would change." id="playground">
-        <p className="spg-intro">
-          Put projects on a sample house, a made-up 79 by 105 ft lot in Philadelphia, and see wind, heat, fire and flood change together. Free to play with.
-          After you buy, the same tools work on your own lot.
-        </p>
-        <SamplePlayground />
+        <Link href={"/what-if" as Route} className="card engine-way spg-teaser">
+          <span className="kicker">what if · free to play with</span>
+          <strong>Put projects on a sample house</strong>
+          <span>A rain garden, a tree, a fence, a new shed. Wind, heat, fire and flood change together on a 3D lot. Open What If →</span>
+        </Link>
       </Section>
 
       <Section kicker="said plainly" title="What the report covers, and what it doesn’t.">

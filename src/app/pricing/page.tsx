@@ -128,15 +128,15 @@ const FIELD_KIT_LINES = [
   "A year of Storm Ahead, free",
 ];
 
-// The four plans (Kyle, 25 Nov 2026): the SPARC Labs Field Kit report;
+// The three plans (Kyle, 2 Dec 2026: "just be Field Kit (1 year storm ahead
+// free), Storm Ahead, Acorn Coming Soon"): the SPARC Labs Field Kit report;
 // Storm Ahead ("first year free with report, and then 79 a year", price shown
-// here); and, marked coming soon, Storm Ahead with an Acorn sensor and the
-// Field Kit with an Acorn. No sensor price: nothing is built yet.
+// here); and Acorn, marked coming soon. No sensor price: nothing is built yet.
 function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number }; lotsOpen?: boolean }) {
   return (
     <div className="plans">
       <div className="plan plan-main">
-        <div className="kicker">bought once · for one house</div>
+        <div className="kicker">bought once · for one house · a year of Storm Ahead free</div>
         <h3>The SPARC Labs Field Kit</h3>
         {price ? (
           <div className="plan-price">
@@ -188,21 +188,11 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
       </div>
       <div className="plan plan-soon">
         <div className="kicker">coming soon</div>
-        <h3>Storm Ahead with Acorn</h3>
+        <h3>Acorn</h3>
         <ul>
-          <li>Storm Ahead, plus an Acorn sensor in your yard</li>
-          <li>Rain, wind and heat measured at your own house</li>
-        </ul>
-        <div className="plan-go">
-          <Link href="/acorn" className="btn btn-ghost">Meet Acorn</Link>
-        </div>
-      </div>
-      <div className="plan plan-soon">
-        <div className="kicker">coming soon</div>
-        <h3>The Field Kit with Acorn</h3>
-        <ul>
-          <li>The SPARC Labs Field Kit report for your house</li>
-          <li>An Acorn sensor that keeps checking it</li>
+          <li>A small sensor for your own yard</li>
+          <li>Rain, wind and heat measured at your house</li>
+          <li>Works with the Field Kit and Storm Ahead</li>
         </ul>
         <div className="plan-go">
           <Link href="/acorn" className="btn btn-ghost">Meet Acorn</Link>

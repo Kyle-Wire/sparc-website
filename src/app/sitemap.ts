@@ -15,6 +15,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/es/muestra", priority: 0.7, changeFrequency: "weekly" },
   { path: "/check", priority: 0.8, changeFrequency: "monthly" },
   { path: "/example", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/what-if", priority: 0.7, changeFrequency: "monthly" },
   { path: "/models", priority: 0.7, changeFrequency: "monthly" },
   ...MODEL_PAGES.map((m) => ({ path: `/models/${m.slug}`, priority: 0.6, changeFrequency: "monthly" as const })),
   { path: "/how-we-test", priority: 0.3, changeFrequency: "monthly" },

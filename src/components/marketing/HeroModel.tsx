@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { HeroStage, Reading } from "@/lib/heromodel/stage";
-import { BEATS } from "@/lib/heromodel/stage";
+import type { ToyTown } from "@/lib/toytown/engine";
+import { BEATS } from "@/lib/toytown/engine";
 import "@/styles/heromodel.css";
 
-// The alternative hero (engine: src/lib/heromodel/stage.ts): the worked
-// example's real block as an architect's model, going through ground, flood,
-// heat, wind and fire with our own model results. Shown on the home page with
-// ?hero=model and beside the time-lapse on /preview/hero; the time-lapse stays
-// the default until Kyle picks.
+// The alternative hero (engine: src/lib/toytown/engine.ts): a made-up toy town
+// in the What If playground's architect's-model look, living through every
+// hazard we model and folding into the SPARC Labs cube. An illustration, like
+// the time-lapse, and said under it. Shown on the home page with ?hero=model
+// and beside the time-lapse on /preview/hero; the time-lapse stays the default
+// until Kyle picks.
 //
 // Same manners as the time-lapse: never autoplays for a reader who asked for
 // reduced motion (they get a still per beat and can step through), stops off
@@ -17,9 +18,8 @@ import "@/styles/heromodel.css";
 
 export function HeroModel() {
   const hostRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HeroStage | null>(null);
+  const townRef = useRef<ToyTown | null>(null);
   const [beat, setBeat] = useState(0);
-  const [reading, setReading] = useState<Reading | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -30,7 +30,7 @@ export function HeroModel() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    let stage: HeroStage | null = null;
+    let town: ToyTown | null = null;
     let cancelled = false;
     const cleanups: (() => void)[] = [];
     const scroll = () => {
@@ -39,18 +39,18 @@ export function HeroModel() {
     };
     (async () => {
       try {
-        const { HeroStage: Stage } = await import("@/lib/heromodel/stage");
+        const { ToyTown: Town } = await import("@/lib/toytown/engine");
         if (cancelled) return;
-        stage = new Stage(host, { onBeat: setBeat, onReading: setReading, scroll });
-        stageRef.current = stage;
-        if (process.env.NODE_ENV !== "production") (window as unknown as { __hm?: HeroStage }).__hm = stage; // screenshots in dev
-        await stage.ready;
+        town = new Town(host, { onBeat: setBeat, scroll });
+        townRef.current = town;
+        if (process.env.NODE_ENV !== "production") (window as unknown as { __town?: ToyTown }).__town = town; // recordings in dev
+        await town.ready;
         if (cancelled) return;
       } catch {
         setFailed(true);
         return;
       }
-      const s = stage!;
+      const s = town!;
       setReady(true);
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
       const sync = () => {
@@ -63,8 +63,8 @@ export function HeroModel() {
           wantPlay.current = false;
           setPlaying(false);
           s.stop();
-          s.setTime(BEATS[2].still, 90);
-          setBeat(2);
+          s.setTime(BEATS[1].still, 60);
+          setBeat(1);
         }
         sync();
       };
@@ -80,7 +80,6 @@ export function HeroModel() {
         if (!wantPlay.current) s.setTime(s.time);
       });
       ro.observe(host);
-      // a still frame follows the page's scroll too
       const onScroll = () => {
         if (!wantPlay.current && visible.current) s.setTime(s.time);
       };
@@ -97,13 +96,13 @@ export function HeroModel() {
     return () => {
       cancelled = true;
       cleanups.forEach((f) => f());
-      stage?.destroy();
-      stageRef.current = null;
+      town?.destroy();
+      townRef.current = null;
     };
   }, []);
 
   const toggle = () => {
-    const s = stageRef.current;
+    const s = townRef.current;
     if (!s) return;
     const next = !playing;
     wantPlay.current = next;
@@ -113,42 +112,31 @@ export function HeroModel() {
   };
 
   const jump = (i: number) => {
-    const s = stageRef.current;
+    const s = townRef.current;
     if (!s) return;
     const b = BEATS[i];
     if (playing) s.setTime(b.t0 + 0.01);
-    else s.setTime(b.still, 90);
+    else s.setTime(b.still, 60);
     setBeat(i);
   };
 
-  const id = BEATS[beat].id;
+  const b = BEATS[beat];
   return (
-    <figure className="hm" aria-labelledby="hm-cap" data-beat={id} data-ready={ready || undefined}>
+    <figure className="hm" aria-labelledby="hm-cap" data-beat={b.id} data-ready={ready || undefined}>
       <div className="hm-stage" ref={hostRef}>
         <div
           className="hm-a11y"
           role="img"
-          aria-label="A 3D architect's model of one real block in South Philadelphia, 1,438 buildings at their measured heights. It shows, in turn, the bare ground in contours, the water from six design storms rising in the streets, how hot it feels outdoors through a July day, the wind of Hurricane Sandy streaming between the buildings, and the base of every wall lit where embers would catch. Then night falls and the windows light."
+          aria-label="A toy-like architect's model of a made-up town on a floating block, with white gable houses, round trees, a creek and a forest on a hill. Houses pop up for the day. Then a cloudburst floods the creek into the street, a heat wave bakes the pavement, a wind storm bends the trees, the ground shakes and a sinkhole opens in the square, a wildfire burns through the forest, and snow covers every roof. At night the windows light and the whole block folds into the SPARC Labs cube."
         />
-        {!ready && <div className="hm-wait">{failed ? "This picture needs WebGL." : "Building the block…"}</div>}
-        {reading && (
-          <div className="hm-read" aria-live="off">
+        {!ready && <div className="hm-wait">{failed ? "This picture needs WebGL." : "Building the town…"}</div>}
+        {ready && (
+          <div className="hm-read" aria-hidden="true">
             <div className="hm-now">
-              <span className="hm-dot" data-beat={id} />
-              {BEATS[beat].label}
+              <span className="hm-dot" data-beat={b.id} />
+              {b.label}
             </div>
-            <div className="hm-line">{reading.line}</div>
-            <div className="hm-sub">{reading.sub}</div>
-            {reading.legend && (
-              <div className="hm-leg" aria-hidden="true">
-                {reading.legend.colours.map((c, k) => (
-                  <span key={c + k}>
-                    <i style={{ background: c }} />
-                    {reading.legend!.labels[k]}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="hm-sub">{b.sub}</div>
           </div>
         )}
         <button type="button" className="hm-play" onClick={toggle} aria-pressed={!playing} disabled={!ready}>
@@ -156,15 +144,14 @@ export function HeroModel() {
         </button>
       </div>
       <div className="hm-chips" role="group" aria-label="Go to a moment in the animation">
-        {BEATS.slice(1, -1).map((b, k) => (
-          <button key={b.id} type="button" className="hm-chip" data-beat={b.id} aria-current={beat === k + 1 ? "step" : undefined} onClick={() => jump(k + 1)} disabled={!ready}>
-            {b.label}
+        {BEATS.slice(1, -1).map((x, k) => (
+          <button key={x.id} type="button" className="hm-chip" data-beat={x.id} aria-current={beat === k + 1 ? "step" : undefined} onClick={() => jump(k + 1)} disabled={!ready}>
+            {x.label}
           </button>
         ))}
       </div>
       <figcaption id="hm-cap" className="hm-cap">
-        Not an illustration: our models&apos; real results for one sample block. See it up close in the{" "}
-        <a href="/example">worked example</a>.
+        An illustration of what we model, not a model result. The real thing is a <a href="/example">worked example of one block</a>.
       </figcaption>
     </figure>
   );

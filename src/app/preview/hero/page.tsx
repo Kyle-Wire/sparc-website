@@ -20,7 +20,7 @@ export default function HeroPreview() {
         <div className="wrap">
           <h1 style={{ marginBottom: 6 }}>Two heroes, side by side</h1>
           <p className="lead" style={{ marginTop: 0 }}>
-            Left is the home page today. Right is the alternative: the worked example&apos;s real block as an architect&apos;s model, with our own model results.
+            Left is the home page today. Right is the alternative: the same idea, a made-up town living through every hazard, built as a toy architect&apos;s model in the What If look.
             See it in place on the <Link href="/?hero=model">home page</Link>.
           </p>
           <div className="hero-preview-grid">
@@ -29,7 +29,7 @@ export default function HeroPreview() {
               <HeroTimelapse />
             </div>
             <div>
-              <p className="hero-preview-tag">B · New: the architect&apos;s model</p>
+              <p className="hero-preview-tag">B · New: the toy town</p>
               <HeroModelLazy />
             </div>
           </div>

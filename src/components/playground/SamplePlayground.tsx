@@ -4,6 +4,7 @@ import * as React from "react";
 import { PX, SketchPad, runs } from "./SketchPad";
 import { DEFAULT_OPTIONS, compass, effects, fireZones, treeShadows, type Hazard, type Options, type Panel } from "@/lib/playground/effects";
 import { checkSketch, defaults, ready, samplePlan, type Item, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { HEAT_HOURS, Lot3D } from "./Lot3D";
 import "./playground.css";
 
 /**
@@ -22,10 +23,10 @@ const HAZARDS: { id: Hazard; name: string; colour: string }[] = [
   { id: "flood", name: "Flood", colour: "var(--flood)" },
 ];
 const LEGEND: Record<Hazard, string> = {
-  wind: "On the plan: arrows show the wind; green bands show the ground a barrier shelters, fading with distance. A barrier shorter than 10 times its height is drawn fainter.",
-  heat: "On the plan: each grey disc is a tree's shadow at one hour from 9 AM to 5 PM in mid-July. Where they overlap, the shade lasts longer.",
-  fire: "On the plan: the dark band is the first 5 ft around the house, the lighter one 5 to 30 ft.",
-  flood: "On the plan: blue is where the rain runs off, the roof and the drive.",
+  wind: "On the ground: arrows show the wind; green bands show the ground a barrier shelters, fading with distance. A barrier shorter than 10 times its height is drawn fainter.",
+  heat: "In 3D, the house and trees cast their shadows from the real mid-July sun at the hour picked. On the flat plan, each grey disc is a tree's shadow at one hour from 9 AM to 5 PM; where they overlap, the shade lasts longer.",
+  fire: "On the ground: the dark band is the first 5 ft around the house, the lighter one 5 to 30 ft.",
+  flood: "On the ground: blue is where the rain runs off, the roof and the drive.",
 };
 const VERDICT: Record<Panel["verdict"], string> = { better: "better", worse: "worse", mixed: "mixed", none: "no change" };
 const TIER: Record<string, string> = {
@@ -169,6 +170,7 @@ export function SamplePlayground() {
   const [sketch, setSketch] = React.useState<Sketch>(starter);
   const [hazard, setHazard] = React.useState<Hazard>("heat");
   const [opts, setOpts] = React.useState<Options>(DEFAULT_OPTIONS);
+  const [hour, setHour] = React.useState(15);
 
   React.useEffect(() => {
     // Read once after hydration (the server has no storage); same pattern as Playground.
@@ -206,6 +208,16 @@ export function SamplePlayground() {
           {STORMS.map((r) => (
             <button key={r} type="button" aria-pressed={opts.rainIn === r} onClick={() => setOpts({ ...opts, rainIn: r })}>
               {r} in of rain
+            </button>
+          ))}
+        </div>
+      )}
+      {hazard === "heat" && (
+        <div className="spg-chips" role="group" aria-label="Hour of the day in mid-July">
+          <span>Sun at:</span>
+          {HEAT_HOURS.map((h) => (
+            <button key={h} type="button" aria-pressed={hour === h} onClick={() => setHour(h)}>
+              {h > 12 ? `${h - 12} PM` : h === 12 ? "noon" : `${h} AM`}
             </button>
           ))}
         </div>
@@ -280,8 +292,11 @@ export function SamplePlayground() {
         onChange={change}
         overlay={<Overlay hazard={hazard} sketch={sketch} opts={opts} />}
         notice={false}
+        view={(a) => (
+          <Lot3D plan={plan} sketch={sketch} hazard={hazard} opts={opts} hour={hour} drawing={a.drawing} selected={a.selected} tap={a.tap} select={a.select} flat={a.flat} />
+        )}
         under={detail}
-        planNote="A made-up house on a 79 by 105 ft lot, north up, with Philadelphia's sun. Tap a project above, then put it on the lot. Tap a hazard to see its layer."
+        planNote="A made-up house on a 79 by 105 ft lot, with Philadelphia's sun. Tap a project above, then tap the ground to put it on the lot. Drag sideways to turn the view. Tap a hazard to see its layer."
       />
       <div className="spg-foot">
         <button type="button" className="btn btn-sm" onClick={() => change(starter())}>

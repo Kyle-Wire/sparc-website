@@ -121,3 +121,17 @@
 .spg-foot .sk-small { flex: 1 1 320px; }
 @media (max-width: 640px) { .spg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .spg-legend { margin: 0; font-size: 12.5px; color: var(--ink-2); border-left: 3px solid var(--c); padding-left: 8px; }
+
+/* The 3D lot (Lot3D.tsx): the same look as the report's 3D block map. */
+.l3 { position: relative; }
+.l3-stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 620px; background: #ebebea; border: 1px solid var(--line); overflow: hidden; touch-action: pan-y; user-select: none; cursor: grab; }
+.l3-stage:active { cursor: grabbing; }
+.l3-stage.drawing, .l3-stage.drawing:active { cursor: crosshair; }
+.l3-gl { display: block; width: 100% !important; height: 100% !important; }
+.l3-flat .l3-stage { display: none; }
+.l3-views { position: absolute; top: 10px; right: 10px; display: flex; gap: 0; background: rgba(255,255,255,0.92); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.l3-flat .l3-views { position: static; justify-content: flex-end; margin-bottom: 8px; border: 0; box-shadow: none; background: transparent; }
+.l3-views button { font: inherit; font-size: 12px; padding: 6px 10px; border: 0; background: transparent; color: var(--ink-2, #555); cursor: pointer; }
+.l3-views button + button { border-left: 1px solid var(--line); }
+.l3-views button[aria-pressed="true"] { background: var(--ink, #1a1416); color: #fff; }
+@media (max-width: 860px) { .l3-stage { aspect-ratio: 1 / 1; max-height: 72vh; } }

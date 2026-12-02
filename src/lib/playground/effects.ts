@@ -37,7 +37,7 @@ export const GAL_PER_SQFT_INCH = 144 / 231;
 
 export type Hazard = "wind" | "heat" | "fire" | "flood";
 export type Verdict = "better" | "worse" | "mixed" | "none";
-export type Tier = "A" | "B";
+export type Tier = "A" | "B" | "M";
 
 export interface Panel {
   hazard: Hazard;

@@ -16,7 +16,9 @@
  *              blow ahead and start spot fires in the yards
  *   hurricane  cloud carried by a spinning vortex that walks along its track
  *              toward the coast
- *   bristlecone tree rings laid down one by one, then read by a sweeping line
+ *   bristlecone a matrix of misses rains in; physics terms are tried one at a
+ *              time and every number a term explains drops out, until only
+ *              the surprises are left (2 Dec 2026, replacing tree rings)
  *   stormahead a squall line of rain cells, each growing and dying, carried by
  *              the steering wind toward one house, with the official forecast
  *              cone ahead of it and Storm Ahead's five stages lit as it comes
@@ -1061,117 +1063,304 @@ function hurricaneScene(): Scene {
   };
 }
 
-/* ---- Bristlecone: the checker ---- */
+/* ---- Bristlecone: the checker ----
+ * A matrix of a model's misses rains in, one number per square. Bristlecone
+ * tries physics terms on them one at a time: a term sweeps across the grid,
+ * every number it explains counts down to nothing and its square drops out to
+ * black. A term that does no better on a shuffled twin of the same numbers is
+ * struck out. What is left at the end, the surprises the physics can't
+ * predict, is all that gets written down. Each loop uses another hazard's
+ * terms (flood, heat, wind). Squares stand for misses; the digits are made up
+ * and carry no result. (Replaces the tree-ring scene, 2 Dec 2026: Kyle asked
+ * for formulas being solved and numbers in a matrix, not a tree.) */
 function bristleScene(): Scene {
-  const r = rng(2000);
-  const CX = 70, CY = H + 120; // the pith, below and left of the frame: we see a sweep of the rings
-  const rings: { r: number; amp: number; ph: number }[] = [];
-  let rad = 20;
-  for (let n = 0; n < 190; n++) {
-    const wide = n === 120 ? 3.2 : 0.45 + r() * 1.1 * (1 - n / 320) + (r() < 0.04 ? 1.4 : 0);
-    rad += wide * 3.4;
-    rings.push({ r: rad, amp: 0.015 + r() * 0.02, ph: r() * 6 });
-  }
-  const A0 = -1.75, A1 = 0.05;
-  const SCAR = { a0: -0.76, a1: -0.7, from: 96, heal: 44 };
-  const at = (ring: { r: number; amp: number; ph: number }, a: number): Pt => {
-    const rr = ring.r * (1 + ring.amp * Math.sin(a * 6 + ring.ph) + 0.025 * Math.sin(a * 2 + 1));
-    return { x: CX + Math.cos(a) * rr * 1.35, y: CY + Math.sin(a) * rr };
+  const COLS = 20, ROWS = 8;
+  const PX0 = 24, PX1 = 296; // the formula panel
+  const BONE = "#efe4c8", AMBER = "#f0a83a", BG = "#110f0b";
+  const MONO = `"JetBrains Mono", ui-monospace, Menlo, monospace`;
+  const MATH = `"Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif`;
+  type Term = { f: string; keep: boolean };
+  const SETS: { name: string; terms: Term[] }[] = [
+    { name: "flood terms", terms: [{ f: "h = η − z", keep: true }, { f: "k·x²", keep: false }, { f: "∂h/∂t + ∇·(hu) = r", keep: true }] },
+    { name: "heat terms", terms: [{ f: "Q = εσT⁴", keep: true }, { f: "a·sin(x)", keep: false }, { f: "∂T/∂t = κ∇²T", keep: true }] },
+    { name: "wind terms", terms: [{ f: "p + ½ρu² = C", keep: true }, { f: "k·y³", keep: false }, { f: "u ∝ ln(z/z₀)", keep: true }] },
+  ];
+  type Tile = { a: number; b: number; s: number; band: boolean; surprise: boolean; seed: number };
+  const grids: Tile[][] = SETS.map((_, k) => {
+    const r = rng(2000 + k * 31);
+    const tiles: Tile[] = [];
+    const surprises = new Set<number>();
+    while (surprises.size < 7) surprises.add(Math.floor(r() * COLS * ROWS));
+    const tilt = 0.6 + r() * 0.8, off = r() * 6;
+    for (let j = 0; j < ROWS; j++)
+      for (let i = 0; i < COLS; i++) {
+        const u = i / (COLS - 1), v = j / (ROWS - 1);
+        const idx = j * COLS + i;
+        // the second term's pattern lives in a winding band; the first explains the rest
+        const bandC = 0.5 + 0.28 * Math.sin(u * 5 + off) * tilt;
+        const band = Math.abs(v - bandC) < 0.2;
+        const a = 2.4 * (u * 0.7 + v * 0.5) + 1.2 * fbm(i / 6, j / 6, 7 + k) - 1.1;
+        const b = band ? 1.6 * Math.sin(u * 11 + v * 4 + off) + (Math.sin(u * 11 + v * 4 + off) >= 0 ? 0.4 : -0.4) : 0;
+        const surprise = surprises.has(idx);
+        const s = surprise ? (r() < 0.5 ? -1 : 1) * (2.2 + r() * 1.6) : 0;
+        tiles.push({ a, b, s, band, surprise, seed: r() * 1000 });
+      }
+    return tiles;
+  });
+
+  const LOOP = 18;
+  const T_RAIN = 3.0;
+  const STEPS = [
+    { t0: 3.2, t1: 7.0 }, // term 1: kept
+    { t0: 7.2, t1: 10.4 }, // term 2: struck out
+    { t0: 10.6, t1: 14.4 }, // term 3: kept
+  ];
+  const SWEEP = 2.0, TYPE = 0.6;
+  const colStart = Array.from({ length: COLS }, (_, i) => hash2(i, 1, 5) * 1.1);
+  const colSpeed = Array.from({ length: COLS }, (_, i) => 0.45 + hash2(i, 2, 5) * 0.3);
+
+  const fmt = (v: number) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+  const glyph = (seed: number, t: number) => {
+    const n = Math.floor(hash2(Math.floor(seed), Math.floor(t * 18), 3) * 90) / 10;
+    return (hash2(Math.floor(seed), Math.floor(t * 18), 4) < 0.5 ? "+" : "−") + n.toFixed(1);
   };
-  const arc = (g: Ctx, ring: { r: number; amp: number; ph: number }, from: number, to: number, move = true) => {
-    for (let a = from; a <= to + 1e-6; a += 0.008) {
-      const p = at(ring, a);
-      if (move && a === from) g.moveTo(p.x, p.y);
-      else g.lineTo(p.x, p.y);
-    }
+  // wide: formula panel on the left, numbered squares on the right; narrow
+  // (phones): squares across the whole width, no digits, the term below
+  const geo = (narrow: boolean) =>
+    narrow ? { GX: 12, GY: 100, TW: (W - 24) / COLS, TH: 24 } : { GX: 322, GY: 66, TW: 31, TH: 31 };
+  const sweepAt = (step: number, i: number, lt: number) => {
+    // 0 before the sweep reaches column i, 1 once it has passed
+    const s = STEPS[step];
+    const x = (lt - s.t0 - TYPE) / SWEEP; // 0..1 across the grid
+    return clamp((x * (COLS + 3) - i) / 3);
   };
-  const LOOP = 14;
+  const fitFont = (g: Ctx, text: string, family: string, want: number, maxW: number, weight = "") => {
+    let size = want;
+    g.font = `${weight} ${size}px ${family}`;
+    const w = g.measureText(text).width;
+    if (w > maxW) size *= maxW / w;
+    g.font = `${weight} ${size}px ${family}`;
+    return size;
+  };
+
   return {
-    still: 9,
+    still: 15.6,
     frame(f) {
       const { g, t } = f;
-      const lt = t % LOOP;
-      const grow = f.still ? 1 : smooth(0, 5.5, lt);
-      g.fillStyle = "#17150f";
+      const lt = f.still ? 15.6 : t % LOOP;
+      const set = f.still ? 0 : Math.floor(t / LOOP) % SETS.length;
+      const S = SETS[set], tiles = grids[set];
+      const narrow = f.cssW < 600;
+      const { GX, GY, TW, TH } = geo(narrow);
+      g.fillStyle = BG;
       g.fillRect(0, 0, W, H);
-      const shown = Math.max(1, Math.floor(rings.length * grow));
-      // the wood itself: pale early wood, dark late wood, ring by ring
-      for (let n = 1; n < shown; n++) {
-        const inner = rings[n - 1], outer = rings[n];
-        const tone = 0.5 + 0.5 * Math.sin(n * 0.37) * 0.5 + (r() - 0.5) * 0;
-        g.fillStyle = `rgba(${lerp(70, 104, tone) | 0},${lerp(54, 80, tone) | 0},${lerp(30, 44, tone) | 0},.55)`;
-        g.beginPath();
-        arc(g, outer, A0, A1);
-        for (let a = A1; a >= A0 - 1e-6; a -= 0.008) {
-          const p = at(inner, a);
-          g.lineTo(p.x, p.y);
-        }
-        g.closePath();
-        g.fill();
-      }
+      // faint graph-paper behind everything
+      g.strokeStyle = "rgba(239,228,200,.05)";
       g.lineWidth = 1;
-      for (let n = 0; n < shown; n++) {
-        const ring = rings[n];
-        const tenth = n % 10 === 9;
-        g.strokeStyle = tenth ? "rgba(236,212,156,.9)" : "rgba(226,198,138,.42)";
-        g.lineWidth = tenth ? 1.5 : 0.8;
-        g.beginPath();
-        if (n >= SCAR.from && n < SCAR.from + SCAR.heal) {
-          const mid = (SCAR.a0 + SCAR.a1) / 2, w = ((SCAR.a1 - SCAR.a0) / 2) * (1 - (n - SCAR.from) / SCAR.heal);
-          arc(g, ring, A0, mid - w);
-          arc(g, ring, mid + w, A1);
-        } else arc(g, ring, A0, A1);
-        g.stroke();
-      }
-      // the fire scar: a slit where the cambium was killed, closed over by later rings
-      if (shown > SCAR.from) {
-        const top = Math.min(shown - 1, SCAR.from + SCAR.heal);
-        const mid = (SCAR.a0 + SCAR.a1) / 2, half = (SCAR.a1 - SCAR.a0) / 2;
-        g.fillStyle = "#0d0b07";
-        g.strokeStyle = "rgba(170,80,34,.85)";
-        g.lineWidth = 1.2;
-        g.beginPath();
-        for (let n = SCAR.from; n <= top; n++) {
-          const w = half * (1 - (n - SCAR.from) / SCAR.heal);
-          const p = at(rings[n], mid - w);
-          if (n === SCAR.from) g.moveTo(p.x, p.y);
-          else g.lineTo(p.x, p.y);
+      g.beginPath();
+      for (let x = 0; x <= W; x += 24) { g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); }
+      for (let y = 0; y <= H; y += 24) { g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); }
+      g.stroke();
+
+      // how far each kept term has worked on each tile
+      const p1 = (i: number) => (lt > STEPS[0].t0 ? sweepAt(0, i, lt) : 0);
+      const p3 = (i: number) => (lt > STEPS[2].t0 ? sweepAt(2, i, lt) : 0);
+      const p2 = (i: number) => (lt > STEPS[1].t0 && lt < STEPS[1].t1 ? sweepAt(1, i, lt) : 0);
+
+      let alive = 0;
+      const tileFont = 9.6;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      for (let j = 0; j < ROWS; j++)
+        for (let i = 0; i < COLS; i++) {
+          const T = tiles[j * COLS + i];
+          const cx = GX + (i + 0.5) * TW, cy = GY + (j + 0.5) * TH;
+          // matrix rain: each column's head falls and leaves numbers behind it
+          const head = (lt - colStart[i]) * colSpeed[i] * ROWS; // rows reached
+          if (lt < T_RAIN + 0.6 && head < j) {
+            if (head > j - 3 && head > 0) {
+              g.fillStyle = `rgba(240,168,58,${0.5 * (1 - (j - head) / 3)})`;
+              g.font = `500 ${tileFont}px ${MONO}`;
+              g.fillText(glyph(T.seed, lt), cx, cy);
+            }
+            continue;
+          }
+          const k1 = p1(i), k3 = p3(i), k2 = p2(i);
+          // the number left over after the terms tried so far
+          let v = T.a + T.b + T.s;
+          v -= T.a * k1;
+          v -= T.b * k3;
+          // explained: what's left is too small to be worth writing down
+          const gone = !T.surprise && ((k1 >= 1 && !T.band) || (k3 >= 1 && T.band));
+          const dropT = gone ? (T.band ? (lt - STEPS[2].t0 - TYPE - SWEEP * ((i + 3) / (COLS + 3))) : (lt - STEPS[0].t0 - TYPE - SWEEP * ((i + 3) / (COLS + 3)))) : -1;
+          const d = gone ? smooth(0, 0.45, dropT) : 0; // 0 full square .. 1 dropped out
+          // a dropped square leaves a dark socket in the grid
+          if (d > 0) {
+            g.fillStyle = "#050403";
+            g.strokeStyle = "rgba(239,228,200,.09)";
+            g.lineWidth = 1;
+            g.fillRect(cx - (TW - 4) / 2, cy - (TH - 4) / 2, TW - 4, TH - 4);
+            g.strokeRect(cx - (TW - 4) / 2 + 0.5, cy - (TH - 4) / 2 + 0.5, TW - 5, TH - 5);
+          }
+          if (d >= 1) continue;
+          alive++;
+          const end = lt > STEPS[2].t1 && T.surprise;
+          const glow = end ? smooth(STEPS[2].t1, STEPS[2].t1 + 0.8, lt) * (0.75 + 0.25 * Math.sin(lt * 4 + T.seed)) : 0;
+          const shrink = 1 - d * 0.85;
+          const sw = (TW - 4) * shrink, sh = (TH - 4) * shrink;
+          const born = smooth(0, 0.3, (lt - colStart[i]) * colSpeed[i] * ROWS - j);
+          g.globalAlpha = born * (1 - d * 0.6);
+          if (glow > 0) {
+            g.shadowColor = AMBER;
+            g.shadowBlur = 14 * glow;
+          }
+          g.fillStyle = glow > 0 ? `rgb(${lerp(239, 240, glow) | 0},${lerp(228, 168, glow) | 0},${lerp(200, 58, glow) | 0})` : BONE;
+          g.fillRect(cx - sw / 2, cy - sh / 2, sw, sh);
+          g.shadowBlur = 0;
+          // the number on the square: scrambles while a term passes over it
+          const busy = (k1 > 0 && k1 < 1) || (k3 > 0 && k3 < 1) || (k2 > 0 && k2 < 1);
+          const txt = busy ? glyph(T.seed + 7, lt) : fmt(v);
+          if (!narrow && sw > 12) {
+            g.font = `600 ${tileFont * shrink}px ${MONO}`;
+            g.fillStyle = glow > 0 ? "#2a1a04" : busy ? "#8a5a12" : "#1d1a14";
+            g.fillText(txt, cx, cy + 0.5);
+          }
+          g.globalAlpha = 1;
         }
-        for (let n = top; n >= SCAR.from; n--) {
-          const w = half * (1 - (n - SCAR.from) / SCAR.heal);
-          const p = at(rings[n], mid + w);
-          g.lineTo(p.x, p.y);
-        }
-        g.closePath();
-        g.fill();
-        g.stroke();
-      }
-      // the reading line: it sweeps across and marks every tenth ring it reads
-      if (lt > 5.5 || f.still) {
-        const sweep = f.still ? 0.55 : smooth(5.5, 12.5, lt);
-        const a = lerp(A0 + 0.1, A1 - 0.1, sweep);
-        const far = at({ r: 2000, amp: 0, ph: 0 }, a);
-        g.strokeStyle = "rgba(255,240,200,.85)";
+
+      // the sweep line of the term being tried
+      for (let s = 0; s < 3; s++) {
+        const st = STEPS[s];
+        const x = (lt - st.t0 - TYPE) / SWEEP;
+        if (x <= 0 || x >= 1.05) continue;
+        const sx = GX + x * (COLS + 3) * TW - 1.5 * TW;
+        const grad = g.createLinearGradient(sx - 60, 0, sx, 0);
+        const col = SETS[set].terms[s].keep ? "240,168,58" : "220,90,70";
+        grad.addColorStop(0, `rgba(${col},0)`);
+        grad.addColorStop(1, `rgba(${col},.28)`);
+        g.fillStyle = grad;
+        g.fillRect(Math.max(GX - 6, sx - 60), GY - 6, Math.min(60, sx - GX + 6), ROWS * TH + 12);
+        g.strokeStyle = `rgba(${col},.95)`;
         g.lineWidth = 1.5;
         g.beginPath();
-        g.moveTo(CX, CY);
-        g.lineTo(far.x, far.y);
+        g.moveTo(sx, GY - 10);
+        g.lineTo(sx, GY + ROWS * TH + 10);
         g.stroke();
-        for (let n = 9; n < shown; n += 10) {
-          const p = at(rings[n], a);
-          if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
-          g.fillStyle = "#17150f";
-          g.fillRect(p.x - 4, p.y - 4, 8, 8);
-          g.strokeStyle = "#f2dca6";
-          g.lineWidth = 1.4;
-          g.strokeRect(p.x - 4, p.y - 4, 8, 8);
+      }
+
+      g.textAlign = "left";
+      g.textBaseline = "alphabetic";
+      const total = COLS * ROWS;
+      const frac = (alive / total) * smooth(0.2, T_RAIN, lt);
+      if (narrow) {
+        // phones: the latest term and its verdict under the grid, bar at the right
+        const sNow = [2, 1, 0].find((q) => lt > STEPS[q].t0);
+        const by = 302;
+        if (sNow !== undefined) {
+          const st = STEPS[sNow], term = S.terms[sNow];
+          const done = lt > st.t0 + TYPE + SWEEP + 0.3;
+          const typed = term.f.slice(0, Math.ceil(term.f.length * clamp((lt - st.t0) / TYPE)));
+          fitFont(g, term.f, MATH, 15 / f.s, 330, "italic");
+          g.fillStyle = done && !term.keep ? "rgba(239,228,200,.45)" : "#fff6df";
+          g.fillText(typed, 14, by + 22);
+          const fw = g.measureText(term.f).width;
+          if (done && !term.keep) {
+            g.strokeStyle = "rgba(220,90,70,.95)";
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(10, by + 22 - 12 / f.s * 0.35);
+            g.lineTo(18 + fw, by + 22 - 12 / f.s * 0.35);
+            g.stroke();
+          }
+          if (done) {
+            g.font = `600 ${12 / f.s}px ${f.font}`;
+            g.fillStyle = term.keep ? AMBER : "rgba(230,120,100,.95)";
+            g.fillText(term.keep ? "kept" : "struck", 30 + fw, by + 22);
+          }
+        }
+        g.fillStyle = "rgba(239,228,200,.14)";
+        g.fillRect(W - 300, by + 8, 288, 14);
+        g.fillStyle = lt > STEPS[2].t1 ? AMBER : BONE;
+        g.fillRect(W - 300, by + 8, 288 * frac, 14);
+      } else {
+      // ---- the formula panel ----
+      const hdr = Math.max(11, 11 / f.s);
+      g.font = `600 ${Math.min(hdr, 26)}px ${f.font}`;
+      g.fillStyle = "rgba(239,228,200,.6)";
+      g.fillText(`Trying ${S.name}`.toUpperCase(), PX0, 84);
+      const rowH = 58;
+      for (let s = 0; s < 3; s++) {
+        const st = STEPS[s], term = S.terms[s];
+        if (lt < st.t0) continue;
+        const y = 120 + s * rowH;
+        const typed = term.f.slice(0, Math.ceil(term.f.length * clamp((lt - st.t0) / TYPE)));
+        const active = lt < st.t1;
+        const done = lt > st.t0 + TYPE + SWEEP + 0.3;
+        const size = fitFont(g, term.f, MATH, Math.min(30, Math.max(22, 16 / f.s)), PX1 - PX0 - 30, "italic");
+        g.fillStyle = !done || term.keep ? (active ? "#fff6df" : BONE) : "rgba(239,228,200,.4)";
+        g.fillText(typed, PX0 + 26, y);
+        // a marker: amber square for kept, red cross for struck out
+        const mk = PX0 + 8, my = y - size * 0.35;
+        if (done) {
+          if (term.keep) {
+            g.fillStyle = AMBER;
+            g.fillRect(mk - 6, my - 6, 12, 12);
+          } else {
+            const w = g.measureText(term.f).width;
+            g.strokeStyle = "rgba(220,90,70,.95)";
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(PX0 + 22, my);
+            g.lineTo(PX0 + 30 + w * smooth(0, 0.35, lt - (st.t0 + TYPE + SWEEP + 0.3)), my);
+            g.moveTo(mk - 6, my - 6); g.lineTo(mk + 6, my + 6);
+            g.moveTo(mk + 6, my - 6); g.lineTo(mk - 6, my + 6);
+            g.stroke();
+          }
+          const vs = Math.min(Math.max(11, 11 / f.s), 22);
+          g.font = `500 ${vs}px ${f.font}`;
+          g.fillStyle = term.keep ? "rgba(240,168,58,.95)" : "rgba(230,120,100,.95)";
+          const verdict = term.keep ? "kept: beats its shuffled twin" : "struck: no better than shuffled";
+          fitFont(g, verdict, f.font, vs, PX1 - PX0 - 26, "500");
+          g.fillText(verdict, PX0 + 26, y + vs + 6);
+        } else {
+          g.strokeStyle = "rgba(239,228,200,.8)";
+          g.lineWidth = 1.5;
+          g.strokeRect(mk - 5.5, my - 5.5, 11, 11);
         }
       }
-      chip(f, "Every ring is a record. The checker reads them all.", "#e2c68a", true, "Every ring is a record");
-      const sc = at(rings[SCAR.from + 8], (SCAR.a0 + SCAR.a1) / 2);
-      if (shown > SCAR.from + 20) label(f, "a fire scar, healed over", sc.x + 150, sc.y - 60 < 40 ? sc.y + 60 : sc.y - 60, { minW: 560, dark: true, to: sc });
-      const wy = at(rings[120], -1.2);
-      if (shown > 125) label(f, "a wide year", wy.x - 30, wy.y + 50 > H - 20 ? wy.y - 50 : wy.y + 50, { minW: 560, dark: true, align: "right", to: wy });
+
+      // the length of the record: one bar, shrinking as squares drop out
+      const by = 318, bw = PX1 - PX0;
+      const ls = Math.min(Math.max(10.5, 10.5 / f.s), 22);
+      g.font = `600 ${ls}px ${f.font}`;
+      g.fillStyle = "rgba(239,228,200,.6)";
+      g.fillText("WHAT GETS WRITTEN DOWN", PX0, by - 12);
+      g.fillStyle = "rgba(239,228,200,.12)";
+      g.fillRect(PX0, by, bw, 8);
+      g.fillStyle = lt > STEPS[2].t1 ? AMBER : BONE;
+      g.fillRect(PX0, by, bw * frac, 8);
+      }
+
+      // fade between loops
+      const cover = f.still ? 0 : Math.max(1 - smooth(0, 0.5, lt), smooth(LOOP - 0.7, LOOP, lt));
+      if (cover > 0) {
+        g.fillStyle = `rgba(17,15,11,${cover})`;
+        g.fillRect(0, 0, W, H);
+      }
+      chip(f, "Physics explains the misses it can. Only the surprises are kept.", AMBER, true, "Only the surprises are kept");
+      if (lt > STEPS[2].t1 + 0.5) {
+        // point at the leftmost surprise, with the words to its left
+        let best = -1, bx = 1e9;
+        tiles.forEach((T, n) => {
+          if (!T.surprise) return;
+          if (n % COLS < bx) { bx = n % COLS; best = n; }
+        });
+        if (best >= 0) {
+          const i = best % COLS, j = Math.floor(best / COLS);
+          const to = { x: GX + i * TW + 2, y: GY + (j + 0.5) * TH };
+          label(f, "a surprise the physics can't predict", to.x - 26, to.y < GY + 2 * TH ? to.y + 40 : to.y - 40, { dark: true, minW: 600, align: "right", to });
+        }
+      }
     },
   };
 }

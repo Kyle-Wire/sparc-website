@@ -248,7 +248,7 @@ function OnSale() {
         </ul>
         <p style={{ marginTop: 18, fontSize: 14, lineHeight: 1.7, color: "var(--muted)", maxWidth: 760 }}>
           Billing and refund terms are in
-          the <Link href="/terms#reports">Terms of Service</Link>. Questions: {EMAIL_PRIMARY}.
+          the <Link href="/terms/report">Report Purchase Agreement</Link> and the <Link href="/refunds">refund policy</Link>. Questions: {EMAIL_PRIMARY}.
         </p>
       </Section>
       </main>

@@ -158,7 +158,7 @@ export default function NextStepsPage() {
             <p>
               <strong>If you think we got something wrong</strong>, tell us which page and why at {EMAIL_PRIMARY}. A
               person will look and tell you honestly what we find. If we made a mistake, we correct it, and the{" "}
-              <Link href="/terms#reports">Terms</Link> say when you get your money back.
+              <Link href="/refunds">refund policy</Link> says when you get your money back: in full when a report is materially wrong, and whenever we are unsure.
             </p>
           </div>
           <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 20 }}>

@@ -187,6 +187,7 @@ export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
             <Link href="/privacy">Privacy</Link>
             <Link href={{ pathname: "/privacy", hash: "cookies" }}>Cookies</Link>
             <Link href="/terms">Terms</Link>
+            <Link href="/refunds">Refunds</Link>
             <Link href="/data-use">Data use</Link>
           </nav>
         </div>

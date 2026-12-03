@@ -238,6 +238,10 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     <input type="checkbox" name="agree" value="yes" required />
                     <span>{AGREE_STATEMENT}</span>
                   </label>
+                  <p className="buy-hint">
+                    Read the <Link href="/terms/report">Report Purchase Agreement</Link>, the{" "}
+                    <Link href="/terms">Terms of Service</Link> and the <Link href="/refunds">refund policy</Link>.
+                  </p>
                   <button type="submit" className="btn btn-accent buy-submit">
                     Save a card and order <span className="arrow">→</span>
                   </button>
@@ -282,7 +286,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   ) : null}
                   We check what can be modeled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
-                  from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>
+                  from your account in two clicks and we charge nothing. <Link href="/terms/report">The purchase agreement</Link>
                 </p>
               </div>
             </aside>

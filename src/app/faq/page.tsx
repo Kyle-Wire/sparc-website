@@ -158,7 +158,7 @@ export default function FaqPage() {
       ) : (
         <p>
           Reports are by invitation while we open. The price and the delivery date are given to you in writing, and the{" "}
-          <Link href="/terms">Terms</Link> set out refunds, before any charge is taken. See the{" "}
+          <Link href="/refunds">refund policy</Link> sets out refunds, before any charge is taken. See the{" "}
           <Link href="/pricing">pricing page</Link>.
         </p>
       ),
@@ -224,13 +224,15 @@ export default function FaqPage() {
       a: onSale ? (
         <p>
           Cancel any time before the report is ready and nothing is charged. If we cannot make the report for your
-          property, nothing is charged either. Once it is ready and paid for, it is not refundable unless it is
-          materially wrong about what it says it describes.
-          The full wording is in the <Link href="/terms#reports">Terms</Link>.
+          property, nothing is charged either. Once it is ready and paid for, you get a full refund if it is
+          materially wrong about what it says it describes, and if we are unsure whether it is, you get the refund.
+          The full wording is in the <Link href="/refunds">refund policy</Link>.
         </p>
       ) : (
         <p>
-          The refund terms will be in the <Link href="/terms">Terms</Link> before anything is sold.
+          Cancel any time before the report is ready and nothing is charged. After that, a report that is
+          materially wrong is refunded in full, and when we are unsure, you get the refund. The full wording is in
+          the <Link href="/refunds">refund policy</Link>.
         </p>
       ),
     },

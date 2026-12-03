@@ -22,7 +22,7 @@ From `src/lib/payments/catalog.ts`: the report is finished within **10 working d
 | 1 to 3 | **Wind:** storm gusts for the area (WindSim Layer 1) as a range, and wind between the buildings, each with its range and label. Where the area's held-out check has not passed (California so far, thunderstorms everywhere), the section says so beside the figure | machine, checked by a person | Layer 1 minutes; street level depends on the GPU queue |
 | 3 to 4 | `bash tools/run_property.sh <ID>` (readings, evidence records, report), then `python tools/report/build_report.py <ID>` | machine | minutes |
 | 4 to 5 | **Read the report before it leaves.** Checklist below | person | 30 to 60 min |
-| 5 | Print to PDF, then `report-order.ts deliver <id> report.pdf`: **now** the card is charged the catalogue price ($199) plus sales tax; the buyer gets an email and a download (or, if the card fails, a pay link in their account, and the report stays locked until paid) | person | 5 min |
+| 5 | Print to PDF, then `report-order.ts deliver <id> report.pdf`: **now** the card is charged the catalogue price ($149) plus sales tax; the buyer gets an email and a download (or, if the card fails, a pay link in their account, and the report stays locked until paid) | person | 5 min |
 | 5 | The package (D47): `python tools/package/package.py --buyer <ID>`, zip the folder it writes under `private/package/` (it must hold `START-HERE.html`), then `report-order.ts package <id> atlas.zip`. The buyer gets a second download, "the offline atlas, prints and data", once the report is delivered and paid. Running it again replaces the zip, which is how an update reaches the account | person | 5 min |
 | 6 to 10 | Slack for a failed run, a GPU queue or a question back from the buyer | | |
 

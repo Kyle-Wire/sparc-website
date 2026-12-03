@@ -94,7 +94,7 @@ test("the reports bucket is private and storage opens nothing to buyers", async 
 test("a buyer's session reads only their own orders, and not the hidden columns", async () => {
   await db.exec(`
     insert into public.report_orders (user_id, price_cents, address) values
-      ('${BUYER}', 19900, '1 Mine St, Philadelphia, PA'), ('${OTHER}', 19900, '2 Theirs St, Philadelphia, PA')`);
+      ('${BUYER}', 14900, '1 Mine St, Philadelphia, PA'), ('${OTHER}', 14900, '2 Theirs St, Philadelphia, PA')`);
   await db.exec(`set role authenticated; select set_config('test.uid', '${BUYER}', false);`);
   try {
     const mine = await rows<{ address: string }>(`select address, lot_band from public.report_orders`);

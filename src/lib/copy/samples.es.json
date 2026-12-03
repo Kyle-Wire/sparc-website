@@ -112,7 +112,7 @@
    "engines": [
     {
      "engine": "FloodSim",
-     "version": "0070c6c",
+     "version": "72bc76b",
      "run": "terreno de 2015, edificios de 2022, corrida del 23 de noviembre de 2026"
     },
     {
@@ -142,7 +142,7 @@
     }
    ],
    "pdf": "/samples/sample-report-a.es.pdf",
-   "dir": "/samples/pages/2026-11-30b"
+   "dir": "/samples/pages/2026-12-03"
   },
   {
    "id": "b-es",
@@ -235,7 +235,7 @@
    "engines": [
     {
      "engine": "FloodSim",
-     "version": "0070c6c",
+     "version": "72bc76b",
      "run": "terreno de 2015, edificios de 2022, corridas del 23 y el 24 de noviembre de 2026"
     },
     {
@@ -250,7 +250,7 @@
     }
    ],
    "pdf": "/samples/sample-report-b.es.pdf",
-   "dir": "/samples/pages/2026-11-30b"
+   "dir": "/samples/pages/2026-12-03"
   }
  ]
 }

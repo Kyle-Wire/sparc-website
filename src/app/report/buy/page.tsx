@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { legalDoc, pdfHref } from "@/lib/copy/legal";
 import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
@@ -238,6 +239,13 @@ export default async function BuyReportPage({ searchParams }: Props) {
                     <input type="checkbox" name="agree" value="yes" required />
                     <span>{AGREE_STATEMENT}</span>
                   </label>
+                  <p className="buy-hint">
+                    Read before you tick: the <Link href="/terms/report">Report Purchase Agreement</Link> (
+                    <a href={pdfHref(legalDoc("agreement"))} download>PDF</a>), the{" "}
+                    <Link href="/terms/full">Terms of Service</Link> (<a href={pdfHref(legalDoc("terms"))} download>PDF</a>) and the{" "}
+                    <Link href="/refunds">refund policy</Link> (<a href={pdfHref(legalDoc("refunds"))} download>PDF</a>). The key
+                    points are on <Link href="/terms">one page</Link>.
+                  </p>
                   <button type="submit" className="btn btn-accent buy-submit">
                     Save a card and order <span className="arrow">→</span>
                   </button>
@@ -282,7 +290,7 @@ export default async function BuyReportPage({ searchParams }: Props) {
                   ) : null}
                   We check what can be modeled at your place before we start. If something cannot be, we tell you;
                   if the report cannot be made at all, we charge nothing. Changed your mind before it is ready? Cancel
-                  from your account in two clicks and we charge nothing. <Link href="/terms#reports">The terms</Link>
+                  from your account in two clicks and we charge nothing. <Link href="/terms/report">The purchase agreement</Link>
                 </p>
               </div>
             </aside>

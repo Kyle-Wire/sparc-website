@@ -15,7 +15,7 @@ export interface ReportWaitlistInviteProps {
   orderUrl: string;
   /** "Tuesday, December 1": the last day the place is held. */
   holdUntil: string;
-  /** e.g. "$199". */
+  /** e.g. "$149". */
   amount: string;
   deliveryDays: number;
   leaveUrl: string;

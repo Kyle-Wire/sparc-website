@@ -1,6 +1,6 @@
 # Selling the house report
 
-**22 November 2026.** Kyle's decisions that day: **$149** (raised to **$199** on 29 November 2026, first 12 months of the home record included); **Stripe**; and the buyer is **charged when the report is ready**, not when they order. How a buyer orders and pays for a house report, how it reaches them, and the steps only Kyle can do. Everything here is off on the live site until `CHECKOUT_ENABLED=true` is set in Vercel's Production environment.
+**22 November 2026.** Kyle's decisions that day: **$149** (raised to **$199** on 29 November 2026, and back to **$149** on 3 December 2026; first 12 months of the home record included); **Stripe**; and the buyer is **charged when the report is ready**, not when they order. How a buyer orders and pays for a house report, how it reaches them, and the steps only Kyle can do. Everything here is off on the live site until `CHECKOUT_ENABLED=true` is set in Vercel's Production environment.
 
 ## Why not Managed Payments (or Paddle, or Polar)
 
@@ -23,7 +23,7 @@ Stripe Managed Payments' eligibility page says: "If your service involves human 
    npx tsx scripts/report-order.ts cancel <order-id> "note"                                  # the buyer asked; charges nothing
    ```
 6. **Deliver = upload, then charge.** `deliver` uploads the PDF to the private `reports` bucket (locked), moves the order to `charging`, then:
-   - checks that Stripe's Price for `STRIPE_PRICE_REPORT` is the catalogue's price, $199 since 29 Nov 2026 (it refuses to charge otherwise);
+   - checks that Stripe's Price for `STRIPE_PRICE_REPORT` is the catalogue's price, $149 since 3 Dec 2026 (it refuses to charge otherwise);
    - works out sales tax with a Stripe Tax Calculation from the saved card's billing address and the product's tax code;
    - charges the saved card off-session for the total (`hooks[inputs][tax][calculation]`, so Stripe records the tax transaction), with an idempotency key per order and try, so a rerun never charges twice.
    On success the order is `delivered`, the download unlocks and the buyer gets "your report is ready, we charged $X" with the receipt. On a decline it is `payment_failed`: the buyer gets the bank's reason and a **Pay and open the report** button in their account (`POST /api/reports/<id>/pay`, a normal Checkout page with Stripe Tax). Their payment arrives as `payment_intent.succeeded` and unlocks the report. Running `deliver` again also retries the card.
@@ -37,7 +37,7 @@ What the code refuses, each with a test: a forged or stale signature (400); a re
 1. **Supabase.** Apply `supabase/migrations/0007_report_orders.sql`, then `0008_charge_on_delivery.sql`, then `0009_order_agreement_and_deadline.sql` (SQL editor, or `supabase db push` once the migration history is repaired, see `TIER1_HANDOFF.md` A). Check in Storage that `reports` exists and is **not public**.
 2. **Stripe, in test mode** (the toggle at the top of the Dashboard):
    - **Tax:** Settings → Tax: add the business address (head office) and turn Stripe Tax on. Registrations come later, with an accountant; until we register somewhere, Stripe Tax calculates no tax there.
-   - **Product catalogue → Add product:** "The house report", one-off price **$199.00 USD** (it was $149.00 until 29 Nov 2026: create a new $199 Price and point `STRIPE_PRICE_REPORT` at it; Stripe prices can't be edited), and a tax code. Ask the accountant which code fits a hand-made report delivered as a PDF; `txcd_10000000` (General - Electronically Supplied Services) is Stripe's general one. Copy the **price id** (`price_…`).
+   - **Product catalogue → Add product:** "The house report", one-off price **$149.00 USD** (it was $199.00 from 29 Nov to 3 Dec 2026: create a new $149 Price and point `STRIPE_PRICE_REPORT` at it; Stripe prices can't be edited), and a tax code. Ask the accountant which code fits a hand-made report delivered as a PDF; `txcd_10000000` (General - Electronically Supplied Services) is Stripe's general one. Copy the **price id** (`price_…`).
    - **Lot fees (D85, 30 Nov 2026):** two more one-off Prices on the same product or a "Large lot" product with the same tax code: **$100.00 USD** (lot of 2 to 20 acres) and **$300.00 USD** (20 to 100 acres). Set `STRIPE_PRICE_LOT_LARGE` and `STRIPE_PRICE_LOT_ESTATE` to their ids, after applying migration `0026_lot_band.sql`. Until both are set, the order form offers lots up to 2 acres only and the pricing page shows the bigger bands as "opening soon". At `deliver`, `--lot=standard|large` lowers the band after you check the lot; it never raises it.
    - **Developers → API keys:** copy the **secret key** (`sk_test_…`).
    - **Developers → Webhooks → Add endpoint:** `https://<your preview URL>/api/stripe/webhook` (later `https://sparclabs.co/api/stripe/webhook`), API version `2026-04-22.dahlia`, events `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated` (the dispute events since migration 0022: each lands on the order once, see [`operations.md`](operations.md)). Copy its **signing secret** (`whsec_…`).
@@ -72,7 +72,7 @@ During the invitation phase `/pricing` shows no price. Terms, privacy and the FA
 
 All of these are Kyle's calls:
 
-- [x] The price: $149 (22 November 2026), then $199 (29 November 2026). Needs a new $199 Stripe Price and `STRIPE_PRICE_REPORT` updated in Vercel, in test and in live.
+- [x] The price: $149 (22 November 2026), then $199 (29 November 2026), then $149 again (3 December 2026). Needs a $149 Stripe Price and `STRIPE_PRICE_REPORT` pointed at it in Vercel and runner.env, in test and in live.
 - [x] The provider: Stripe, SPARC Labs as the seller (22 November 2026).
 - [x] When the buyer pays: when the report is ready (22 November 2026).
 - [ ] A sales-tax plan with an accountant: where to register, and the product's tax code.

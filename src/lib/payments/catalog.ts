@@ -270,8 +270,12 @@ export function mayOrder(email: string | null | undefined, env: Record<string, s
  * has read the Terms.
  */
 export const AGREE_STATEMENT =
-  "I have read what the report is and is not. It is a screening report, not an engineering survey, and none of its model results has been checked against a measurement at the house.";
-export const REPORT_TERMS_VERSION = "2026-11-29c-draft";
+  "I have read the Report Purchase Agreement and the Terms of Service and agree to them. I understand this is an environmental screening report from models and public data: nobody visits the house, and it is not a home inspection, engineering, geology, surveying or a design.";
+// 3 December 2026: the full Terms, Report Purchase Agreement and refund policy
+// went up (/terms/full, /terms/report, /refunds, each also a PDF); /terms
+// shows their key points. The buyer ticks that they have read the full text. "-draft" stays until a
+// Pennsylvania attorney has read them.
+export const REPORT_TERMS_VERSION = "2026-12-03b-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

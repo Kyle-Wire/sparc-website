@@ -21,7 +21,10 @@ export const OFFICE_STATE = "PA";
 export const OFFICE_FULL = `${OFFICE_CITY} · ${OFFICE_STATE}`;
 
 export const VERSION = "v1.0.0";
-export const FOUNDED_YEAR = 2024;
+// SPARC Labs LLC was formed in Philadelphia on 11 June 2025, the date of its SAM
+// registration (Kyle, 3 Dec 2026). It replaced an unconfirmed 2024.
+export const FOUNDED_DATE = "2025-06-11";
+export const FOUNDED_YEAR = 2025;
 export const COPYRIGHT_YEAR = 2026;
 
 export const TAGLINE_SHORT = `${BRAND_LONG} · ${VERSION}`;

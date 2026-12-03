@@ -10,9 +10,9 @@ function form(o: Record<string, string>) {
 }
 const base = { address: "1 Main St, Town, PA", agree: "yes" };
 
-test("the lot bands are Kyle's: $199 to 2 acres, $299 to 20, $499 to 100, none over (D85)", () => {
+test("the lot bands are Kyle's: $149 to 2 acres, $249 to 20, $449 to 100, none over (D85)", () => {
   assert.deepEqual(LOT_BANDS.map((b) => [b.band, b.maxAcres, b.feeCents === null ? null : REPORT.priceCents + b.feeCents]), [
-    ["standard", 2, 19900], ["large", 20, 29900], ["estate", 100, 49900], ["too_large", null, null],
+    ["standard", 2, 14900], ["large", 20, 24900], ["estate", 100, 44900], ["too_large", null, null],
   ]);
   // The same edges as CHI tools/report/view.py SIZE_BANDS.
   assert.deepEqual([0.25, 2, 2.01, 20, 50, 100, 101].map(lotBandFor), ["standard", "standard", "large", "large", "estate", "estate", "too_large"]);

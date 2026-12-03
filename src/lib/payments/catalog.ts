@@ -3,9 +3,11 @@
  * account pages and the Terms all read this file, so a price or a promise is
  * written once.
  *
- * PRICE: $199, Kyle's decision (decision card, thread "Rethink pricing and
- * automate delivery", 29 November 2026; was $149 from 22 November). The
- * first 12 months of the home record are included. The figure
+ * PRICE: $149, Kyle's decision (thread "Rethink pricing so buyers say yes",
+ * 3 December 2026: "I'll shift the pricing back to $149 for a report"). It
+ * was $149 from 22 November and $199 from 29 November to 3 December. The
+ * report is digital: the PDF, the offline atlas, print-ready maps and the
+ * data files. The first 12 months of the home record are included. The figure
  * here must equal the report's Price in Stripe (STRIPE_PRICE_REPORT): the
  * deliver step refuses to charge if they differ. The buyer is charged when the
  * report is ready, plus sales tax (Kyle, 22 November 2026; migration 0008).
@@ -52,7 +54,7 @@ export const REPORT: Product = {
   // Field Kit. Always with the house name in front, never bare "FieldKit"
   // (FieldKit.org exists), and never for the home sensor.
   name: "The SPARC Labs Field Kit",
-  priceCents: 19900,
+  priceCents: 14900,
   currency: "USD",
   tagline: "Your house report, an atlas that opens with no internet, print-ready maps and a year of updates. Flood, heat, ground movement and wind around one house and its streets, in our models, with the receipts. Bought once.",
   includes: [
@@ -117,7 +119,10 @@ export function rushFeeCents(rush: boolean | null | undefined, promisedBy: strin
 
 /**
  * Several homes at once: one public table, the same for anyone (Kyle, 30
- * November 2026, go-to-market thread: "maybe $179 for the landlords?").
+ * November 2026, go-to-market thread: "maybe $179 for the landlords?", when
+ * the report was $199). With the report at $149 since 3 December 2026 the
+ * several-homes price is $129, the same kind of step down (a proposal in the
+ * pricing thread; Kyle can change it before PORTFOLIO_ENABLED is set).
  * Anyone who orders `minHomes` or more homes together pays `priceCents` for
  * each, the first included. It is never offered privately, never tied to a
  * referral, and never paid to an agent, inspector or lender (RESPA; legal
@@ -130,7 +135,7 @@ export function rushFeeCents(rush: boolean | null | undefined, promisedBy: strin
  */
 export const PORTFOLIO = {
   minHomes: 3,
-  priceCents: 17900,
+  priceCents: 12900,
   reference: "home-report-portfolio",
 } as const;
 
@@ -143,8 +148,8 @@ export function portfolioEnabled(env: Record<string, string | undefined> = proce
  * thread "Crop reports to the buyer's house"; CHI decision D85). Up to 2 acres
  * is the normal report. A lot of 2 to 20 acres needs a flood and wind model of
  * its own and is always read by hand as a new place, so it is the report plus
- * $100 ($299). 20 to 100 acres also takes in the land that drains onto it:
- * plus $300 ($499). Over 100 acres is not offered yet, because one 1 m flood
+ * $100 ($249 with the report at $149). 20 to 100 acres also takes in the land that drains onto it:
+ * plus $300 ($449). Over 100 acres is not offered yet, because one 1 m flood
  * model cannot cover the land draining onto a lot that size.
  *
  * The bands must match CHI's tools/report/view.py SIZE_BANDS (2, 20 and 100

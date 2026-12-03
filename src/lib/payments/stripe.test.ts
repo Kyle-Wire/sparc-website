@@ -318,12 +318,12 @@ test("the pay link's session id comes back, and an open link can be closed", asy
 
 test("chargeSavedCard takes no second payment when Stripe already holds one for the order", async () => {
   const f = fakeStripe({
-    ...happy(() => [200, { id: "pi_new", status: "succeeded", amount: 20790, currency: "usd" }]),
-    "/v1/payment_intents/search": () => [200, { data: [{ id: "pi_link", status: "succeeded", amount_received: 20790, currency: "usd", latest_charge: { receipt_url: "https://r/link" } }] }],
+    ...happy(() => [200, { id: "pi_new", status: "succeeded", amount: 15790, currency: "usd" }]),
+    "/v1/payment_intents/search": () => [200, { data: [{ id: "pi_link", status: "succeeded", amount_received: 15790, currency: "usd", latest_charge: { receipt_url: "https://r/link" } }] }],
   });
   try {
     const r = await stripe(env).chargeSavedCard(chargeReq);
-    assert.deepEqual(r, { ok: true, paymentId: "pi_link", amountCents: 20790, taxCents: 890, currency: "USD", receiptUrl: "https://r/link", testMode: true, alreadyPaid: true });
+    assert.deepEqual(r, { ok: true, paymentId: "pi_link", amountCents: 15790, taxCents: 890, currency: "USD", receiptUrl: "https://r/link", testMode: true, alreadyPaid: true });
     const search = f.calls.find((c) => c.path === "/v1/payment_intents/search")!;
     assert.equal(search.body.get("query"), `metadata['order_id']:'${ORDER}' AND status:'succeeded'`);
     assert.equal(f.calls.some((c) => c.path === "/v1/payment_intents" && c.method === "POST"), false, "no charge");
@@ -417,12 +417,12 @@ test("the pay link after a decline carries the rush line only when the fee is ow
 
 test("an already-paid rush order counts only the tax as tax, not the rush fee", async () => {
   const f = fakeStripe({
-    ...happy(() => [200, { id: "pi_new", status: "succeeded", amount: 31480, currency: "usd" }]),
-    "/v1/payment_intents/search": () => [200, { data: [{ id: "pi_link", status: "succeeded", amount_received: 31480, currency: "usd", latest_charge: { receipt_url: "https://r/link" } }] }],
+    ...happy(() => [200, { id: "pi_new", status: "succeeded", amount: 26480, currency: "usd" }]),
+    "/v1/payment_intents/search": () => [200, { data: [{ id: "pi_link", status: "succeeded", amount_received: 26480, currency: "usd", latest_charge: { receipt_url: "https://r/link" } }] }],
   });
   try {
     const r = await stripe(env).chargeSavedCard({ ...chargeReq, rushFeeCents: 9900 });
-    assert.ok(r.ok && r.alreadyPaid && r.amountCents === 31480 && r.taxCents === 1680);
+    assert.ok(r.ok && r.alreadyPaid && r.amountCents === 26480 && r.taxCents === 1680);
   } finally {
     f.restore();
   }

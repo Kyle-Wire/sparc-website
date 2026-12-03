@@ -32,7 +32,7 @@ before(async () => {
 
 async function newOrder(test_mode: boolean | null = true): Promise<string> {
   const r = await db.query<{ id: string }>(
-    "insert into public.report_orders (user_id, price_cents, address, test_mode) values ($1, 19900, '1 Test St, Philadelphia, PA', $2) returning id",
+    "insert into public.report_orders (user_id, price_cents, address, test_mode) values ($1, 14900, '1 Test St, Philadelphia, PA', $2) returning id",
     [BUYER, test_mode],
   );
   return r.rows[0].id;

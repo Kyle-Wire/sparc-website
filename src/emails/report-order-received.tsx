@@ -13,7 +13,7 @@ import { COMPANY } from "@/lib/brand";
 
 export interface ReportOrderReceivedProps {
   address: string;
-  /** The price before any sales tax, e.g. "$199". */
+  /** The price before any sales tax, e.g. "$149". */
   amount: string;
   deliveryDays: number;
   accountUrl: string;

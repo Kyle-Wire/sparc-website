@@ -207,7 +207,7 @@ export default function SampleReportPage() {
               its limits. The report is built from those records and nothing else. Nobody types a figure, a level or
               a note into it by hand.
             </p>
-            <p>No model result can be checked at the house it describes, so the report says that once, on its back pages, rather than beside every number. A note beside a number marks something unusual about that finding, such as a check that failed at that place. The back pages also give every finding one of four evidence levels, set by fixed rules from the kind of evidence behind it, never from whether the news is good:</p>
+            <p>No model result can be checked at the house it describes, so the report says it plainly on page one, in the same type as the findings, and explains it on the back pages rather than repeating it beside every number. A note beside a number marks something unusual about that finding, such as a check that failed at that place. The back pages also give every finding one of four evidence levels, set by fixed rules from the kind of evidence behind it, never from whether the news is good:</p>
             <ul>
               {LABELS.map((l) => (
                 <li key={l}>

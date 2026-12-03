@@ -977,3 +977,4 @@ h2.h3 { font-size: var(--fs-h3); font-weight: 700; line-height: 1.25; }
 .start-kit-sum { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .start-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
 @media (max-width: 640px) { .start-kit { grid-template-columns: minmax(0, 1fr); } }
+.foot-notice { margin-top: 10px; }

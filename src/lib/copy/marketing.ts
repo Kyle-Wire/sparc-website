@@ -52,7 +52,8 @@ export const REMEMBERS = {
  *  back pages). Wording from legal/07-checkout-wording-and-notices.md; keep it
  *  in the same type as the claims, never as small print. */
 export const MODEL_LIMIT =
-  "This report is made by our models from public data. Nobody visits the house, and no result was measured at this house unless the page says so.";
+  "This report is made by our models from public data. Nobody visits the house, and no result was measured at this house unless the page says so. " +
+  "It is an environmental screening: not a home inspection, an engineering or geology opinion, a survey, an appraisal or a design.";
 
 export const TWO_QUESTIONS = {
   kicker: "free, and paid",
@@ -133,14 +134,14 @@ export const SIMULATE = {
 
 export const AFTER = {
   kicker: "after you move in",
-  title: "Then see what a fix would change, before you spend on it.",
+  title: "Then see what a project would change, before you spend on it.",
   lead:
     "The block record helps you find a house. The house report helps you decide on one. After you buy, the same models can show what a project around the house would change, before you spend on it.",
   items: [
     {
       n: "in the report",
       t: "A what-if page for flood",
-      b: "Draw a French drain or a rain garden on your lot, and see the modeled water at your walls change. It is trained on your own house, and offered only where its own accuracy check passes there.",
+      b: "Draw a French drain or a rain garden on your lot, and see the modeled water at your walls change. It is trained on your own house, and offered only where its own check against the full model passes there.",
     },
     {
       n: "for 12 months",

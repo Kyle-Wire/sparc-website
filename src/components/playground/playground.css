@@ -219,3 +219,4 @@
 .spg-compare div { border: 1px solid var(--line); padding: 8px 10px; }
 .spg-compare span { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .spg-compare b { font-size: 20px; }
+.sk-studio + .sk-notice { margin-top: 12px; }

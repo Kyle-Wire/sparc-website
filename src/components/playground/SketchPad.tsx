@@ -543,11 +543,21 @@ export function SketchPad({
   );
   const canvas = view ? view({ drawing, tap: addPoint, select: (id) => !drawing && setSel(id), selected: sel, flat }) : flat;
 
+  const noticeEl = notice ? (
+    <p className="sk-notice">
+        This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
+        engineering or landscape architecture advice, and it is not enough to build from. Before you build: have a licensed professional design it; call 811 at
+        least three business days before any digging (Pennsylvania law); check your municipality&rsquo;s permit rules; keep rain gardens at least 10 feet from a
+        below-ground basement (Philadelphia Water Department guidance); and do not send water onto a neighbor&rsquo;s land.
+      </p>
+  ) : null;
+
   if (side)
     // the studio (the public sample): tools on a rail, the model as the hero,
     // results docked beside it, as product configurators keep the preview and
     // its price in view while options change
     return (
+      <>
       <div className="sk sk-studio">
         <div className="st-bar">{aside}</div>
         <nav className="st-rail" aria-label="Projects">
@@ -563,18 +573,15 @@ export function SketchPad({
           {list}
         </div>
       </div>
+      {noticeEl}
+      </>
     );
 
   return (
     <div className="sk">
       {tools}
 
-      {notice && <p className="sk-notice">
-        This is an educational sketch tool. It shows what our models estimate for a rough drawing using typical assumptions. It is not a design, a plan or
-        engineering or landscape architecture advice, and it is not enough to build from. Before you build: have a licensed professional design it; call 811 at
-        least three business days before any digging (Pennsylvania law); check your municipality&rsquo;s permit rules; keep rain gardens at least 10 feet from a
-        below-ground basement (Philadelphia Water Department guidance); and do not send water onto a neighbour&rsquo;s land.
-      </p>}
+      {noticeEl}
       <div className="sk-body">
         <div className="sk-planwrap">
           {plan ? (

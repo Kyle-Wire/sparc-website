@@ -34,7 +34,8 @@ export default function WhatIfPage() {
           <div className="prose">
             <p>
               With a SPARC Labs Field Kit, What If opens on your own lot instead of this made-up one, and you can
-              download what you sketch.
+              download pictures and charts of what you sketch. A download is a sketch to compare options with, not a
+              plan, a drawing or anything to build from.
             </p>
             <p className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               <Link href="/example" className="btn">See the Field Kit</Link>

@@ -43,6 +43,12 @@ export const SITE_TITLE = "Environmental screening for home buyers";
 
 // 30 Nov 2026: the old line said only the free records, from before the models
 // were on the site. It now says both halves, as the landing page does.
+// 2 Dec 2026 (legal draft, for a lawyer's review: legal/13-site-review-and-notices.md):
+// what the service is not, said once in every page footer.
+export const FOOT_NOTICE =
+  "SPARC Labs LLC gives environmental screening from models and public data. It is not a home inspection, " +
+  "an engineering, geology or surveying service, an appraisal, insurance advice or a design, and it does not replace any of them.";
+
 export const TAGLINE_LONG =
   `Environmental screening for home buyers. Look up what's on record for any ` +
   `US block, free, then get our flood, heat, wind and ground models' read on one house.`;

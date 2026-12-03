@@ -142,7 +142,7 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
         </div>
         <div className="hx-card">
           <div className="kicker">Keep a copy</div>
-          <p className="pg-hint">One file with every chart and the flood fixes. It opens with no internet and no account.</p>
+          <p className="pg-hint">One file with every chart and the flood projects. It opens with no internet and no account.</p>
           <button className="btn btn-sm" onClick={download}>
             Download your playground
           </button>
@@ -191,7 +191,7 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
               })}
               {h.key === "flood" && flood && (
                 <div className="pg-lab">
-                  <h3>Try the fixes</h3>
+                  <h3>Try the projects</h3>
                   <p className="pg-hint">These answer as you move them, from the flood model of your own yard. They test a drain along the back wall and a garden in the yard, the layout the model learned; your sketch above runs as you drew it with your next update.</p>
                   {"lattice" in flood ? (
                     <FloodLab lattice={flood.lattice} planKey={planKey} sample onSource={onSource} />

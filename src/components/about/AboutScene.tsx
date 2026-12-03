@@ -89,7 +89,7 @@ function makeBlock() {
 
 /* ---------------- the five sheets ---------------- */
 export const ABOUT_LAYERS = [
-  { id: "ground", name: "Ground", line: "is it sinking or shifting", col: "#7a4f12" },
+  { id: "ground", name: "Ground", line: "how it moves, measured from space", col: "#7a4f12" },
   { id: "flood", name: "Flood", line: "where the water goes", col: "#0b6a88" },
   { id: "heat", name: "Heat", line: "how hot the street feels", col: "#cc331f" },
   { id: "wind", name: "Wind", line: "gusts between the houses", col: "#3f6b4e" },

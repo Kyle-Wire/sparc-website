@@ -4,7 +4,7 @@ import "../styles/cabinet.css";
 import "../styles/quiet.css";
 import "../styles/brand.css";
 import "../styles/models.css";
-import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, OFFICE_CITY, OFFICE_STATE, SITE_TITLE, TAGLINE_LONG, SITE_URL } from "@/lib/brand";
+import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, FOUNDED_DATE, OFFICE_CITY, OFFICE_STATE, SITE_TITLE, TAGLINE_LONG, SITE_URL } from "@/lib/brand";
 import { CookieNotice } from "@/components/shell/CookieNotice";
 import { FunnelBeacon } from "@/components/shell/FunnelBeacon";
 import { Mist } from "@/components/system/Mist";
@@ -46,6 +46,8 @@ const ORGANIZATION = {
   url: SITE_URL,
   logo: `${SITE_URL}/sparclabs-logo.png`,
   email: EMAIL_PRIMARY,
+  foundingDate: FOUNDED_DATE,
+  foundingLocation: { "@type": "Place", name: `${OFFICE_CITY}, ${OFFICE_STATE}` },
   address: { "@type": "PostalAddress", addressLocality: OFFICE_CITY, addressRegion: OFFICE_STATE, addressCountry: "US" },
 };
 

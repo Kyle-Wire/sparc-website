@@ -45,7 +45,7 @@ No. It finds the block, then it's dropped. Pages and links carry the neighbourho
 ## About
 
 **Hero.** Making the planning toolkit available to everyone.
-**Lead.** SPARC Labs builds flood, heat, ground and wind models and puts the public record where a home buyer can actually read it. Founded in 2024 in Philadelphia. One person and a lot of benchmarks.
+**Lead.** SPARC Labs builds flood, heat, ground and wind models and puts the public record where a home buyer can actually read it. Founded in 2025 in Philadelphia. One person and a lot of benchmarks.
 
 **Why this exists.**
 A home is the biggest purchase most people make. Engineers and planners have tools for asking where storm water goes and how hot a street gets. A buyer mostly has a listing and a flood-zone letter. That gap is lowkey wild, and we want to close some of it.
@@ -184,6 +184,6 @@ Coming. Regional storm gusts are close; the between-the-buildings model is still
 | Layer 1 87 to 98 % within 25 %, non-thunderstorm; Miami-only thunderstorm; calibration; city step untested | WindSim branch `claude/project-thread-fnbdyl`, `docs/validation.md` "Layer 1: run 4" (not merged) |
 | Street CFD passes Case A only | VS §1.4; WindSim `CLAUDE.md` |
 | Three test places | CHI `CLAUDE.md` |
-| Founded 2024 | `src/lib/brand.ts` `FOUNDED_YEAR` (Kyle to confirm) |
+| Founded 2025 | `src/lib/brand.ts` `FOUNDED_YEAR`, `FOUNDED_DATE` (11 June 2025, SAM registration; Kyle, 3 Dec 2026) |
 | Address found, then dropped | existing About copy; `src/lib/place/coords.ts`, `src/app/api/geocode/route.ts` (to re-check against the code path) |
 | "No run, no numbers" checked by the build | `npm run check:placeholders` (`scripts/check-placeholders.mjs`) |

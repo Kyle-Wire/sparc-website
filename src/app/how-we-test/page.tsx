@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { ReceiptsSection } from "@/components/marketing/Receipts";
+import { HazardStatus } from "@/components/marketing/HazardStatus";
+import { LEDGER, currentMisses, dateWords } from "@/lib/test-ledger";
 import {
   AIJ_ROWS,
   GUST_BLIND,
@@ -99,6 +101,10 @@ export default function HowWeTestPage() {
       <main id="main">
       <PageHero kicker={`${PLAIN.kicker} · run of ${TEST_RUN_DATE}`} title={PLAIN.title} lead={PLAIN.lead} accent="var(--wind)" />
 
+      <Section kicker={`where each model stands · ${LEDGER.as_of_words}`} title="The latest result for each model, and what stands behind it.">
+        <HazardStatus />
+      </Section>
+
       <Section kicker="three kinds of test" title="What each kind of test can and can't tell you.">
         <div className="grid-3" style={{ gap: 18 }}>
           {KINDS.map((k) => (
@@ -171,10 +177,20 @@ export default function HowWeTestPage() {
             <h2>{PLAIN.failuresTitle}</h2>
           </div>
           <ul className="tr-fail-list">
-            {PLAIN.failures.map((f) => (
-              <li key={f}>{f}</li>
+            {currentMisses().map((t) => (
+              <li key={t.model + t.id}>
+                {t.hazard}, {t.test.charAt(0).toLowerCase() + t.test.slice(1)} ({dateWords(t.date)}): {t.result}. The mark was {t.gate}.
+              </li>
             ))}
           </ul>
+          <p className="tr-gate-key" style={{ marginTop: 16, color: "inherit", opacity: 0.8 }}>
+            Every test that speaks to a report finding and missed its mark on its latest run, from our test ledger as of {LEDGER.as_of_words}.
+            Earlier misses that were since passed are in the{" "}
+            <a href={LEDGER.pdf} download style={{ color: "inherit", textDecoration: "underline" }}>
+              test history
+            </a>
+            .
+          </p>
         </div>
       </section>
 

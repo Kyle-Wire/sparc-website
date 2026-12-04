@@ -7,6 +7,8 @@ import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES, modelPage } from "@/lib/model-pages";
+import { hazardForSlug } from "@/lib/test-ledger";
+import { LatestTestLine } from "@/components/marketing/HazardStatus";
 
 // One page per model (Kyle, 25 Nov 2026). Order: the name and a fun overview
 // graphic, how it works in four steps, what it tells you about a house beside
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ModelPageRoute({ params }: Props) {
   const { slug } = await params;
   const m = modelPage(slug);
+  const latest = hazardForSlug(slug);
   if (!m) notFound();
   const dark = m.slug === "bristlecone";
   const style = { ["--mp-color" as string]: m.color } as React.CSSProperties;
@@ -114,7 +117,7 @@ export default async function ModelPageRoute({ params }: Props) {
                 ))}
               </ul>
               <p style={{ marginTop: 24, fontSize: 14 }}>
-                {m.where} Runs on {m.engine}. How it is tested is on <Link href="/how-we-test">methods and tests</Link>.
+                {m.where} Runs on {m.engine}. {latest && <LatestTestLine id={latest.id} />}How it is tested is on <Link href="/how-we-test">methods and tests</Link>.
               </p>
             </div>
           </div>

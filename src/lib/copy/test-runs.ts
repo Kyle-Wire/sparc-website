@@ -135,13 +135,8 @@ export const PLAIN = {
     "What it can give you is a level of confidence and the right questions to ask, before you've signed anything, from someone with no stake in the sale.",
   ],
   failuresTitle: "What failed, plainly.",
-  failures: [
-    `Flood: simplified street-drain rules miss their fuller references in about two of every three checks. Against measured flood levels in real storms, mostly beside rivers, ${modelName("flood")} was off by 0.6 to 0.85 m against its own 0.15 m bar.`,
-    `Heat: three sandbox cases fail, each predicted before it ran. In the afternoon ${modelName("heat")} does no better than the nearest weather station.`,
-    "Wind, street model: fails every wind-tunnel case with more than one building, reading street speeds about 1.3 times too high (LBM) or 0.64 times too low (RANS). It is not in any report.",
-    "Wind, storm gusts: on the blind check at new cities, ordinary storms passed at two of four (Washington, Atlanta) and missed the 80 % mark by one to two points at Houston and Los Angeles. Thunderstorm gusts failed everywhere they were tested. The model does no better than simply averaging the nearby airports' gusts.",
-    "Ground: the planted-movement test passed at one of our three real test places and failed at two, so ground readings there are held back.",
-  ],
+  // The "what failed" list is no longer typed here: /how-we-test builds it from the test ledger
+  // (src/lib/test-ledger.ts, currentMisses), so it is current whenever a result lands.
   limitsTitle: "What testing does not prove.",
   limits: [
     "Nothing here was measured at a house we report on. Every result in a report says how much stands behind it.",

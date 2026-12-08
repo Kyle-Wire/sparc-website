@@ -163,6 +163,7 @@ export default function SampleReportPage() {
               </a>
             ))}
           </div>
+          {x.engines.length > 0 && (
           <details className="sample-engines">
             <summary>The engine versions behind {x.name}</summary>
             <table>
@@ -186,6 +187,7 @@ export default function SampleReportPage() {
               </tbody>
             </table>
           </details>
+          )}
           <div className="row" style={{ marginTop: 20 }}>
             <a href={x.pdf} className="btn" download>
               Download {x.name} as a PDF

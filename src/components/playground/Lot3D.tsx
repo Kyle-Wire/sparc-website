@@ -4,7 +4,7 @@ import * as React from "react";
 import type * as THREEtypes from "three";
 import { SUN_HOURS, buildingHeight, fireZones, sun, type Hazard, type Options } from "@/lib/playground/effects";
 import { KIND, defaults, ready, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
-import { ground } from "@/lib/playground/fields";
+import { floodColour, ground } from "@/lib/playground/fields";
 
 export { ground };
 
@@ -77,6 +77,24 @@ interface Props {
   legend?: { title: string; items: [string, string][] } | null;
   /** A note shown on the view while the map is being worked out. */
   busy?: string | null;
+  /** Water depth in each cell, metres: drawn as a water surface standing on the ground (a real patch only). */
+  water?: Float32Array | null;
+}
+
+/** The ground's height at a plan point on a real patch: the survey's 1 m cells, smoothed between their centres. */
+export function patchGround(plan: Plan): (x: number, y: number) => number {
+  const z = plan.z;
+  if (!z) return () => 0;
+  const at = (i: number, j: number) => z[Math.min(plan.h - 1, Math.max(0, j)) * plan.w + Math.min(plan.w - 1, Math.max(0, i))];
+  return (x, y) => {
+    const u = x / plan.cell - 0.5,
+      w = y / plan.cell - 0.5;
+    const i = Math.floor(u),
+      j = Math.floor(w),
+      a = u - i,
+      b = w - j;
+    return at(i, j) * (1 - a) * (1 - b) + at(i + 1, j) * a * (1 - b) + at(i, j + 1) * (1 - a) * b + at(i + 1, j + 1) * a * b;
+  };
 }
 
 interface Ctx {
@@ -91,10 +109,15 @@ interface Ctx {
   dyn: THREEtypes.Group;
   render: () => void;
   setView: (v: "angle" | "overhead") => void;
+  /** A real patch's buildings, each with the scale that cuts it down to a low block. */
+  cuts: THREEtypes.Group[];
   /** Adds a building to a group: a plan rectangle (scene x, z centre; w, d), walls, roof pitch. */
   addBuilding: (b: { w: number; d: number; x: number; z: number }, wallH: number, pitch: number, parent: THREEtypes.Object3D, id?: string) => void;
   /** The ground surface, reshaped by grading projects. */
   surface: THREEtypes.Mesh;
+  /** A real patch: the ground's picture once loaded, and the mapped buildings' roof material. */
+  baseImg: HTMLImageElement | null;
+  roofs: THREEtypes.MeshStandardMaterial | null;
 }
 
 export function Lot3D(p: Props) {
@@ -102,6 +125,9 @@ export function Lot3D(p: Props) {
   const ctx = React.useRef<Ctx | null>(null);
   const [ok, setOk] = React.useState<boolean | null>(null);
   const [view, setView] = React.useState<"angle" | "overhead" | "plan">("angle");
+  const [imgReady, setImgReady] = React.useState(false);
+  // real yards sit inside rows of houses three stories tall: the model opens with the buildings cut low so the yards show
+  const [low, setLow] = React.useState(true);
   const props = React.useRef(p);
   React.useEffect(() => {
     props.current = p;
@@ -151,7 +177,8 @@ export function Lot3D(p: Props) {
       const sunL = new THREE.DirectionalLight(0xfff3e2, 2.6);
       sunL.castShadow = true;
       sunL.shadow.mapSize.set(2048, 2048);
-      Object.assign(sunL.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 });
+      const reach = Math.max(40, Math.hypot(W, H) / 2 + 6);
+      Object.assign(sunL.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 400 });
       sunL.shadow.bias = -0.0005;
       sunL.shadow.normalBias = 0.05;
       scene.add(sunL, sunL.target);
@@ -297,13 +324,61 @@ export function Lot3D(p: Props) {
         if (id) g.traverse((o) => (o.userData.id = id));
         parent.add(g);
       };
-      building(box(p.plan.house), (p.plan.roofH ?? 7) - 1.8, 0.62, "house", "roof");
-      // neighbours: each run of context cells on its own side
-      const ctxCells = p.plan.context ?? [];
-      const west = ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2),
-        east = ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2);
-      if (west.length) building(box(west), 5.6, 0.7, "n1");
-      if (east.length) building(box(east), 5.2, 0.62, "n2");
+      let roofs: THREEtypes.MeshStandardMaterial | null = null;
+      const cuts: THREEtypes.Group[] = [];
+      if (p.plan.z) {
+        // a real patch: every mapped building as a white block at its recorded height, standing on the
+        // ground under its lowest corner, as in the report's block view
+        roofs = roofM.clone();
+        roofs.userData.keep = true;
+        for (const b of p.plan.blds ?? []) {
+          const sh = new THREE.Shape();
+          b.r.forEach(([x, y], i) => (i ? sh.lineTo(X(x), -Z(y)) : sh.moveTo(X(x), -Z(y))));
+          sh.closePath();
+          const foot = 2.2,
+            g = new THREE.ExtrudeGeometry(sh, { depth: GROUND_X * b.z0 + b.ht + foot, bevelEnabled: false });
+          g.rotateX(-Math.PI / 2);
+          const m = new THREE.Mesh(g, [roofs, wallM]);
+          m.position.y = -foot;
+          m.castShadow = m.receiveShadow = true;
+          // one group per building, so the view can cut it down to a low block and show the yards behind it
+          const bg = new THREE.Group();
+          bg.userData.cut = (GROUND_X * b.z0 + CUT_H) / (GROUND_X * b.z0 + b.ht);
+          bg.add(m);
+          outline(m, bg);
+          scene.add(bg);
+          cuts.push(bg);
+        }
+        // the cut sides of the ground, from its edge down to the slab
+        const zb = patchGround(p.plan);
+        const skirt: number[] = [];
+        const wall = (ax: number, ay: number, bx: number, by: number) => {
+          const ya = GROUND_X * zb(ax, ay),
+            yb = GROUND_X * zb(bx, by);
+          skirt.push(X(ax), ya, Z(ay), X(bx), yb, Z(by), X(bx), -0.1, Z(by), X(ax), ya, Z(ay), X(bx), -0.1, Z(by), X(ax), -0.1, Z(ay));
+        };
+        for (let x = 0; x < W; x++) {
+          wall(x + 1, H, x, H);
+          wall(x, 0, x + 1, 0);
+        }
+        for (let y = 0; y < H; y++) {
+          wall(0, y + 1, 0, y);
+          wall(W, y, W, y + 1);
+        }
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute("position", new THREE.Float32BufferAttribute(skirt, 3));
+        const sm = new THREE.MeshBasicMaterial({ color: COL.side, side: THREE.DoubleSide });
+        sm.userData.keep = true;
+        scene.add(new THREE.Mesh(sg, sm));
+      } else {
+        building(box(p.plan.house), (p.plan.roofH ?? 7) - 1.8, 0.62, "house", "roof");
+        // neighbours: each run of context cells on its own side
+        const ctxCells = p.plan.context ?? [];
+        const west = ctxCells.filter((k) => k % p.plan.w < p.plan.w / 2),
+          east = ctxCells.filter((k) => k % p.plan.w >= p.plan.w / 2);
+        if (west.length) building(box(west), 5.6, 0.7, "n1");
+        if (east.length) building(box(east), 5.2, 0.62, "n2");
+      }
 
       const dyn = new THREE.Group();
       scene.add(dyn);
@@ -324,10 +399,11 @@ export function Lot3D(p: Props) {
         } else {
           camera.up.set(0, 1, 0);
           const r = Math.hypot(W, H) / 2,
-            d = (0.9 * r) / Math.sin(Math.min(halfV, halfH)),
+            d = ((p.plan.z ? (camera.aspect < 1.2 ? 1.1 : 0.88) : 0.9) * r) / Math.sin(Math.min(halfV, halfH)),
             flat = Math.hypot(0.62, 1.25),
-            n = Math.hypot(flat, 1.05);
-          camera.position.set((Math.sin(az) * flat * d) / n, (1.05 * d) / n, (Math.cos(az) * flat * d) / n);
+            up = p.plan.z ? 1.9 : 1.05, // real yards sit inside the rows of houses: look down more steeply to see into them
+            n = Math.hypot(flat, up);
+          camera.position.set((Math.sin(az) * flat * d) / n, (up * d) / n, (Math.cos(az) * flat * d) / n);
         }
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
@@ -368,7 +444,10 @@ export function Lot3D(p: Props) {
           if (picked) cur.select(picked.object.userData.id as string);
           return;
         }
-        if (ray.ray.intersectPlane(plane, hit)) cur.tap([hit.x + W / 2, hit.z + H / 2]);
+        // on a real patch the ground has shape: the tap lands where the ray meets it
+        const onGround = cur.plan.z ? ray.intersectObject(surface, false)[0]?.point : null;
+        if (onGround) cur.tap([onGround.x + W / 2, onGround.z + H / 2]);
+        else if (!cur.plan.z && ray.ray.intersectPlane(plane, hit)) cur.tap([hit.x + W / 2, hit.z + H / 2]);
       };
       renderer.domElement.addEventListener("pointerdown", onDown);
       renderer.domElement.addEventListener("pointerup", onUp);
@@ -389,7 +468,19 @@ export function Lot3D(p: Props) {
         setView: place,
         surface,
         addBuilding: (b, wallH, pitch, parent, id) => building(b, wallH, pitch, "drawn", undefined, parent, id),
+        baseImg: null,
+        roofs,
+        cuts,
       };
+      if (p.plan.baseImg) {
+        const im = new Image();
+        im.onload = () => {
+          if (!ctx.current) return;
+          ctx.current.baseImg = im;
+          setImgReady(true);
+        };
+        im.src = p.plan.baseImg;
+      }
       place("angle");
       setOk(true);
       teardown = () => {
@@ -413,6 +504,12 @@ export function Lot3D(p: Props) {
   React.useEffect(() => {
     if (view !== "plan") ctx.current?.setView(view);
   }, [view, ok]);
+  React.useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    for (const g of c.cuts) g.scale.setY(low ? Math.min(1, g.userData.cut) : 1);
+    c.render();
+  }, [low, ok]);
 
   // everything that changes: projects, the ground layer, the sun
   React.useEffect(() => {
@@ -428,14 +525,54 @@ export function Lot3D(p: Props) {
         for (const x of Array.isArray(mm) ? mm : mm ? [mm] : []) if (!x.userData.keep) x.dispose();
       });
     }
-    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing, p.layer, p.field ?? null);
+    // on a real patch the flood map is the water surface itself, so it is not also painted on the ground
+    paint(c.canvas, p.plan, p.sketch, p.hazard, p.opts, p.drawing, p.layer, p.water && p.plan.z && p.hazard === "flood" ? null : (p.field ?? null), c.baseImg);
     c.tex.needsUpdate = true;
-    // reshape the ground: grading, swales and rain gardens, drawn GROUND_X times deeper so a 6 in change shows
+    // reshape the ground: the survey's own shape on a real patch, then grading, swales and rain gardens,
+    // all drawn GROUND_X times taller than they are so a 6 in change shows
     const pos = c.surface.geometry.getAttribute("position") as THREEtypes.BufferAttribute;
     const lift = ground(p.plan, p.sketch);
-    for (let n = 0; n < pos.count; n++) pos.setY(n, GROUND_X * lift(pos.getX(n) + W / 2, pos.getZ(n) + H / 2));
+    const zb = patchGround(p.plan);
+    /** Height of the drawn ground at a plan point. */
+    const gy = (x: number, y: number) => GROUND_X * (zb(x, y) + lift(x, y));
+    for (let n = 0; n < pos.count; n++) pos.setY(n, gy(pos.getX(n) + W / 2, pos.getZ(n) + H / 2));
     pos.needsUpdate = true;
     c.surface.geometry.computeVertexNormals();
+    c.surface.geometry.computeBoundingSphere();
+    c.surface.geometry.computeBoundingBox();
+
+    // standing water: a surface at the ground's height plus the depth, in the report's depth colours
+    if (p.water && p.plan.z && p.layer && p.hazard === "flood") {
+      const cell = p.plan.cell,
+        vtx: number[] = [],
+        col: number[] = [];
+      const tint = new THREE.Color();
+      for (let k = 0; k < p.water.length; k++) {
+        const d = p.water[k];
+        if (!(d >= SHALLOW)) continue;
+        const i = k % p.plan.w,
+          j = Math.floor(k / p.plan.w),
+          cx = (i + 0.5) * cell,
+          cy = (j + 0.5) * cell;
+        const y = GROUND_X * (p.plan.z[k] + lift(cx, cy) + d) + 0.02;
+        const x0 = X(i * cell),
+          x1 = X((i + 1) * cell),
+          z0 = Z(j * cell),
+          z1 = Z((j + 1) * cell);
+        vtx.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
+        tint.set(floodColour(d) ?? SHALLOW_COLOUR);
+        for (let q = 0; q < 6; q++) col.push(tint.r, tint.g, tint.b);
+      }
+      if (vtx.length) {
+        const wg = new THREE.BufferGeometry();
+        wg.setAttribute("position", new THREE.Float32BufferAttribute(vtx, 3));
+        wg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+        wg.computeVertexNormals();
+        const wm = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.86, roughness: 0.25, metalness: 0.05 }));
+        wm.receiveShadow = true;
+        dyn.add(wm);
+      }
+    }
 
     const items = [...p.sketch.items.filter((i) => ready(i) && i.pts.length), ...(p.drawing ? [p.drawing] : [])];
     const sel = (it: Item) => it.id === p.selected;
@@ -484,8 +621,29 @@ export function Lot3D(p: Props) {
           m.userData.id = it.id;
           g.add(m);
         }
-        g.position.set(X(it.pts[0][0]), 0, Z(it.pts[0][1]));
+        g.position.set(X(it.pts[0][0]), gy(it.pts[0][0], it.pts[0][1]), Z(it.pts[0][1]));
         dyn.add(g);
+      } else if (it.kind === "shade_sail" && it.pts.length > 2) {
+        // a cloth cover on a post at each corner
+        const base = Math.max(...it.pts.map((q) => gy(q[0], q[1])));
+        const sh = new THREE.Shape();
+        it.pts.forEach(([x, y], i) => (i ? sh.lineTo(X(x), -Z(y)) : sh.moveTo(X(x), -Z(y))));
+        sh.closePath();
+        const cg = new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false });
+        cg.rotateX(-Math.PI / 2);
+        const cloth = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0xe9dcc0, roughness: 0.9, side: THREE.DoubleSide, emissive: sel(it) ? 0x302010 : 0x000000 }));
+        cloth.position.y = base + v.height;
+        cloth.castShadow = true;
+        cloth.userData.id = it.id;
+        dyn.add(cloth);
+        for (const [x, y] of it.pts) {
+          const y0 = gy(x, y),
+            post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, base + v.height - y0, 6), new THREE.MeshStandardMaterial({ color: COL.bark, roughness: 0.9 }));
+          post.position.set(X(x), (y0 + base + v.height) / 2, Z(y));
+          post.castShadow = true;
+          post.userData.id = it.id;
+          dyn.add(post);
+        }
       } else if (it.kind === "windbreak" && it.pts.length > 1) {
         const hedge = v.type === "hedge";
         const mat = new THREE.MeshStandardMaterial({
@@ -499,7 +657,7 @@ export function Lot3D(p: Props) {
             [bx, by] = it.pts[i];
           const L = Math.hypot(bx - ax, by - ay);
           const seg = new THREE.Group();
-          seg.position.set(X((ax + bx) / 2), 0, Z((ay + by) / 2));
+          seg.position.set(X((ax + bx) / 2), Math.min(gy(ax, ay), gy(bx, by)), Z((ay + by) / 2));
           seg.rotation.y = -Math.atan2(by - ay, bx - ax);
           if (hedge) {
             // a clipped hedge: a block with a rounded top
@@ -541,7 +699,10 @@ export function Lot3D(p: Props) {
           pitch = shed ? 0.35 : 0.62,
           rise = (Math.min(w, d) / 2) * pitch,
           total = buildingHeight(it);
-        c.addBuilding({ w, d, x: X(Math.min(...xs) + w / 2), z: Z(Math.min(...ys) + d / 2) }, Math.max(2.2, total - rise), pitch, dyn, it.id);
+        const made = new THREE.Group();
+        made.position.y = Math.min(...it.pts.map((q) => gy(q[0], q[1])));
+        dyn.add(made);
+        c.addBuilding({ w, d, x: X(Math.min(...xs) + w / 2), z: Z(Math.min(...ys) + d / 2) }, Math.max(2.2, total - rise), pitch, made, it.id);
       } else if (it.kind === "rain_barrel" && it.pts[0]) {
         const g = new THREE.Group();
         const body = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.3, 0.9, 20), new THREE.MeshStandardMaterial({ color: COL.barrel, roughness: 0.6 }));
@@ -553,20 +714,22 @@ export function Lot3D(p: Props) {
           m.userData.id = it.id;
           g.add(m);
         }
-        g.position.set(X(it.pts[0][0]), 0, Z(it.pts[0][1]));
+        g.position.set(X(it.pts[0][0]), gy(it.pts[0][0], it.pts[0][1]), Z(it.pts[0][1]));
         dyn.add(g);
       } else if (it === p.drawing) {
         // points of a line or outline still being drawn
         for (const q of it.pts) {
           const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), new THREE.MeshBasicMaterial({ color: k.colour }));
-          m.position.set(X(q[0]), 0.35, Z(q[1]));
+          m.position.set(X(q[0]), gy(q[0], q[1]) + 0.35, Z(q[1]));
           dyn.add(m);
         }
       }
     }
     // a cool roof reads white
     const roof = c.scene.getObjectByName("roof") as THREEtypes.Mesh | undefined;
-    if (roof) (roof.material as THREEtypes.MeshStandardMaterial).color.set(p.sketch.items.some((i) => i.kind === "cool_roof") ? COL.coolRoof : COL.roof);
+    const cool = p.sketch.items.some((i) => i.kind === "cool_roof");
+    if (roof) (roof.material as THREEtypes.MeshStandardMaterial).color.set(cool ? COL.coolRoof : COL.roof);
+    c.roofs?.color.set(cool ? COL.coolRoof : COL.roof);
 
     // the sun: the hour picked on the heat layer, mid-afternoon otherwise
     const s = sun(p.plan.lat ?? 40, p.hazard === "heat" ? p.hour : 15);
@@ -576,12 +739,12 @@ export function Lot3D(p: Props) {
     c.sun.position.set(Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R, -Math.cos(a) * Math.cos(e) * R);
     c.render();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected, p.layer, p.field]);
+  }, [ok, p.sketch, p.hazard, p.opts, p.hour, p.drawing, p.selected, p.layer, p.field, p.water, imgReady]);
 
   const flat = ok === false || view === "plan";
   return (
     <div className={`l3${flat ? " l3-flat" : ""}`}>
-      <div ref={stage} className={`l3-stage${p.drawing ? " drawing" : ""}`} role="img" aria-label="3D model of the sample house and lot with the projects drawn on it" />
+      <div ref={stage} className={`l3-stage${p.drawing ? " drawing" : ""}`} role="img" aria-label="3D model of the sample lot with the projects drawn on it" />
       {flat && p.flat}
       {ok !== false && (
         <div className="l3-views" role="group" aria-label="View">
@@ -617,6 +780,14 @@ export function Lot3D(p: Props) {
           ))}
         </div>
       ) : null}
+      {ok !== false && !flat && p.plan.z && (
+        <div className="l3-note">
+          <span>Ground heights are drawn {GROUND_X}× so slopes show. {low ? "Buildings are cut low so you can see into the yards." : "Buildings are at true height."}</span>
+          <button type="button" aria-pressed={!low} onClick={() => setLow(!low)}>
+            {low ? "Show full-height buildings" : "Cut buildings low"}
+          </button>
+        </div>
+      )}
       {p.busy && <div className="l3-busy">{p.busy}</div>}
     </div>
   );
@@ -628,11 +799,16 @@ const FIRE_KEY: [string, string][] = [["rgba(154,63,12,0.7)", "0 to 5 ft from th
 /** Ground changes are drawn this many times deeper than they are, so inches show at the scale of a lot. */
 export const GROUND_X = 3;
 
+/** Water shallower than the report draws (under 2 in) still shows on a real patch, faintly, from this depth: about 3/4 in. */
+export const CUT_H = 1.2; // m: the height buildings are cut to in the low view
+const SHALLOW = 0.02;
+export const SHALLOW_COLOUR = "#e6f1f4";
+
 export const HEAT_HOURS = SUN_HOURS.filter((h) => h % 2 === 1);
 
 // ---------------------------------------------------------------- the ground
 
-function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null, layer = true, field: (string | null)[] | null = null) {
+function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, opts: Options, drawing: Item | null, layer = true, field: (string | null)[] | null = null, baseImg: HTMLImageElement | null = null) {
   const g = cv.getContext("2d")!;
   const W = plan.w * plan.cell,
     H = plan.h * plan.cell;
@@ -655,12 +831,21 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
       g.globalAlpha = 1;
     }
   };
-  cells(plan.lot, COL.lawn);
-  cells(plan.paving ?? [], COL.pave);
+  const real = !!plan.z;
+  if (real) {
+    // the ground's own picture (survey relief and tree canopy), the streets a shade darker than the yards
+    g.fillStyle = "#d6d1c7";
+    g.fillRect(0, 0, cv.width, cv.height);
+    if (baseImg) g.drawImage(baseImg, 0, 0, cv.width, cv.height);
+    cells(plan.street ?? [], "#3a342c", 0.1);
+  } else {
+    cells(plan.lot, COL.lawn);
+    cells(plan.paving ?? [], COL.pave);
+  }
   // soft contact shadow where each building meets the ground
   const ctx2 = plan.context ?? [];
   for (const group of [plan.house, ctx2.filter((k) => k % plan.w < plan.w / 2), ctx2.filter((k) => k % plan.w >= plan.w / 2)]) {
-    if (!group.length) continue;
+    if (!group.length || real) continue;
     let a = Infinity,
       b = -Infinity,
       c = Infinity,
@@ -692,7 +877,7 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
     j0 = Math.min(j0, Math.floor(k / plan.w));
     j1 = Math.max(j1, Math.floor(k / plan.w));
   }
-  g.strokeRect(px(i0 * plan.cell), px(j0 * plan.cell), px((i1 - i0 + 1) * plan.cell), px((j1 - j0 + 1) * plan.cell));
+  if (!real) g.strokeRect(px(i0 * plan.cell), px(j0 * plan.cell), px((i1 - i0 + 1) * plan.cell), px((j1 - j0 + 1) * plan.cell));
   g.setLineDash([]);
 
   const items = [...sk.items.filter((i) => ready(i) && i.pts.length), ...(drawing ? [drawing] : [])];
@@ -701,7 +886,8 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
     pts.forEach(([x, y], i) => (i ? g.lineTo(px(x), px(y)) : g.moveTo(px(x), px(y))));
   };
   // flat projects
-  if (sk.items.some((i) => i.kind === "clear_zone")) {
+  if (real && sk.items.some((i) => i.kind === "clear_zone")) cells(fireZones(plan).near, "#a9a497", 0.9);
+  else if (sk.items.some((i) => i.kind === "clear_zone")) {
     g.strokeStyle = "#a9a497";
     g.lineWidth = px(1.524) * 2;
     g.lineJoin = "round";
@@ -752,6 +938,13 @@ function paint(cv: HTMLCanvasElement, plan: Plan, sk: Sketch, hazard: Hazard, op
       poly(it.pts);
       g.strokeStyle = hazard === "flood" ? "#3f86ad" : "#7fa565";
       g.lineWidth = Math.max(px(v.bottomW), 3);
+      g.stroke();
+    } else if (it.kind === "berm" && it.pts.length > 1 && it !== drawing) {
+      poly(it.pts);
+      g.strokeStyle = "#8c6d4f";
+      g.lineWidth = px(1.2);
+      g.lineCap = "round";
+      g.lineJoin = "round";
       g.stroke();
     } else if (it === drawing && it.pts.length > 1) {
       poly(it.pts);

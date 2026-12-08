@@ -54,6 +54,30 @@ interface Api {
 
 interface Readout { head: string; value: string; note: string }
 
+/** The radar's record for the block (public/example/sample-a/ground.json, built by scripts/example/build-ground.py). */
+interface Ground {
+  vintage: string;
+  block: { value: number; low: number; high: number; floor: number; call: string };
+  series: { t: number[]; mm: number[]; rate: number; near_rate: number };
+  contrast: { place: string; ours: number; published: number; image: string; scale: [number, number] };
+}
+
+/**
+ * The ground layer's key. The report's call for a place is one of three:
+ * sinking, rising, or no movement the radar can detect there. "Fast" is our
+ * line at 10 mm (about 3/8 in) a year, to tell a slow drift from a place like
+ * Katy, Texas.
+ */
+const GROUND_KEY = [
+  { cls: "Sinking fast", what: "over 3/8 in a year", colour: "#a8322a" },
+  { cls: "Sinking", what: "up to 3/8 in a year", colour: "#e0926b" },
+  { cls: "Holding still", what: "nothing the radar can detect", colour: "#7fb39a" },
+  { cls: "Rising", what: "up to 3/8 in a year", colour: "#7fa8cc" },
+  { cls: "Rising fast", what: "over 3/8 in a year", colour: "#24467f" },
+];
+const groundCls = (g: Ground["block"]) => (g.call === "sinking" ? (g.value < -10 ? 0 : 1) : g.call === "rising" ? (g.value > 10 ? 4 : 3) : 2);
+const IN_PER_MM = 1 / 25.4;
+
 async function grey(url: string, n: number): Promise<Uint8Array> {
   const blob = await (await fetch(url)).blob();
   let bmp: ImageBitmap;
@@ -97,6 +121,9 @@ export function BlockViewer() {
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [read, setRead] = useState<Readout | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
+  const [ground, setGround] = useState<Ground | null>(null);
+  const [contrast, setContrast] = useState(false);
+  const groundRef = useRef<Ground | null>(null);
   const layerRef = useRef({ layer, k });
 
   // load when the map comes near the screen
@@ -124,6 +151,8 @@ export function BlockViewer() {
     (async () => {
       const THREE: typeof THREEtypes = await import("three");
       const S: Scene = await (await fetch(`${DATA}/scene.json`)).json();
+      const G: Ground | null = await fetch(`${DATA}/ground.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      groundRef.current = G;
       const NX = S.nx, NY = S.ny, HX = S.hx, HY = S.hy, Z0 = S.zbase, NN = NX * NY;
       const [demG, base, wind, ...rest] = await Promise.all([
         grey(`${DATA}/dem.png`, NN),
@@ -232,7 +261,7 @@ export function BlockViewer() {
 
       // the drapes, painted per pixel over the relief
       const img = cx.createImageData(NX, NY);
-      const fc = S.legends.flood.colours.map(hexRGB), hc = S.legends.heat.colours.map(hexRGB);
+      const fc = S.legends.flood.colours.map(hexRGB), hc = S.legends.heat.colours.map(hexRGB), gc = GROUND_KEY.map((k) => hexRGB(k.colour));
       const floodCls = (d: number) => (d >= 50 ? 4 : d >= 30 ? 3 : d >= 15 ? 2 : d >= 10 ? 1 : 0);
       const petCls = (p: number) => (p >= 53 ? 4 : p >= 47 ? 3 : p >= 41 ? 2 : p >= 35 ? 1 : 0);
       const windCols = S.wind.colours.map(hexRGB);
@@ -271,6 +300,10 @@ export function BlockViewer() {
               c = [wind[q * 4], wind[q * 4 + 1], wind[q * 4 + 2]];
               a = 0.85 * wa;
             }
+          } else if (groundRef.current) {
+            // one reading for the block: its class, over the relief so the ground's shape still shows
+            c = gc[groundCls(groundRef.current.block)];
+            a = 0.62;
           }
           if (c) {
             r = r * (1 - a) + c[0] * a;
@@ -360,7 +393,12 @@ export function BlockViewer() {
             ? { head: "Wind at head height", value: "Outside the wind run", note: "" }
             : { head: "Wind at head height · Sandy", value: `${WIND_YARDSTICKS[c].cls} of the open wind`, note: WIND_YARDSTICKS[c].what[0].toUpperCase() + WIND_YARDSTICKS[c].what.slice(1) + "." });
         } else {
-          setRead({ head: "Ground", value: `${Math.round(dem[q] * 3.281)} ft above sea level`, note: "From the USGS 1 m bare-earth map. The radar reading is one number for the whole block." });
+          const G = groundRef.current;
+          if (!G) setRead({ head: "Ground", value: `${Math.round(dem[q] * 3.281)} ft above sea level`, note: "From the USGS 1 m bare-earth map." });
+          else {
+            const y = GROUND_KEY[groundCls(G.block)];
+            setRead({ head: "Ground movement · 2016 to 2025", value: y.cls, note: `${y.what[0].toUpperCase() + y.what.slice(1)}: under ${G.block.floor.toFixed(1)} mm (about 1/100 in) a year here. One reading covers the block. This spot is ${Math.round(dem[q] * 3.281)} ft above sea level.` });
+          }
         }
       };
 
@@ -459,7 +497,8 @@ export function BlockViewer() {
             const p = t.v.clone().project(camera);
             t.d.style.left = ((p.x + 1) / 2) * W() + "px";
             t.d.style.top = ((1 - p.y) / 2) * Hh() + "px";
-            t.d.style.transform = `translate(-50%,-50%) rotate(${t.ang}deg)`;
+            // street names sit level, whichever way the street runs (Kyle, 8 Dec 2026)
+            t.d.style.transform = "translate(-50%,-50%)";
             t.d.style.display = show && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95 ? "" : "none";
           }
           needs = false;
@@ -507,6 +546,7 @@ export function BlockViewer() {
       api.current.paint(layerRef.current.layer, layerRef.current.k);
       frame();
       setScene(S);
+      setGround(G);
       setState("ready");
     })().catch(() => {
       if (!disposed) setState("error");
@@ -532,7 +572,9 @@ export function BlockViewer() {
     layer === "street" ? { title: "How deep, at human scale", rows: FLOOD_YARDSTICKS, colours: scene?.legends.flood.colours, note: "Under 2 in is not drawn. White: buildings, at their height." }
     : layer === "surface" ? { title: "How hot it feels outdoors (PET)", rows: HEAT_YARDSTICKS, colours: scene?.legends.heat.colours, note: "Not the air temperature. Shadows are drawn for that hour." }
     : layer === "air" ? { title: "Wind at head height, share of the open wind", rows: WIND_YARDSTICKS, colours: scene?.wind.colours, note: "Arrows show which way the air moves. Read the colors as a pattern." }
+    : ground ? { title: "Is the ground moving?", rows: GROUND_KEY, colours: GROUND_KEY.map((r) => r.colour), note: "One reading covers the block, so the block is one color. The shading under it is the ground's shape." }
     : null;
+  const gNow = ground ? groundCls(ground.block) : -1;
 
   const what =
     layer === "street"
@@ -541,7 +583,9 @@ export function BlockViewer() {
         ? `How hot it feels outdoors at ${HOUR_NAMES[scene?.heat[k]?.hour ?? "15:00"] ?? "3 pm"} on the hottest day of July 2025: sun, shade, wind and humidity together.`
         : layer === "air"
           ? "Wind at head height in the storm of 30 October 2012 (Sandy), blowing from the north-north-east. Open wind above the city: 36 mph average, gusts to 67 mph."
-          : "The radar reads the whole block as one number: no movement beyond the ±0.3 mm a year it can detect. With no pattern to paint, the map shows the ground's shape: 1 m relief and the tree canopy.";
+          : ground
+            ? `A satellite radar has measured this ground ${ground.series.t.length} times since ${Math.floor(ground.series.t[0])}. Against the ground around it, the block has not moved by more than the radar can detect here: ${ground.block.floor.toFixed(1)} mm (about 1/100 in) a year.`
+            : "The radar reads the whole block as one number: no movement beyond the ±0.3 mm a year it can detect.";
 
   return (
     <div className="bv" ref={hostRef}>
@@ -586,7 +630,7 @@ export function BlockViewer() {
             <div className="bv-legend">
               <div className="bv-lt">{legend.title}</div>
               {legend.rows.map((r, i) => (
-                <div key={r.cls} className="bv-row">
+                <div key={r.cls} className="bv-row" data-now={layer === "ground" && i === gNow ? "" : undefined}>
                   <i style={{ background: legend.colours?.[i] ?? "transparent" }} />
                   <b>{r.cls}</b>
                   <span>{r.what}</span>
@@ -595,6 +639,7 @@ export function BlockViewer() {
               <div className="bv-note">{legend.note}</div>
             </div>
           )}
+
           <div className="bv-read" data-empty={!read}>
             {read ? (
               <>
@@ -607,6 +652,22 @@ export function BlockViewer() {
             )}
           </div>
         </div>
+          {layer === "ground" && ground && (
+          <div className="bv-below">
+            <button type="button" className="bv-more" aria-expanded={contrast} onClick={() => setContrast(!contrast)}>
+              {contrast ? "Hide the sinking example" : "See a place where the ground is sinking"}
+            </button>
+            {contrast && (
+            <figure className="bv-contrast">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ground.contrast.image} alt={`Map of ground speed around ${ground.contrast.place}: red across the town, darkest near the centre.`} loading="lazy" width={474} height={548} />
+              <figcaption>
+                <b>A different place, for contrast: {ground.contrast.place}.</b> The same radar and the same method. Deeper red is sinking faster. We read about {Math.abs(ground.contrast.ours * IN_PER_MM).toFixed(2)} in ({Math.abs(ground.contrast.ours).toFixed(0)} mm) a year at the centre, and a GPS station there measured {Math.abs(ground.contrast.published).toFixed(1)} mm (Khan and others, 2022). This is not the sample block.
+              </figcaption>
+            </figure>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

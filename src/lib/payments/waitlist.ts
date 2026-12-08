@@ -67,11 +67,21 @@ export const WAITLIST_ERRORS: Record<WaitlistError | "save", string> = {
  * `undefined` means it could not be read (before migration 0012, or a database
  * hiccup), and then ORDERS_WEEKLY_CAP is read, then the default. `null` from
  * either source means no cap. ORDERS_WEEKLY_CAP accepts a whole number, or
- * "none" / "off" for no cap.
+ * "none" / "off" for no cap. A database cap of 0 means paused (migration
+ * 0028, Kyle, 8 December 2026): every week reads as full, so buyers see the
+ * waitlist; an open invite still orders.
  */
 export function capInForce(dbCap: number | null | undefined, env: Record<string, string | undefined> = process.env): number | null {
-  if (dbCap !== undefined) return dbCap !== null && Number.isInteger(dbCap) && dbCap > 0 ? dbCap : null;
+  if (dbCap !== undefined) return dbCap !== null && Number.isInteger(dbCap) && dbCap >= 0 ? dbCap : null;
   return weeklyCap(env);
+}
+
+/**
+ * The pace the wait is quoted at. While paused (cap 0) nobody is invited, so
+ * the page and the email quote the usual pace rather than "0 a week".
+ */
+export function paceCap(cap: number | null): number | null {
+  return cap === 0 ? DEFAULT_WEEKLY_CAP : cap;
 }
 
 export interface Capacity {
@@ -97,8 +107,9 @@ export function capacityFrom(cap: number | null, orders: number, held: number): 
  * an order from the last seven days ages out.
  */
 export function expectedWeeks(position: number, cap: number | null): number {
-  if (cap === null || position < 1) return 1;
-  return Math.max(1, Math.ceil(position / cap));
+  const pace = paceCap(cap);
+  if (pace === null || position < 1) return 1;
+  return Math.max(1, Math.ceil(position / pace));
 }
 
 /** "about a week" / "about 3 weeks". */
@@ -113,7 +124,7 @@ export function waitPhrase(weeks: number): string {
  */
 export function waitNote(position: number, cap: number | null): string {
   const weeks = expectedWeeks(position, cap);
-  const pace = cap === null ? "" : ` We take up to ${cap} a week, because a person reads every report before it leaves, and we invite people in the order they joined.`;
+  const pace = cap === null ? "" : ` We take up to ${paceCap(cap)} a week, because a person reads every report before it leaves, and we invite people in the order they joined.`;
   return (
     `You are number ${position} on the list. At our current pace that is ${waitPhrase(weeks)} before we invite you.${pace} ` +
     `That is an estimate, not a promise: if it changes, we will tell you. Once invited, you have ${INVITE_DAYS} days to order, ` +

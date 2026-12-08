@@ -50,7 +50,7 @@ export default function ReportRunningLate({ address, promisedBy, newDate, reason
         {rush ? ", without the rush fee: we drop it because we missed the rush date" : ""}.
       </Text>
       <BrandButton href={accountUrl}>Cancel or keep your order</BrandButton>
-      <Text style={small}>We are sorry. Reply to this email and a person will answer, the same day.</Text>
+      <Text style={small}>We are sorry. Reply to this email and a person will answer.</Text>
     </Layout>
   );
 }

@@ -39,6 +39,21 @@ export interface AlertDeps {
   hours?: number;
 }
 
+/**
+ * A webhook request whose signature did not verify (Kyle, 8 December 2026).
+ * One fixed key, so at most one email per window however many arrive, and
+ * nothing from the request: it is unverified, and could be anyone's.
+ */
+export const BAD_SIGNATURE_ALERT: OpsAlert = {
+  key: "webhook:bad-signature",
+  subject: "Stripe webhook: a signature did not verify",
+  lines: [
+    "A request to /api/stripe/webhook failed the signature check and was refused (400).",
+    "If this follows a change of keys, STRIPE_WEBHOOK_SECRET in Vercel is probably not the signing secret of this endpoint (Stripe Dashboard, Webhooks, the endpoint, Signing secret). Until it is, no card save or payment is recorded.",
+    "A single one with no key change can be a stray request from the internet and needs nothing.",
+  ],
+};
+
 export function alertBody(a: OpsAlert, env: Record<string, string | undefined>): { to: string; subject: string; text: string } | null {
   const to = env.OPS_ALERT_EMAIL || env.WAITLIST_NOTIFY_EMAIL;
   if (!to || !env.RESEND_API_KEY) return null;

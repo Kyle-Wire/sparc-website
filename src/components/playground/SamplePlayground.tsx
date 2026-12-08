@@ -622,7 +622,7 @@ export function SamplePlayground() {
         <p className="sk-small">
           Real ground and buildings from a patch of our Philadelphia sample block, with the full models&apos; maps as the starting point. What your projects change is
           worked out in your browser by a small flood model, sun and shade, and a wind shelter rule. It shows how a project changes things here, not what it will
-          do at your house, and it is not a design. On your own house, after you buy, the full models run with your projects in them.
+          do at your house, and it is not a design. After you buy, the flood what-if is built for your own lot where its check passes there.
         </p>
       </div>
     </div>

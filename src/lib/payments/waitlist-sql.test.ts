@@ -45,7 +45,7 @@ test("0012 is the newest migration number, so it runs after the order tables", (
   assert.equal(nums.filter((n) => n === "0012").length, 1);
 });
 
-test("the cap starts at 10 and accepts none, never zero", async () => {
+test("the cap starts at 10 and accepts none; before 0028, never zero", async () => {
   const r = await db.query<{ weekly_cap: number | null }>("select weekly_cap from public.order_settings");
   assert.deepEqual(r.rows, [{ weekly_cap: 10 }]);
   await assert.rejects(db.exec("update public.order_settings set weekly_cap = 0"));
@@ -95,4 +95,19 @@ test("the browser cannot read the list", async () => {
   assert.deepEqual(r.rows.map((x) => x.relrowsecurity), [true, true]);
   const p = await db.query("select * from pg_policies where tablename in ('report_waitlist', 'order_settings')");
   assert.equal(p.rows.length, 0);
+});
+
+test("0028: a cap of 0 (paused) is allowed, a negative one is not, and the migration runs twice", async () => {
+  const sql = readFileSync(new URL("0028_order_pause.sql", dir), "utf8");
+  await db.exec(sql);
+  await db.exec(sql);
+  await db.exec("update public.order_settings set weekly_cap = 0");
+  assert.deepEqual((await db.query("select weekly_cap from public.order_settings")).rows, [{ weekly_cap: 0 }]);
+  await assert.rejects(db.exec("update public.order_settings set weekly_cap = -1"));
+  await db.exec("update public.order_settings set weekly_cap = null");
+  await db.exec("update public.order_settings set weekly_cap = 10");
+  const checks = await db.query<{ conname: string }>(
+    "select conname from pg_constraint where conrelid = 'public.order_settings'::regclass and contype = 'c' and pg_get_constraintdef(oid) ilike '%weekly_cap%'",
+  );
+  assert.deepEqual(checks.rows, [{ conname: "order_settings_weekly_cap_not_negative" }], "the 0012 check is gone, one check remains");
 });

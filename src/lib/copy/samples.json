@@ -109,40 +109,9 @@
      "say": "The ground here is holding still."
     }
    ],
-   "engines": [
-    {
-     "engine": "FloodSim",
-     "version": "72bc76b",
-     "run": "terrain 2015, buildings 2022, run 23 November 2026"
-    },
-    {
-     "engine": "HeatSim",
-     "version": "4e8cd38",
-     "run": "weather of 2025-07-01 to 2025-07-31; HeatSim 0.7.0, run 23 November 2026"
-    },
-    {
-     "engine": "WindSim Layer 1",
-     "version": "b9c1532",
-     "run": "storms of the station record to 2020; WindSim b9c1532"
-    },
-    {
-     "engine": "WindSim LBM-LES house library",
-     "version": "b9c1532",
-     "run": "house library, WindSim b9c1532"
-    },
-    {
-     "engine": "Sun on the 1 m block (NREL SPA)",
-     "version": "pvlib 0.16.1",
-     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
-    },
-    {
-     "engine": "WindSim house LBM-LES",
-     "version": "32c77ab",
-     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
-    }
-   ],
+   "engines": [],
    "pdf": "/samples/sample-report-a.pdf",
-   "dir": "/samples/pages/2026-12-03"
+   "dir": "/samples/pages/2026-12-08"
   },
   {
    "id": "b",
@@ -229,28 +198,12 @@
     },
     {
      "kick": "04 · The ground · Ground",
-     "say": "The ground here is holding still."
+     "say": "No movement found, but this place is hard to measure."
     }
    ],
-   "engines": [
-    {
-     "engine": "FloodSim",
-     "version": "72bc76b",
-     "run": "terrain 2015, buildings 2022, run 23 and 24 November 2026"
-    },
-    {
-     "engine": "HeatSim",
-     "version": "4e8cd38",
-     "run": "weather of 2025-07-01 to 2025-07-31; HeatSim 0.7.0, run 23 November 2026"
-    },
-    {
-     "engine": "WindSim Layer 1",
-     "version": "b9c1532",
-     "run": "storms of the station record to 2024; WindSim b9c1532"
-    }
-   ],
+   "engines": [],
    "pdf": "/samples/sample-report-b.pdf",
-   "dir": "/samples/pages/2026-12-03"
+   "dir": "/samples/pages/2026-12-08"
   }
  ]
 }

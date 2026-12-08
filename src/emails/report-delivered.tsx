@@ -56,7 +56,7 @@ export default function ReportDelivered({ address, accountUrl, note, amount, rec
       {note ? <Text style={{ margin: "0 0 14px" }}>{note}</Text> : null}
       <BrandButton href={accountUrl}>Open your report</BrandButton>
       <Text style={{ margin: "18px 0 0", fontSize: 13, color: color.muted }}>
-        It is yours to keep and share: send the PDF to your inspector, agent or insurer as it is. If we find a mistake,
+        It is yours to keep and share: show the PDF to your inspector or agent as it is. If we find a mistake,
         we correct it free for as long as {COMPANY} exists{updatesUntil ? <>, and other updates are free until {updatesUntil}</> : null}.
         Questions about anything in it: reply to this email. A person reads it.
       </Text>

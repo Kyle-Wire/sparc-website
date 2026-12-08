@@ -238,9 +238,23 @@ export function checkoutEnabled(env: Record<string, string | undefined> = proces
  */
 export type SalesMode = "off" | "invite" | "open";
 
+/** Test keys start sk_test_ or rk_test_. */
+export const isTestKey = (key: string | undefined) => Boolean(key && /^(sk|rk)_test_/.test(key));
+
+/**
+ * Production (VERCEL_ENV, as health.ts and alert.ts read it) holding a Stripe
+ * test key: a card "saved" there is never charged, so the public must not be
+ * able to order (Kyle, 8 December 2026). Previews and local copies are never
+ * production, so test keys there work as before. /api/health shows it.
+ */
+export function testKeyInProduction(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" && isTestKey(env.STRIPE_SECRET_KEY);
+}
+
 export function salesMode(env: Record<string, string | undefined> = process.env): SalesMode {
   if (!checkoutEnabled(env)) return "off";
-  return env.ORDERS_OPEN === "true" ? "open" : "invite";
+  // With a test key in production ORDERS_OPEN is ignored: invited testers only.
+  return env.ORDERS_OPEN === "true" && !testKeyInProduction(env) ? "open" : "invite";
 }
 
 /** The invited emails, lower-cased, from a comma- or whitespace-separated list. */
@@ -275,7 +289,9 @@ export const AGREE_STATEMENT =
 // went up (/terms/full, /terms/report, /refunds, each also a PDF); /terms
 // shows their key points. The buyer ticks that they have read the full text. "-draft" stays until a
 // Pennsylvania attorney has read them.
-export const REPORT_TERMS_VERSION = "2026-12-03b-draft";
+// 8 December 2026: late orders (cancel and pay nothing; the late email goes
+// by the next working day) reworded in the agreement and the refund policy.
+export const REPORT_TERMS_VERSION = "2026-12-08-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

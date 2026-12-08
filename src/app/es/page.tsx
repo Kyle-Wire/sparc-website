@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
 import { Landing } from "@/components/marketing/Landing";
 import * as ES from "@/lib/copy/marketing.es";
+import { REPORT, formatPrice, salesMode } from "@/lib/payments";
 
 // The Spanish landing page: the same layout as "/" (components/marketing/Landing.tsx), with the words of
 // src/lib/copy/marketing.es.ts. Approved by Kyle on 29 Nov 2026 (item 7: Spanish-language reports for Philly).
@@ -20,5 +21,6 @@ export default function SpanishLanding() {
       </p>
     </div>
   );
-  return <Landing copy={ES} lang="es" top={top} />;
+  const offer = salesMode() === "open" ? { price: formatPrice(REPORT.priceCents), days: REPORT.deliveryDays } : undefined;
+  return <Landing copy={ES} lang="es" top={top} offer={offer} />;
 }

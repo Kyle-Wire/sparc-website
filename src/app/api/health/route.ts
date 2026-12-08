@@ -5,7 +5,8 @@ import { healthFrom } from "@/lib/ops/health";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// GET /api/health: 200 when the database answers, 503 when it does not, with
+// GET /api/health: 200 when the database answers, 503 when it does not or,
+// while checkout is on, when a launch-day switch is not set, with
 // what is configured (src/lib/ops/health.ts: booleans and modes, no secrets).
 // Point a free uptime checker at it; the runner's morning digest can read it.
 export async function GET() {

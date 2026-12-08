@@ -4,7 +4,7 @@
 // Usage:
 //   await sendEmail({
 //     to: "user@example.com",
-//     template: "welcome",
+//     template: "demo-request-received",
 //     props: { firstName: "Alex" },
 //   });
 
@@ -13,30 +13,10 @@ import { render } from "@react-email/render";
 import * as React from "react";
 import { randomUUID } from "node:crypto";
 
-import AccountConfirmation, {
-  subject as accountConfirmationSubject,
-  type AccountConfirmationProps,
-} from "@/emails/account-confirmation";
-import Welcome, {
-  subject as welcomeSubject,
-  type WelcomeProps,
-} from "@/emails/welcome";
 import PasswordReset, {
   subject as passwordResetSubject,
   type PasswordResetProps,
 } from "@/emails/password-reset";
-import SubscriptionReceipt, {
-  subject as subscriptionReceiptSubject,
-  type SubscriptionReceiptProps,
-} from "@/emails/subscription-receipt";
-import SubscriptionRenewing, {
-  subject as subscriptionRenewingSubject,
-  type SubscriptionRenewingProps,
-} from "@/emails/subscription-renewing";
-import SubscriptionCanceled, {
-  subject as subscriptionCanceledSubject,
-  type SubscriptionCanceledProps,
-} from "@/emails/subscription-canceled";
 import WaitlistConfirmation, {
   subject as waitlistConfirmationSubject,
   type WaitlistConfirmationProps,
@@ -111,12 +91,7 @@ import DemoRequestReceived, {
 } from "@/emails/demo-request-received";
 
 export type EmailTemplate =
-  | { template: "account-confirmation"; props: AccountConfirmationProps }
-  | { template: "welcome"; props: WelcomeProps }
   | { template: "password-reset"; props: PasswordResetProps }
-  | { template: "subscription-receipt"; props: SubscriptionReceiptProps }
-  | { template: "subscription-renewing"; props: SubscriptionRenewingProps }
-  | { template: "subscription-canceled"; props: SubscriptionCanceledProps }
   | { template: "waitlist-confirmation"; props: WaitlistConfirmationProps }
   | { template: "demo-request-received"; props: DemoRequestReceivedProps }
   | { template: "report-order-received"; props: ReportOrderReceivedProps }
@@ -144,26 +119,9 @@ type Registry = {
 };
 
 const registry: Registry = {
-  "account-confirmation": {
-    Component: AccountConfirmation,
-    subject: accountConfirmationSubject,
-  },
-  welcome: { Component: Welcome, subject: welcomeSubject },
   "password-reset": {
     Component: PasswordReset,
     subject: passwordResetSubject,
-  },
-  "subscription-receipt": {
-    Component: SubscriptionReceipt,
-    subject: subscriptionReceiptSubject,
-  },
-  "subscription-renewing": {
-    Component: SubscriptionRenewing,
-    subject: subscriptionRenewingSubject,
-  },
-  "subscription-canceled": {
-    Component: SubscriptionCanceled,
-    subject: subscriptionCanceledSubject,
   },
   "waitlist-confirmation": {
     Component: WaitlistConfirmation,
@@ -261,7 +219,7 @@ export interface SendEmailResult {
   error?: string;
 }
 
-const FROM_DEFAULT = "SPARC Labs <onboarding@resend.dev>";
+const FROM_DEFAULT = "SPARC Labs <hello@sparclabs.co>";
 
 /** Subject, HTML and plain text for a template, without sending: the sender's dry run and the previews use it. */
 export async function renderEmail(args: EmailTemplate): Promise<{ subject: string; html: string; text: string }> {

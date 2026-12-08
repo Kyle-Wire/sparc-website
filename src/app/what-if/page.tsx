@@ -26,7 +26,7 @@ export default function WhatIfPage() {
         <PageHero
           kicker="what if"
           title="See what a project would change."
-          lead="These are real back yards on our Philadelphia sample block, with the ground from lidar and the water, heat and wind from our models. Put a project where the water stands and see what changes. Free to play with. After you buy, the same tools work on your own lot."
+          lead="These are real back yards on our Philadelphia sample block, with the ground from lidar and the water, heat and wind from our models. Put a project where the water stands and see what changes. Free to play with. After you buy, the flood what-if is built for your own lot where its check passes there. The other tools here are for the sample block."
         />
         <Section id="playground">
           <SamplePlayground />

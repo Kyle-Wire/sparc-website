@@ -8,8 +8,8 @@ import { EMAIL_PRIMARY } from "@/lib/brand";
 export const runtime = "nodejs";
 
 const NOTIFY_TO = process.env.DEMO_NOTIFY_TO ?? EMAIL_PRIMARY;
-// Until you verify sparclabs.co in Resend, keep using the sandbox sender.
-const FROM = process.env.RESEND_FROM ?? "SPARC Labs <onboarding@resend.dev>";
+// sparclabs.co must be a verified sending domain in Resend for this default to send.
+const FROM = process.env.RESEND_FROM ?? "SPARC Labs <hello@sparclabs.co>";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const stripCtl = (s: string) => s.replace(/[\r\n\0]/g, "");

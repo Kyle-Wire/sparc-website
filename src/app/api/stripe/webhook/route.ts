@@ -5,7 +5,7 @@ import { decide } from "@/lib/payments/webhook";
 import { notifyDispute, notifyReportEvent } from "@/lib/payments/notify";
 import { retryPending } from "@/lib/email-outbox";
 import { supabaseOutbox } from "@/lib/email-outbox/supabase";
-import { opsAlert, outcomeNeedsPerson } from "@/lib/ops/alert";
+import { BAD_SIGNATURE_ALERT, opsAlert, outcomeNeedsPerson } from "@/lib/ops/alert";
 
 export const runtime = "nodejs";
 
@@ -25,7 +25,13 @@ export async function POST(req: NextRequest) {
   const raw = await req.text();
   const provider = paymentProvider();
   const event = provider.verifyAndParse(raw, req.headers);
-  if (!event) return NextResponse.json({ error: "invalid signature" }, { status: 400 });
+  if (!event) {
+    // A wrong STRIPE_WEBHOOK_SECRET fails every event, and Stripe only shows
+    // that in its Dashboard: say so once per 12 h. Nothing from the request
+    // goes into the alert or the log (it is unverified).
+    await badSignatureAlert();
+    return NextResponse.json({ error: "invalid signature" }, { status: 400 });
+  }
 
   const admin = createSupabaseAdminClient();
   const d = await decide(event, provider, async ({ provider: p, event: e }) => {
@@ -77,6 +83,16 @@ export async function POST(req: NextRequest) {
   // a webhook is a good moment to retry a few buyer emails whose time has come (W3); never fails the webhook
   await retryPending(supabaseOutbox(admin), 5).catch((e) => console.warn("[outbox] retry failed:", e));
   return NextResponse.json({ received: true, outcome: d.outcome }, { status: d.status });
+}
+
+async function badSignatureAlert(): Promise<void> {
+  let admin: ReturnType<typeof createSupabaseAdminClient> | null = null;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    admin = null; // the alert still goes, without the 12 h memory
+  }
+  await opsAlert(BAD_SIGNATURE_ALERT, { admin });
 }
 
 async function orderForPayment(admin: ReturnType<typeof createSupabaseAdminClient>, paymentId: string): Promise<string | null> {

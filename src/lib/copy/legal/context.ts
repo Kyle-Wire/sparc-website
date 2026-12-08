@@ -6,7 +6,7 @@ import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled } fr
 // Terms, the purchase agreement and the refund policy in the same deploy.
 
 /** Shown as "Last updated ..." on each legal page. Change it with the text. */
-export const LEGAL_UPDATED = "3 December 2026";
+export const LEGAL_UPDATED = "8 December 2026";
 
 /** Storm Ahead after the free year (Kyle, 25 November 2026). Also on /pricing and /storm-ahead. */
 export const STORM_AHEAD_YEAR = "$79";

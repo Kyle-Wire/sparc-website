@@ -9,7 +9,7 @@ import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/sup
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
 import { AGREE_STATEMENT, REPORT, RUSH, checkoutEnabled, formatPrice, lotSizesEnabled, mayOrder, rushEnabled, salesMode } from "@/lib/payments";
 import { capacity, openInvite, rushPlaceFree, waitingCount, type OpenInvite } from "@/lib/payments/capacity";
-import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
+import { DEADLINE_WARNING, WAITLIST_ERRORS, expectedWeeks, paceCap, waitNote, waitPhrase, INVITE_DAYS, type Capacity } from "@/lib/payments/waitlist";
 import { formatDay, promisedBy, todayEastern } from "@/lib/payments/turnaround";
 import { DeadlineField } from "@/components/commerce/DeadlineField";
 import { HouseFactsField } from "@/components/commerce/HouseFactsField";
@@ -104,7 +104,8 @@ export default async function BuyReportPage({ searchParams }: Props) {
   const joined = sp.joined ?? null;
   const wlError = sp.wl_error ? WAITLIST_ERRORS[sp.wl_error as keyof typeof WAITLIST_ERRORS] ?? WAITLIST_ERRORS.save : null;
   const nextPosition = waiting + 1;
-  const weeklyCap = cap?.cap ?? null;
+  // Paused (cap 0, migration 0028) reads as a full week, quoted at the usual pace.
+  const weeklyCap = paceCap(cap?.cap ?? null);
   // Join the list when this week is full, or during the invitation-only launch
   // for anyone not invited.
   const showWaitlist = !joined && (full || (inviteOnly && !allowed));

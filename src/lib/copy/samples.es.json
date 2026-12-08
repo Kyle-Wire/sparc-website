@@ -109,40 +109,9 @@
      "say": "El suelo aquí se mantiene quieto."
     }
    ],
-   "engines": [
-    {
-     "engine": "FloodSim",
-     "version": "72bc76b",
-     "run": "terreno de 2015, edificios de 2022, corrida del 23 de noviembre de 2026"
-    },
-    {
-     "engine": "HeatSim",
-     "version": "4e8cd38",
-     "run": "clima del 2025-07-01 al 2025-07-31; HeatSim 0.7.0, corrida del 23 de noviembre de 2026"
-    },
-    {
-     "engine": "WindSim Capa 1",
-     "version": "b9c1532",
-     "run": "tormentas del registro de la estación hasta 2020; WindSim b9c1532"
-    },
-    {
-     "engine": "Biblioteca de la casa WindSim LBM-LES",
-     "version": "b9c1532",
-     "run": "biblioteca de la casa, WindSim b9c1532"
-    },
-    {
-     "engine": "Sol sobre la cuadra de 1 m (NREL SPA)",
-     "version": "pvlib 0.16.1",
-     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
-    },
-    {
-     "engine": "Casa WindSim LBM-LES",
-     "version": "32c77ab",
-     "run": "Overture Maps 2026-11-18.0 buildings; USGS 3DEP 1 m DEM: USGS_1M_18_x48y443_PA_17County_D24.tif"
-    }
-   ],
+   "engines": [],
    "pdf": "/samples/sample-report-a.es.pdf",
-   "dir": "/samples/pages/2026-12-03"
+   "dir": "/samples/pages/2026-12-08"
   },
   {
    "id": "b-es",
@@ -229,28 +198,12 @@
     },
     {
      "kick": "04 · El suelo · Suelo",
-     "say": "El suelo aquí se mantiene quieto."
+     "say": "No se encontró movimiento, pero este lugar es difícil de medir."
     }
    ],
-   "engines": [
-    {
-     "engine": "FloodSim",
-     "version": "72bc76b",
-     "run": "terreno de 2015, edificios de 2022, corridas del 23 y el 24 de noviembre de 2026"
-    },
-    {
-     "engine": "HeatSim",
-     "version": "4e8cd38",
-     "run": "clima del 2025-07-01 al 2025-07-31; HeatSim 0.7.0, corrida del 23 de noviembre de 2026"
-    },
-    {
-     "engine": "WindSim Capa 1",
-     "version": "b9c1532",
-     "run": "tormentas del registro de la estación hasta 2024; WindSim b9c1532"
-    }
-   ],
+   "engines": [],
    "pdf": "/samples/sample-report-b.es.pdf",
-   "dir": "/samples/pages/2026-12-03"
+   "dir": "/samples/pages/2026-12-08"
   }
  ]
 }

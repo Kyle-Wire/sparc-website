@@ -163,29 +163,6 @@ export default function SampleReportPage() {
               </a>
             ))}
           </div>
-          <details className="sample-engines">
-            <summary>The engine versions behind {x.name}</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th>Engine</th>
-                  <th>Version</th>
-                  <th>Data and run</th>
-                </tr>
-              </thead>
-              <tbody>
-                {x.engines.map((e) => (
-                  <tr key={e.engine}>
-                    <td>{e.engine}</td>
-                    <td>
-                      <code>{e.version}</code>
-                    </td>
-                    <td>{e.run}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
           <div className="row" style={{ marginTop: 20 }}>
             <a href={x.pdf} className="btn" download>
               Download {x.name} as a PDF
@@ -218,7 +195,7 @@ export default function SampleReportPage() {
               <li>anything about the basement, or about the temperature indoors;</li>
               <li>a count of hot days;</li>
               <li>an expected loss, an insurance premium or a payback period;</li>
-              <li>that a result is validated, unless it was compared with a measurement of the same thing at that place.</li>
+              <li>that a result was checked against the real world, unless it was compared with a measurement of the same thing at that place.</li>
             </ul>
             <p>Surface temperature, air temperature and outdoor comfort are different things. Each has its own heading, and they are never averaged or swapped.</p>
           </div>

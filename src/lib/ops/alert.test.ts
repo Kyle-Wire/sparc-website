@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alertBody, opsAlert, outcomeNeedsPerson } from "./alert";
+import { BAD_SIGNATURE_ALERT, alertBody, opsAlert, outcomeNeedsPerson } from "./alert";
 
 const env = { RESEND_API_KEY: "re_x", OPS_ALERT_EMAIL: "ops@example.com", VERCEL_ENV: "production" };
 
@@ -50,6 +50,29 @@ test("an alert sends once per window, and still sends before migration 0022", as
     assert.equal(await opsAlert(a, old.d), true);
     const broken = { ...yes.d, fetchFn: (async () => { throw new Error("down"); }) as typeof fetch };
     assert.equal(await opsAlert(a, broken), false, "never throws");
+  } finally {
+    console.error = orig;
+  }
+});
+
+test("a bad webhook signature alerts under one fixed key, so the window holds repeats back", async () => {
+  assert.equal(BAD_SIGNATURE_ALERT.key, "webhook:bad-signature");
+  assert.match(BAD_SIGNATURE_ALERT.lines.join(" "), /STRIPE_WEBHOOK_SECRET/);
+  const orig = console.error;
+  console.error = () => {};
+  try {
+    const keys: unknown[] = [];
+    const sent: string[] = [];
+    let due = true;
+    const d = {
+      env,
+      admin: { rpc: async (_f: string, args: { p_key: string }) => { keys.push(args.p_key); const r = { data: due, error: null }; due = false; return r; } } as never,
+      fetchFn: (async (_u: unknown, init?: RequestInit) => { sent.push(String(init?.body)); return new Response("{}", { status: 200 }); }) as typeof fetch,
+    };
+    assert.equal(await opsAlert(BAD_SIGNATURE_ALERT, d), true);
+    assert.equal(await opsAlert(BAD_SIGNATURE_ALERT, d), false);
+    assert.deepEqual(keys, ["webhook:bad-signature", "webhook:bad-signature"]);
+    assert.equal(sent.length, 1);
   } finally {
     console.error = orig;
   }

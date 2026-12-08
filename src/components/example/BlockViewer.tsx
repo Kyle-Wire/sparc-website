@@ -79,10 +79,11 @@ const groundCls = (g: Ground["block"]) => (g.call === "sinking" ? (g.value < -10
 const IN_PER_MM = 1 / 25.4;
 
 /** The record as a chart: one dot per satellite pass, the fitted line, and the contrast place's slope. */
-function GroundChart({ g }: { g: Ground }) {
+function GroundChart({ g, contrast }: { g: Ground; contrast: boolean }) {
   const W = 560, H = 230, L = 52, R = 10, T = 12, B = 26;
   const t0 = Math.floor(g.series.t[0]), t1 = Math.ceil(g.series.t[g.series.t.length - 1]);
-  const lo = -190, hi = 30;
+  const lo = contrast ? -190 : -25.4, hi = contrast ? 30 : 25.4;
+  const ticks = contrast ? [-152.4, -101.6, -50.8, 0] : [-25.4, -12.7, 0, 12.7, 25.4];
   const X = (t: number) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
   const Y = (mm: number) => T + ((hi - mm) / (hi - lo)) * (H - T - B);
   const years: number[] = [];
@@ -91,18 +92,22 @@ function GroundChart({ g }: { g: Ground }) {
   const fall = g.contrast.published * (tB - tA);
   return (
     <svg className="bv-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The ground's height at the sample block on ${g.series.t.length} satellite passes since ${t0}: flat. A line shows how a place sinking like ${g.contrast.place} would fall.`}>
-      {[-152.4, -101.6, -50.8, 0].map((mm) => (
+      {ticks.map((mm) => (
         <g key={mm}>
           <line x1={L} x2={W - R} y1={Y(mm)} y2={Y(mm)} stroke={mm === 0 ? "var(--ink-2)" : "var(--hairline)"} strokeWidth={mm === 0 ? 1 : 0.75} />
-          <text x={L - 5} y={Y(mm) + 3.5} textAnchor="end" className="bv-ax">{mm === 0 ? "0" : `−${Math.round(Math.abs(mm * IN_PER_MM))} in`}</text>
+          <text x={L - 5} y={Y(mm) + 3.5} textAnchor="end" className="bv-ax">{mm === 0 ? "0" : `${mm > 0 ? "+" : "−"}${contrast ? Math.round(Math.abs(mm * IN_PER_MM)) : Math.abs(mm * IN_PER_MM).toFixed(1)} in`}</text>
         </g>
       ))}
       {years.map((y) => (
         <text key={y} x={X(y)} y={H - 8} textAnchor="middle" className="bv-ax">{y}</text>
       ))}
-      <line x1={X(tA)} y1={Y(0)} x2={X(tB)} y2={Y(Math.max(lo, fall))} stroke="#a8322a" strokeWidth={1.5} strokeDasharray="5 4" />
-<text x={X(tA + (tB - tA) * 0.5)} y={Y(fall * 0.5) + 24} textAnchor="end" className="bv-ax" style={{ fill: "#a8322a" }}>{g.contrast.place}, for contrast: {Math.abs(g.contrast.published * IN_PER_MM).toFixed(2)} in a year</text>
-      <text x={X(tA + (tB - tA) * 0.3)} y={Y(0) - 12} className="bv-ax" style={{ fill: "#1f5a44" }}>This block: flat</text>
+      {contrast && (
+        <>
+        <line x1={X(tA)} y1={Y(0)} x2={X(tB)} y2={Y(Math.max(lo, fall))} stroke="#a8322a" strokeWidth={1.5} strokeDasharray="5 4" />
+  <text x={X(tA + (tB - tA) * 0.5)} y={Y(fall * 0.5) + 24} textAnchor="end" className="bv-ax" style={{ fill: "#a8322a" }}>{g.contrast.place}, for contrast: {Math.abs(g.contrast.published * IN_PER_MM).toFixed(2)} in a year</text>
+        </>
+      )}
+      <text x={X(tA + (tB - tA) * 0.3)} y={Y(0) - (contrast ? 12 : 46)} className="bv-ax" style={{ fill: "#1f5a44" }}>This block: flat</text>
       {g.series.t.map((t, i) => (
         <circle key={i} cx={X(t)} cy={Y(Math.max(lo, Math.min(hi, g.series.mm[i])))} r={2} fill="#3f7f66" fillOpacity={0.8} />
       ))}
@@ -155,6 +160,7 @@ export function BlockViewer() {
   const [read, setRead] = useState<Readout | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [ground, setGround] = useState<Ground | null>(null);
+  const [contrast, setContrast] = useState(false);
   const groundRef = useRef<Ground | null>(null);
   const layerRef = useRef({ layer, k });
 
@@ -529,7 +535,8 @@ export function BlockViewer() {
             const p = t.v.clone().project(camera);
             t.d.style.left = ((p.x + 1) / 2) * W() + "px";
             t.d.style.top = ((1 - p.y) / 2) * Hh() + "px";
-            t.d.style.transform = `translate(-50%,-50%) rotate(${t.ang}deg)`;
+            // street names sit level, whichever way the street runs (Kyle, 8 Dec 2026)
+            t.d.style.transform = "translate(-50%,-50%)";
             t.d.style.display = show && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95 ? "" : "none";
           }
           needs = false;
@@ -684,14 +691,18 @@ export function BlockViewer() {
           </div>
         </div>
           {layer === "ground" && ground && (
-          <div className="bv-below">
+          <div className="bv-below" data-open={contrast ? "" : undefined}>
             <div className="bv-ground">
               <div className="bv-lt">The record, pass by pass</div>
-              <GroundChart g={ground} />
+              <GroundChart g={ground} contrast={contrast} />
               <div className="bv-note">
-                Each dot is one satellite pass: the block&apos;s height against the ground 500 m to 2 km away. The line through them is flat ({ground.series.rate.toFixed(2)} mm a year). The dashed line is how the dots would fall in a place that sinks.
+                Each dot is one satellite pass: the block&apos;s height against the ground 500 m to 2 km away. The line through them is flat ({ground.series.rate.toFixed(2)} mm a year).{contrast ? " The dashed line is how the dots would fall in a place that sinks." : ""}
               </div>
+              <button type="button" className="bv-more" aria-expanded={contrast} onClick={() => setContrast(!contrast)}>
+                {contrast ? "Hide the sinking example" : "See a place where the ground is sinking"}
+              </button>
             </div>
+            {contrast && (
             <figure className="bv-contrast">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={ground.contrast.image} alt={`Map of ground speed around ${ground.contrast.place}: red across the town, darkest near the centre.`} loading="lazy" width={474} height={548} />
@@ -699,6 +710,7 @@ export function BlockViewer() {
                 <b>A different place, for contrast: {ground.contrast.place}.</b> The same radar and the same method. Deeper red is sinking faster. We read about {Math.abs(ground.contrast.ours * IN_PER_MM).toFixed(2)} in ({Math.abs(ground.contrast.ours).toFixed(0)} mm) a year at the centre, and a GPS station there measured {Math.abs(ground.contrast.published).toFixed(1)} mm (Khan and others, 2022). This is not the sample block.
               </figcaption>
             </figure>
+            )}
           </div>
         )}
       </div>

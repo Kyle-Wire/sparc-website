@@ -68,6 +68,9 @@
 .bv-row[data-now] { grid-template-columns: 28px minmax(0, 1fr); }
 .bv-row[data-now] span { grid-column: 2; font-weight: 400; }
 .bv-chart { display: block; width: 100%; height: auto; }
+.bv-more { margin-top: 10px; min-height: 36px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); font: 600 13.5px/1.1 var(--font-sans); cursor: pointer; }
+.bv-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bv-below:not([data-open]) { grid-template-columns: minmax(0, 720px) !important; }
 .bv-below { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .bv-ground { border: 1px solid var(--hairline); border-radius: 8px; padding: 12px 14px; background: var(--bg); }
 .bv-ax { font: 500 10px/1 var(--font-mono); fill: var(--muted); }

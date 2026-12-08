@@ -248,7 +248,7 @@ export default function PrivacyPage() {
 
           <p style={{ fontSize: 13, color: "var(--muted)" }}>
             Written 18 November 2026 for the site as it runs today. {COMPANY} will change this page whenever
-            the site changes what it does with something you give it. Full terms are still to come.
+            the site changes what it does with something you give it.
           </p>
           <p style={{ fontSize: 13, color: "var(--muted)" }}>© {COPYRIGHT_YEAR} {COMPANY_LEGAL} · {OFFICE_FULL}</p>
         </article>

@@ -251,7 +251,7 @@ export default function FaqPage() {
         <p>
           An atlas: an interactive map of every storm and the heat that opens with a double-click, with no internet
           and no account. Seven print-ready maps and charts. The findings and flood depth grids as data files, for an
-          engineer. Reports ordered during the invitation launch also come on a walnut drive in a box, posted to you.{" "}
+          engineer.{" "}
           <Link href="/report/sample">See them in the sample</Link>.
         </p>
       ),

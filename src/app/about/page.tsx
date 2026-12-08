@@ -40,7 +40,7 @@ const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: str
   {
     name: "SPARC Labs Field Kit",
     tag: "the report · one house",
-    body: "All five of our models run on the house you're buying and its block, with maps, a 3D model of the block and a plain-words read of what they show.",
+    body: "Our flood, heat, ground movement and wind models run on the house you're buying and its block, with maps, a 3D model of the block and a plain-words read of what they show.",
     href: "/start",
     cta: "Get a report",
     col: "var(--crimson)",

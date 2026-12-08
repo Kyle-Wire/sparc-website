@@ -148,11 +148,6 @@ export default function SampleReportPage() {
             <strong>The data.</strong> The findings as CSV and JSON, and the flood depth grids as GeoTIFF, for an
             engineer or anyone with mapping software. Every source, date and engine version comes with them.
           </div>
-          <div className="pkg-item pkg-text">
-            <strong>In a box, during the invitation launch.</strong> Reports ordered by invitation also come on a walnut
-            drive in a box with a print of the block, posted to you. We ask for the address when the report is ready.
-            The download is yours either way.
-          </div>
         </div>
       </Section>
 

@@ -32,7 +32,7 @@ export const REMEMBERS = {
   title: "Every block has a past. Most people never get to read it.",
   lead:
     "It's all public. It's just scattered across agency websites that were never built for someone buying a house. " +
-    "We put it on one page, lowkey the way it always should have been.",
+    "We put it on one page, the way it always should have been.",
   items: [
     { q: "Is it in a FEMA flood zone?", src: "FEMA · National Flood Hazard Layer", hazard: "flood" },
     { q: "Have people nearby made flood insurance claims?", src: "FEMA · OpenFEMA claims, by census tract", hazard: "flood" },

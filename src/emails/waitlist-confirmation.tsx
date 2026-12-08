@@ -48,9 +48,8 @@ export default function WaitlistConfirmation({ email, ticket }: WaitlistConfirma
         <strong>{email}</strong>.
       </Text>
       <Text style={{ margin: "0 0 14px" }}>
-        If you asked for a flood and heat report: the models are not on the site yet, so a report is run by
-        hand. We will tell you what we can and cannot model for the place before anything is agreed, and we
-        will ask for the property&rsquo;s address by email if we go ahead.
+        A person answers within 2 working days. If you asked about a report for a place, we will tell you
+        what we can and cannot model there before anything is agreed.
       </Text>
       {ticket ? (
         <Text style={{ margin: "8px 0 14px", fontSize: 13, color: color.muted }}>

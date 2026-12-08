@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
@@ -14,7 +15,7 @@ type Form = {
 // way to sort the inbox, not a menu of products: a report is run by hand on
 // request and nothing here is on sale.
 const TOPICS: { value: string; label: string }[] = [
-  { value: "report", label: "A flood and heat report for a place" },
+  { value: "report", label: "A report for a place" },
   { value: "question", label: "A question about the site or the data" },
   { value: "research-press", label: "Research or press" },
   { value: "other", label: "Something else" },
@@ -64,10 +65,8 @@ function ContactForm() {
         </div>
         <h2 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", margin: "0 0 12px" }}>Thank you — we have it.</h2>
         <p style={{ color: "var(--ink-2)", fontSize: 14, lineHeight: 1.6, maxWidth: 480, margin: "0 auto" }}>
-          A person will read this and reply to <strong>{form.email}</strong>. To be
-          straight with you about where we are: there is no download to send you
-          yet. What we can do today is talk about your question and, if it fits,
-          run the work ourselves and hand you the results.
+          A person will read this and reply to <strong>{form.email}</strong> within
+          2 working days.
         </p>
         {ticket && (
           <div className="mono" style={{ marginTop: 18, fontSize: 11, color: "var(--muted)", letterSpacing: "0.1em" }}>
@@ -116,7 +115,7 @@ export default function ContactPage() {
       <PageHero
         kicker="contact · we read everything"
         title="Get in touch."
-        lead="Ask for a flood and heat report for a place, or ask anything else. The models are not on the site yet, so for now a report is run by hand. One person reads this inbox."
+        lead="Ask about a report, an order or anything else. One person reads this inbox and answers within 2 working days."
         accent="var(--amber)"
       />
 
@@ -134,7 +133,7 @@ export default function ContactPage() {
             </div>
 
             <div className="card dashed">
-              <div className="kicker">office · by appointment</div>
+              <div className="kicker">the company</div>
               <p style={{ fontSize: 13, color: "var(--ink-2)", margin: "8px 0 0", lineHeight: 1.55 }}>
                 <strong>{COMPANY}</strong><br />
                 {OFFICE_FULL}
@@ -147,24 +146,12 @@ export default function ContactPage() {
         </div>
       </Section>
 
-      {/* This section was headed "response times . honest" and published four
-          commitments: waitlist <= 5 days, support . pursue <= 48 hrs, support .
-          converge <= 24 hrs, support . transcend "Agreed per contract". There is
-          no support rota, there is nobody on call, and the three tier names were
-          retired on 29 Oct when the prices came down. /pricing simultaneously
-          said we "publish no response-time commitment", so the site contradicted
-          itself. Do not publish a response time until someone is accountable for
-          meeting it. */}
-      <Section sunken kicker="what to expect · plainly" title="No support commitment yet.">
+      <Section sunken kicker="what to expect · plainly" title="A person answers within 2 working days.">
         <div className="card" style={{ padding: 22, maxWidth: 760 }}>
           <p style={{ fontSize: 14, color: "var(--ink-2)", lineHeight: 1.65, margin: 0 }}>
-            We used to publish guaranteed response windows against subscription
-            tiers. There are no tiers and there is no support rota, so those
-            numbers were not commitments anybody could keep and they have been
-            withdrawn. In practice one person reads this inbox and usually replies
-            within a few business days. If you need a response time you can rely
-            on, it belongs in a written agreement for a specific piece of work,
-            and we will put it there.
+            One person reads this inbox. If you have an order with us, say so and
+            give the email you ordered with, and we will look at it first. Refunds
+            and corrections are set out in the <Link href="/refunds">refund policy</Link>.
           </p>
         </div>
       </Section>

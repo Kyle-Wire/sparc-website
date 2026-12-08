@@ -163,31 +163,6 @@ export default function SampleReportPage() {
               </a>
             ))}
           </div>
-          {x.engines.length > 0 && (
-          <details className="sample-engines">
-            <summary>The engine versions behind {x.name}</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th>Engine</th>
-                  <th>Version</th>
-                  <th>Data and run</th>
-                </tr>
-              </thead>
-              <tbody>
-                {x.engines.map((e) => (
-                  <tr key={e.engine}>
-                    <td>{e.engine}</td>
-                    <td>
-                      <code>{e.version}</code>
-                    </td>
-                    <td>{e.run}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-          )}
           <div className="row" style={{ marginTop: 20 }}>
             <a href={x.pdf} className="btn" download>
               Download {x.name} as a PDF

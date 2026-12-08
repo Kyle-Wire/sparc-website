@@ -3,7 +3,8 @@
 import * as React from "react";
 import { PX, SketchPad, runs } from "./SketchPad";
 import { DEFAULT_OPTIONS, compass, effects, fireZones, treeShadows, type Hazard, type Options, type Panel } from "@/lib/playground/effects";
-import { checkSketch, defaults, ready, samplePlan, type Item, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { checkSketch, defaults, ready, type Item, type Plan, type Pt, type Sketch } from "@/lib/playground/sketch";
+import { patchPlan } from "@/lib/playground/patch";
 import { Lot3D } from "./Lot3D";
 import {
   CHANGE,
@@ -16,6 +17,7 @@ import {
   atWalls,
   floodColour,
   floodRun,
+  ground,
   heatColour,
   petField,
   shadeAt,
@@ -29,19 +31,21 @@ import {
 import "./playground.css";
 
 /**
- * The public sample playground (Kyle, 1 Dec 2026): a made-up house anyone can
+ * The public sample playground (Kyle, 1 Dec 2026): since 8 Dec a real patch
+ * of our Philadelphia sample block (src/lib/playground/patch.ts: lidar ground,
+ * mapped buildings, FloodSim, HeatSim and WindSim runs) anyone can
  * put projects on, with wind, heat, fire and flood answering at once. Since
  * 2 Dec (Kyle: "we should see the flood map under a specific rainfall event
  * ... then we would place the pieces and it would emulate the change"), each
  * hazard is a map in the report's colours, worked out in the browser for this
- * made-up lot (src/lib/playground/fields.ts): a small flood model under an
+ * patch (src/lib/playground/fields.ts): a small flood model under an
  * Atlas 14 storm, feels-like heat from sun and shade, and the share of the open
  * wind. The notes under each map come from closed-form physics and published
  * guidance (src/lib/playground/effects.ts). The buyer's own house goes through
  * the full models after they buy.
  */
 
-const KEY = "sparc:sample-sketch:v1";
+const KEY = "sparc:sample-sketch:v2";
 const HAZARDS: { id: Hazard; name: string; colour: string }[] = [
   { id: "wind", name: "Wind", colour: "var(--wind)" },
   { id: "heat", name: "Heat", colour: "var(--heat)" },
@@ -49,28 +53,27 @@ const HAZARDS: { id: Hazard; name: string; colour: string }[] = [
   { id: "flood", name: "Flood", colour: "var(--flood)" },
 ];
 const LEGEND: Record<Hazard, string> = {
-  wind: "The share of the open wind left at each spot, in the report's classes: calmest close behind a house, fence, hedge or tree, and back to the full wind by about 15 heights behind a solid barrier and 30 behind one about half open.",
-  heat: "Feels-like temperature (PET) at the hour picked on a hot mid-July day, in the report's classes. Each spot takes the value in sun or in shade from HeatSim's run on our Philadelphia sample block on the hottest day of July 2025, and the shade is traced from the sun past the houses, trees and fences. PET is not the air temperature.",
-  fire: "On the ground: the dark band is the first 5 ft around the house, the lighter one 5 to 30 ft.",
-  flood: "A small flood model of this lot, run in your browser: NOAA's Philadelphia rain for the storm falls on the lot, runs over the ground and soaks in, and the roof drains to four downspouts. Water under 2 in is not drawn, as in the report. This made-up yard sends its water down the west side to a dip by the front corner of the house, on purpose: a common problem. Water also comes down the street from the rest of the block.",
+  wind: "The share of the open wind left at each spot, in the report's classes. The map as it is comes from WindSim's run of this neighborhood for the most common wind. These back yards are already sheltered by the rows of houses, so most projects change little here. What you add is a simple shelter rule on top: calmest close behind a fence, hedge or tree, fading by about 15 heights behind a solid barrier and 30 behind one about half open.",
+  heat: "Feels-like temperature (PET) at the hour picked on a hot mid-July day, in the report's classes. The map as it is comes from HeatSim's run of this block on the hottest day of July 2025. Where your project puts new shade, the spot takes HeatSim's value for shade at that hour. PET is not the air temperature.",
+  fire: "This is a city block where wildfire is not a likely hazard. The notes below show what each project would do to a house's fire exposure where it is.",
+  flood: "A small flood model of this patch, run in your browser on the real ground: NOAA's Philadelphia rain for the storm falls on the yards and streets, runs downhill over the lidar ground and soaks in a little. Roofs drain to the sewer, as they mostly do here. It is quicker and rougher than FloodSim: tap FloodSim's full run to compare. Pale blue is water under 2 in, which the report does not draw.",
 };
 const VERDICT: Record<Panel["verdict"], string> = { better: "better", worse: "worse", mixed: "mixed", none: "no change" };
 const TIER: Record<string, string> = {
-  M: "A small model of this made-up lot, run in your browser. Its tests check it against known answers; it shows how a project changes the map here, not what it will do at a real house.",
+  M: "A small model of this real patch, run in your browser on top of the full models' maps. It shows how a project changes the map here, not what it will do at your house.",
   A: "Arithmetic and geometry: the only error is in the sizes entered.",
   B: "Established field formulas and published guidance: shown with their ranges.",
 };
 
+/** The patch opens as it is, with nothing on it: the first thing to see is where the water stands. */
 function starter(): Sketch {
-  const tree: Item = { id: "tree01", kind: "shade_tree", pts: [[9, 24]], vals: {} };
-  const garden: Item = { id: "gdn001", kind: "rain_garden", pts: [[10, 7], [17, 7], [17, 11], [10, 11]], vals: {} };
-  return { kind: "sparc-sketch", version: 1, frame: { kind: "demo" }, items: [tree, garden] };
+  return { kind: "sparc-sketch", version: 1, frame: { kind: "demo" }, items: [] };
 }
 
 function load(): Sketch {
   try {
     const raw = localStorage.getItem(KEY);
-    const s = raw ? checkSketch(JSON.parse(raw), { w: 36, h: 40 }) : null;
+    const s = raw ? checkSketch(JSON.parse(raw), { w: 90, h: 80 }) : null;
     return s ?? starter();
   } catch {
     return starter();
@@ -109,8 +112,7 @@ function shelter(it: Item, windFrom: number): { d: string; o: number }[] {
   return out;
 }
 
-function FieldOverlay({ field }: { field: (string | null)[] }) {
-  const plan = React.useMemo(() => samplePlan(), []);
+function FieldOverlay({ field, plan }: { field: (string | null)[]; plan: Plan }) {
   const by = new Map<string, number[]>();
   field.forEach((c, k) => {
     if (!c) return;
@@ -127,9 +129,8 @@ function FieldOverlay({ field }: { field: (string | null)[] }) {
   );
 }
 
-function Overlay({ hazard, sketch, opts, field }: { hazard: Hazard; sketch: Sketch; opts: Options; field: (string | null)[] | null }) {
-  const plan = React.useMemo(() => samplePlan(), []);
-  if (field && hazard !== "fire") return <FieldOverlay field={field} />;
+function Overlay({ hazard, sketch, opts, field, plan }: { hazard: Hazard; sketch: Sketch; opts: Options; field: (string | null)[] | null; plan: Plan }) {
+  if (field && hazard !== "fire") return <FieldOverlay field={field} plan={plan} />;
   const drawn = sketch.items.filter((i) => ready(i) && i.pts.length);
   const clip = (g: React.ReactNode) => (
     <g pointerEvents="none" clipPath="url(#spg-clip)">
@@ -222,7 +223,7 @@ const SRC_MAP = {
 };
 
 /** Runs the flood model in a worker; the yard as it is and the yard with projects, per storm. */
-function useFlood(sketch: Sketch, storm: StormId) {
+function useFlood(plan: Plan, sketch: Sketch, storm: StormId) {
   const [runs, setRuns] = React.useState<Record<string, FloodResult>>({});
   const [latest, setLatest] = React.useState<{ key: string; r: FloodResult } | null>(null);
   const worker = React.useRef<Worker | null>(null);
@@ -253,7 +254,7 @@ function useFlood(sketch: Sketch, storm: StormId) {
         }
         if (worker.current) worker.current.postMessage({ tag, sketch: sk, storm });
         else {
-          const r = floodRun(samplePlan(), sk, storm);
+          const r = floodRun(plan, sk, storm);
           setRuns((m) => ({ ...m, [tag]: r }));
           if (tag === keyNow) setLatest({ key: tag, r });
         }
@@ -268,10 +269,11 @@ function useFlood(sketch: Sketch, storm: StormId) {
   return { base, now, busy: !runs[keyNow] || !base, same: keyNow === keyBase };
 }
 
-type Mode = "map" | "change";
+type Mode = "map" | "change" | "full";
+const HELD = "#3b7fb5";
 
 export function SamplePlayground() {
-  const plan = React.useMemo(() => samplePlan(), []);
+  const plan = React.useMemo(() => patchPlan(), []);
   const [sketch, setSketch] = React.useState<Sketch>(starter);
   const [hazard, setHazard] = React.useState<Hazard>("flood");
   const [opts, setOpts] = React.useState<Options>(DEFAULT_OPTIONS);
@@ -296,11 +298,12 @@ export function SamplePlayground() {
 
   const o = { ...opts, rainIn: Math.round(stormInches(storm) * 10) / 10 };
   const panels = effects(plan, sketch, o);
-  const flood = useFlood(sketch, storm);
+  const flood = useFlood(plan, sketch, storm);
   const heatNow = React.useMemo(() => petField(plan, sketch, hour), [plan, sketch, hour]);
   const heatBase = React.useMemo(() => petField(plan, EMPTY, hour), [plan, hour]);
-  const windNow = React.useMemo(() => windField(plan, sketch, opts.windFrom), [plan, sketch, opts.windFrom]);
-  const windBase = React.useMemo(() => windField(plan, EMPTY, opts.windFrom), [plan, opts.windFrom]);
+  const windFrom = plan.full?.windFrom ?? opts.windFrom;
+  const windNow = React.useMemo(() => windField(plan, sketch, windFrom), [plan, sketch, windFrom]);
+  const windBase = React.useMemo(() => windField(plan, EMPTY, windFrom), [plan, windFrom]);
   const shadeShare = (sk: Sketch) => {
     const sh = shadeAt(plan, sk, hour);
     const open = plan.lot.filter((k) => !Number.isNaN(heatNow[k]));
@@ -320,14 +323,25 @@ export function SamplePlayground() {
   let field: (string | null)[] | null = null;
   let legend: { title: string; items: [string, string][] } | null = null;
   const words = { flood: ["Drier", "Wetter"], heat: ["Cooler", "Hotter"], wind: ["Calmer", "Windier"] } as const;
-  if (hazard === "flood" && flood.now) {
+  let water: Float32Array | null = null;
+  const stormK = STORMS.findIndex((x) => x.id === storm);
+  if (hazard === "flood" && mode === "full" && plan.full) {
+    // FloodSim's own run of the whole neighbourhood, cut to this patch: as it is, no projects
+    water = Float32Array.from(plan.full.flood[stormK], (cm) => cm / 100);
+    field = Array.from(water, (d) => floodColour(d));
+    legend = { title: `FloodSim's full run, ${STORMS[stormK].name}`, items: FLOOD_CLASSES.colours.map((c, i) => [c, FLOOD_CLASSES.labels[i]]) };
+  } else if (hazard === "flood" && flood.now) {
     const now = flood.now.peak,
       base = flood.base?.peak;
     if (mode === "change" && base) {
+      // a project that holds water by design (a garden's bowl, a swale, a drain's trench) is marked as holding, not as wetter
+      const dig = ground(plan, sketch);
+      const holds = (k: number) => dig(((k % plan.w) + 0.5) * plan.cell, (Math.floor(k / plan.w) + 0.5) * plan.cell) < -0.01;
       // drier or wetter: shallower or deeper by 1.5 cm, or standing at least 5 minutes less or more
       const wn = flood.now.wetSec,
         wb = flood.base!.wetSec;
       field = Array.from(now, (x, k) => {
+        if (holds(k)) return x >= 0.02 ? HELD : null;
         if (Math.max(x, base[k]) < 0.05) return null;
         const d = x - base[k],
           dw = wn[k] - wb[k];
@@ -335,15 +349,16 @@ export function SamplePlayground() {
         if (d >= 0.015 || dw >= 300) return CHANGE.wetter;
         return null;
       });
-      legend = { title: "Change from the yard as it is", items: [[CHANGE.drier, words.flood[0]], [CHANGE.wetter, words.flood[1]]] };
+      legend = { title: "Change from the yards as they are", items: [[CHANGE.drier, words.flood[0]], [CHANGE.wetter, words.flood[1]], [HELD, "Held in your project"]] };
     } else {
+      water = now;
       field = Array.from(now, (d) => floodColour(d));
-      legend = { title: `Deepest water, ${STORMS.find((x) => x.id === storm)!.name}`, items: FLOOD_CLASSES.colours.map((c, i) => [c, FLOOD_CLASSES.labels[i]]) };
+      legend = { title: `Deepest water, ${STORMS.find((x) => x.id === storm)!.name}`, items: [["#e6f1f4", "under 2 in"], ...FLOOD_CLASSES.colours.map((c, i): [string, string] => [c, FLOOD_CLASSES.labels[i]])] };
     }
   } else if (hazard === "heat") {
     if (mode === "change") {
       field = diff(heatNow, heatBase, 1, "lower");
-      legend = { title: "Change from the yard as it is", items: [[CHANGE.drier, words.heat[0]], [CHANGE.wetter, words.heat[1]]] };
+      legend = { title: "Change from the yards as they are", items: [[CHANGE.drier, words.heat[0]], [CHANGE.wetter, words.heat[1]]] };
     } else {
       field = Array.from(heatNow, (p) => (Number.isNaN(p) ? null : heatColour(p)));
       legend = { title: `Feels like (PET), ${hourName(hour)}`, items: HEAT_CLASSES.colours.map((c, i) => [c, HEAT_CLASSES.labels[i]]) };
@@ -351,10 +366,10 @@ export function SamplePlayground() {
   } else if (hazard === "wind") {
     if (mode === "change") {
       field = diff(windNow, windBase, 0.05, "lower");
-      legend = { title: "Change from the yard as it is", items: [[CHANGE.drier, words.wind[0]], [CHANGE.wetter, words.wind[1]]] };
+      legend = { title: "Change from the yards as they are", items: [[CHANGE.drier, words.wind[0]], [CHANGE.wetter, words.wind[1]]] };
     } else {
       field = Array.from(windNow, (r) => (Number.isNaN(r) ? null : windColour(r)));
-      legend = { title: `Share of the open wind, from the ${compass(opts.windFrom)}`, items: WIND_CLASSES.colours.map((c, i) => [c, WIND_CLASSES.labels[i]]) };
+      legend = { title: `Share of the open wind, from the ${compass(windFrom)}`, items: WIND_CLASSES.colours.map((c, i) => [c, WIND_CLASSES.labels[i]]) };
     }
   }
 
@@ -366,21 +381,21 @@ export function SamplePlayground() {
         n = flood.now;
       const st = STORMS.find((x) => x.id === storm)!;
       const rain = `${stormInches(storm).toFixed(1)} in of rain in an hour`;
-      if (!b || !n) return { head: `Running the ${st.name} (${rain}) over the lot…` };
+      if (!b || !n) return { head: `Running the ${st.name} (${rain}) over the yards…` };
       const wallFt = Math.round(b.wallLen / 0.3048);
-      const asIs = `In a ${st.name} (${rain}), water stands up to ${inches(b.wall)} in deep against the house${wallFt ? `, along ${wallFt} ft of wall` : ""}. Half an hour after the rain stops, ${inches(b.wallEnd)} in is still there.`;
-      if (!projects || flood.same) return { head: asIs, big: `${inches(b.wall)} in`, label: "deepest water against the house", verdict: "none" };
+      const asIs = `In a ${st.name} (${rain}), water stands up to ${inches(b.wall)} in deep against the back walls${wallFt ? `, along ${wallFt} ft of wall` : ""}. Half an hour after the rain stops, ${inches(b.wallEnd)} in is still there.`;
+      if (!projects || flood.same) return { head: asIs, big: `${inches(b.wall)} in`, label: "deepest water against the back walls", verdict: "none" };
       const better = n.wall < b.wall - 0.25 * IN || n.wallEnd < b.wallEnd - 0.25 * IN;
       const worse = n.wall > b.wall + 0.25 * IN || n.wallEnd > b.wallEnd + 0.25 * IN;
       return {
         head:
           better || worse
-            ? `With your projects, water stands up to ${inches(n.wall)} in deep against the house, and ${n.wallEnd < 0.25 * IN ? "none is left" : `${inches(n.wallEnd)} in is left`} half an hour after the rain (as it is: ${inches(b.wall)} in, then ${inches(b.wallEnd)} in).`
-            : `Your projects don't change the water against the house in this storm: up to ${inches(n.wall)} in, with ${inches(n.wallEnd)} in left half an hour after the rain.`,
+            ? `With your projects, water stands up to ${inches(n.wall)} in deep against the back walls, and ${n.wallEnd < 0.25 * IN ? "none is left" : `${inches(n.wallEnd)} in is left`} half an hour after the rain (as it is: ${inches(b.wall)} in, then ${inches(b.wallEnd)} in).`
+            : `Your projects don't change the water against the back walls in this storm: up to ${inches(n.wall)} in, with ${inches(n.wallEnd)} in left half an hour after the rain.`,
         big: `${inches(n.wall)} in`,
-        label: "deepest water against the house",
+        label: "deepest water against the back walls",
         verdict: better && !worse ? "better" : worse && !better ? "worse" : better && worse ? "mixed" : "none",
-        compare: ["Against the house, deepest / after ½ hour", `${inches(b.wall)} / ${inches(b.wallEnd)} in`, `${inches(n.wall)} / ${inches(n.wallEnd)} in`],
+        compare: ["Against the back walls, deepest / after ½ hour", `${inches(b.wall)} / ${inches(b.wallEnd)} in`, `${inches(n.wall)} / ${inches(n.wallEnd)} in`],
       };
     }
     if (h === "heat") {
@@ -402,8 +417,8 @@ export function SamplePlayground() {
     if (h === "wind") {
       const b = atWalls(plan, windBase),
         n = atWalls(plan, windNow);
-      const from = compass(opts.windFrom);
-      const asIs = `Against the house, a wind from the ${from} blows at ${Math.round(b * 100)}% of the open wind on average.`;
+      const from = compass(windFrom);
+      const asIs = `Around the yards' walls, a wind from the ${from} blows at ${Math.round(b * 100)}% of the open wind on average.`;
       if (!projects) return { head: asIs, big: `${Math.round(b * 100)}%`, label: "of the open wind at the walls", verdict: "none" };
       const d = n - b;
       return {
@@ -422,7 +437,15 @@ export function SamplePlayground() {
   const shown = (h: Hazard): Panel & { compare?: [string, string, string] } => {
     const base = panels[h];
     if (h === "fire") return base;
-    const m = model(h);
+    const m =
+      h === "flood" && mode === "full" && plan.full
+        ? {
+            head: `This is FloodSim's own run of the whole neighborhood in the ${STORMS[stormK].name}, cut to this patch, as the yards are. Your projects are not in it. The quick model on the other two maps is rougher: in the 100-year storm it lands within one depth class of this run on 92% of the yard.`,
+            big: undefined,
+            compare: undefined,
+            verdict: "none" as const,
+          }
+        : model(h);
     const sources = h === "flood" ? [SRC_MAP.atlas, SRC_MAP.floodsim, ...base.sources] : h === "heat" ? [SRC_MAP.heat, ...base.sources] : base.sources;
     return { ...base, ...m, notes: base.notes, tiers: ["M", ...base.tiers.filter((t) => t !== "M")], sources };
   };
@@ -455,7 +478,7 @@ export function SamplePlayground() {
           ))}
         </div>
       )}
-      {hazard === "wind" && (
+      {hazard === "wind" && !plan.full && (
         <div className="spg-chips" role="group" aria-label="Where the wind comes from">
           <span>Wind from:</span>
           {WINDS.map((d) => (
@@ -468,12 +491,17 @@ export function SamplePlayground() {
       {hazard !== "fire" && (
         <div className="spg-mode" role="group" aria-label="What the map shows">
           <span>Map:</span>
-          <button type="button" aria-pressed={mode === "map"} onClick={() => setMode("map")}>
+          <button type="button" aria-pressed={mode === "map" || (mode === "full" && hazard !== "flood")} onClick={() => setMode("map")}>
             {hazard === "flood" ? "Water depth" : hazard === "heat" ? "Feels like" : "Wind"}
           </button>
           <button type="button" aria-pressed={mode === "change"} onClick={() => setMode("change")}>
             Change from your projects
           </button>
+          {hazard === "flood" && plan.full && (
+            <button type="button" aria-pressed={mode === "full"} onClick={() => setMode("full")}>
+              FloodSim&apos;s full run
+            </button>
+          )}
         </div>
       )}
       <p className="spg-head">{p.head}</p>
@@ -557,7 +585,7 @@ export function SamplePlayground() {
         plan={plan}
         sketch={sketch}
         onChange={change}
-        overlay={layer ? <Overlay hazard={hazard} sketch={sketch} opts={opts} field={field} /> : null}
+        overlay={layer ? <Overlay hazard={hazard} sketch={sketch} opts={opts} field={field} plan={plan} /> : null}
         side
         aside={tilesEl}
         notice
@@ -576,12 +604,13 @@ export function SamplePlayground() {
             layer={layer}
             onLayer={setLayer}
             field={field}
+            water={layer ? water : null}
             legend={legend}
             busy={busy}
           />
         )}
         under={detail}
-        planNote="A made-up house on a 79 by 105 ft lot, with Philadelphia's sun and rain. Pick a project, then tap the ground to put it on the lot. Drag sideways to turn the view. Tap a hazard to see its map."
+        planNote="Real back yards on our Philadelphia sample block: lidar ground, mapped buildings, 295 by 262 ft. Pick a project, then tap the ground to place it. Drag sideways to turn the view. Tap a hazard to see its map."
       />
       <div className="spg-foot">
         <button type="button" className="btn btn-sm" onClick={() => change(starter())}>
@@ -591,9 +620,9 @@ export function SamplePlayground() {
           Clear the lot
         </button>
         <p className="sk-small">
-          A sketch on a made-up house, worked out in your browser: a small flood model, sun and shade, and wind shelter, drawn in the report&apos;s colors. It shows
-          how a project changes things here, not what it will do at any real house, and it is not a design. On your own house, after you buy, the full models run
-          with your projects in them.
+          Real ground and buildings from a patch of our Philadelphia sample block, with the full models&apos; maps as the starting point. What your projects change is
+          worked out in your browser by a small flood model, sun and shade, and a wind shelter rule. It shows how a project changes things here, not what it will
+          do at your house, and it is not a design. On your own house, after you buy, the full models run with your projects in them.
         </p>
       </div>
     </div>

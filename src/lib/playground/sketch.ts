@@ -84,6 +84,31 @@ export interface Plan {
   /** Latitude, for the sun's path (the sample house is in Philadelphia). */
   lat?: number;
   frame: Frame;
+  /**
+   * A real patch of ground (the What If page's sample): height of the ground in
+   * each cell, metres above the patch's lowest cell, from the lidar survey.
+   */
+  z?: number[];
+  /** Building height above the ground in each cell, metres (0: open ground). With `z`. */
+  tall?: number[];
+  /** Street and sidewalk cells. With `z`. */
+  street?: number[];
+  /** Share of each mapped roof's rain that lands on the ground (the rest goes to the sewer by downspout). With `z`. */
+  roofToGround?: number;
+  /** The full models' own results on the patch, to draw as the patch is and to check the page's quick models against. */
+  full?: {
+    /** FloodSim's peak depth, cm, per cell, for the 10-, 100- and 500-year 1-hour storms. */
+    flood: number[][];
+    /** HeatSim's PET, °C per cell, at 11:00, 15:00 and 19:00 (255: none). */
+    pet: number[][];
+    /** WindSim's class per cell (0-4 in the report's wind classes, 255: none), and where that wind came from. */
+    wind: number[];
+    windFrom: number;
+  };
+  /** Building outlines for drawing: plan metres, height, and the ground under the lowest corner. With `z`. */
+  blds?: { r: Pt[]; ht: number; z0: number }[];
+  /** The ground's picture (relief and tree canopy), a URL. With `z`. */
+  baseImg?: string;
   /** A word for the bottom edge, when known ("Street"). */
   bottom?: string;
   top?: string;
@@ -260,6 +285,10 @@ const S = {
   epaSwale: {
     text: "US EPA, Stormwater best management practice: grassed swales",
     url: "https://www.epa.gov/system/files/documents/2021-11/bmp-grassed-swales.pdf",
+  },
+  fema511: {
+    text: "FEMA 511, Reducing Damage from Localized Flooding, chapter 10: barriers and yard improvements",
+    url: "https://www.fema.gov/pdf/fima/FEMA511-11-Chapter10.pdf",
   },
   floodsim: {
     text: "FloodSim's rain garden defaults and our what-if study's French drain",
@@ -586,6 +615,46 @@ export const KINDS: Kind[] = [
     sources: [S.irc],
   },
   {
+    id: "berm",
+    name: "Low wall or berm",
+    how: "Tap along where it runs, then Done.",
+    shape: "line",
+    colour: "#8c6d4f",
+    fields: [
+      {
+        key: "height",
+        label: "Height",
+        show: "in",
+        def: 0.3048,
+        min: 0.1016,
+        max: 0.9144,
+        help: "A low garden wall or a packed-earth ridge that water has to go around. What it turns away goes somewhere else, and the rain that falls behind it needs a way out.",
+        from: "Our pick: 1 ft. FEMA 511: local floodwalls and levees are generally kept under 6 ft",
+      },
+    ],
+    sources: [S.fema511],
+  },
+  {
+    id: "shade_sail",
+    name: "Shade sail or pergola",
+    how: "Tap the corners of the cover, then Done.",
+    shape: "area",
+    colour: "#b98a3c",
+    fields: [
+      {
+        key: "height",
+        label: "Height of the cover",
+        show: "ft",
+        def: 2.7432,
+        min: 2.1336,
+        max: 4.2672,
+        help: "How high the cloth or slats sit above the ground.",
+        from: "Our pick: 9 ft",
+      },
+    ],
+    sources: [],
+  },
+  {
     id: "backwater_valve",
     name: "Backwater valve",
     how: "Nothing to draw: it goes on the sewer line inside.",
@@ -661,6 +730,10 @@ export function describe(item: Item, plan: Plan | null): string {
       return `${Math.round(area(item.pts) / SQFT)} sq ft of hard surface that sheds rain like a roof`;
     case "swale":
       return `${Math.round(length(item.pts) / M_PER_FT)} ft long, ${f("depth")} deep, ${f("bottomW")} wide at the bottom`;
+    case "berm":
+      return `${Math.round(length(item.pts) / M_PER_FT)} ft long, ${f("height")} high`;
+    case "shade_sail":
+      return `${Math.round(area(item.pts) / SQFT)} sq ft of cover, ${f("height")} up`;
     case "regrade":
       return `The ground falls ${f("fall")} over the first 10 ft from every wall`;
     case "cool_roof": {
@@ -717,9 +790,11 @@ export function checks(item: Item, plan: Plan | null): string[] {
   const cells = pts.map((p) => cellAt(plan, p));
   const out: string[] = [];
   const off = cells.filter((c) => c < 0 || (!lot.has(c) && !house.has(c))).length;
-  if (off === cells.length) out.push("It's off your lot, so the models will leave it out.");
+  if (plan.z) {
+    if (off > 0) out.push("Part of it is on the street or sidewalk, which is the city's ground. It is still worked out here, so you can see what a street tree or a curb garden would do.");
+  } else if (off === cells.length) out.push("It's off your lot, so the models will leave it out.");
   else if (off > 0) out.push("Part of it is off your lot. The models take only the part on your lot.");
-  if (!["windbreak", "building"].includes(item.kind) && cells.some((c) => house.has(c))) out.push("Part of it is under the house. Move it into the yard.");
+  if (!["windbreak", "building", "berm"].includes(item.kind) && cells.some((c) => house.has(c))) out.push("Part of it is under the house. Move it into the yard.");
   if (item.kind === "swale" && item.pts.length > 1 && Math.min(...pts.map((p) => toHouse(plan, p))) < 3.05)
     out.push("Guidance is to keep a swale at least 10 ft from the foundation.");
   if (item.kind === "rain_garden" && item.pts.length > 2) {
@@ -979,6 +1054,15 @@ export function toModels(sketch: Sketch): ModelInputs {
       out.other.push({ id: it.id, kind: it.kind, vals: v, note: "storage only: counted against the roof's runoff, not placed in the flood grid" });
     } else if (it.kind === "clear_zone") {
       out.other.push({ id: it.id, kind: it.kind, vals: v, note: "fire: no fuel within 5 ft of the walls" });
+    } else if (it.kind === "berm") {
+      out.flood.push({
+        type: "Feature",
+        id: it.id,
+        properties: { type: "barrier", name: "Low wall or berm", height: v.height },
+        geometry: { type: "LineString", coordinates: ring(it.pts) },
+      });
+    } else if (it.kind === "shade_sail") {
+      out.other.push({ id: it.id, kind: it.kind, vals: v, note: "heat: an opaque cover at this height; shade only" });
     } else {
       out.other.push({
         id: it.id,

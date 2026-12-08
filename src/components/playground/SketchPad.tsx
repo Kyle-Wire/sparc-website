@@ -189,8 +189,8 @@ function ItemCard({
  */
 /** The project picker, grouped the way a homeowner thinks about them. */
 const TOOL_GROUPS: { name: string; ids: string[] }[] = [
-  { name: "Water", ids: ["rain_garden", "french_drain", "rain_barrel", "swale", "backwater_valve"] },
-  { name: "Trees and shelter", ids: ["shade_tree", "windbreak"] },
+  { name: "Water", ids: ["rain_garden", "french_drain", "rain_barrel", "swale", "berm", "backwater_valve"] },
+  { name: "Shade and shelter", ids: ["shade_tree", "shade_sail", "windbreak"] },
   { name: "Build and grade", ids: ["building", "paving", "regrade", "cool_roof"] },
   { name: "Fire", ids: ["clear_zone"] },
 ];

@@ -78,44 +78,6 @@ const GROUND_KEY = [
 const groundCls = (g: Ground["block"]) => (g.call === "sinking" ? (g.value < -10 ? 0 : 1) : g.call === "rising" ? (g.value > 10 ? 4 : 3) : 2);
 const IN_PER_MM = 1 / 25.4;
 
-/** The record as a chart: one dot per satellite pass, the fitted line, and the contrast place's slope. */
-function GroundChart({ g, contrast }: { g: Ground; contrast: boolean }) {
-  const W = 560, H = 230, L = 52, R = 10, T = 12, B = 26;
-  const t0 = Math.floor(g.series.t[0]), t1 = Math.ceil(g.series.t[g.series.t.length - 1]);
-  const lo = contrast ? -190 : -25.4, hi = contrast ? 30 : 25.4;
-  const ticks = contrast ? [-152.4, -101.6, -50.8, 0] : [-25.4, -12.7, 0, 12.7, 25.4];
-  const X = (t: number) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
-  const Y = (mm: number) => T + ((hi - mm) / (hi - lo)) * (H - T - B);
-  const years: number[] = [];
-  for (let y = t0 + 1; y < t1; y += 2) years.push(y);
-  const tA = g.series.t[0], tB = g.series.t[g.series.t.length - 1];
-  const fall = g.contrast.published * (tB - tA);
-  return (
-    <svg className="bv-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The ground's height at the sample block on ${g.series.t.length} satellite passes since ${t0}: flat. A line shows how a place sinking like ${g.contrast.place} would fall.`}>
-      {ticks.map((mm) => (
-        <g key={mm}>
-          <line x1={L} x2={W - R} y1={Y(mm)} y2={Y(mm)} stroke={mm === 0 ? "var(--ink-2)" : "var(--hairline)"} strokeWidth={mm === 0 ? 1 : 0.75} />
-          <text x={L - 5} y={Y(mm) + 3.5} textAnchor="end" className="bv-ax">{mm === 0 ? "0" : `${mm > 0 ? "+" : "−"}${contrast ? Math.round(Math.abs(mm * IN_PER_MM)) : Math.abs(mm * IN_PER_MM).toFixed(1)} in`}</text>
-        </g>
-      ))}
-      {years.map((y) => (
-        <text key={y} x={X(y)} y={H - 8} textAnchor="middle" className="bv-ax">{y}</text>
-      ))}
-      {contrast && (
-        <>
-        <line x1={X(tA)} y1={Y(0)} x2={X(tB)} y2={Y(Math.max(lo, fall))} stroke="#a8322a" strokeWidth={1.5} strokeDasharray="5 4" />
-  <text x={X(tA + (tB - tA) * 0.5)} y={Y(fall * 0.5) + 24} textAnchor="end" className="bv-ax" style={{ fill: "#a8322a" }}>{g.contrast.place}, for contrast: {Math.abs(g.contrast.published * IN_PER_MM).toFixed(2)} in a year</text>
-        </>
-      )}
-      <text x={X(tA + (tB - tA) * 0.3)} y={Y(0) - (contrast ? 12 : 46)} className="bv-ax" style={{ fill: "#1f5a44" }}>This block: flat</text>
-      {g.series.t.map((t, i) => (
-        <circle key={i} cx={X(t)} cy={Y(Math.max(lo, Math.min(hi, g.series.mm[i])))} r={2} fill="#3f7f66" fillOpacity={0.8} />
-      ))}
-      <line x1={X(tA)} x2={X(tB)} y1={Y(-g.series.rate * (tB - tA) / 2)} y2={Y(g.series.rate * (tB - tA) / 2)} stroke="#1f5a44" strokeWidth={2} />
-    </svg>
-  );
-}
-
 async function grey(url: string, n: number): Promise<Uint8Array> {
   const blob = await (await fetch(url)).blob();
   let bmp: ImageBitmap;
@@ -691,17 +653,10 @@ export function BlockViewer() {
           </div>
         </div>
           {layer === "ground" && ground && (
-          <div className="bv-below" data-open={contrast ? "" : undefined}>
-            <div className="bv-ground">
-              <div className="bv-lt">The record, pass by pass</div>
-              <GroundChart g={ground} contrast={contrast} />
-              <div className="bv-note">
-                Each dot is one satellite pass: the block&apos;s height against the ground 500 m to 2 km away. The line through them is flat ({ground.series.rate.toFixed(2)} mm a year).{contrast ? " The dashed line is how the dots would fall in a place that sinks." : ""}
-              </div>
-              <button type="button" className="bv-more" aria-expanded={contrast} onClick={() => setContrast(!contrast)}>
-                {contrast ? "Hide the sinking example" : "See a place where the ground is sinking"}
-              </button>
-            </div>
+          <div className="bv-below">
+            <button type="button" className="bv-more" aria-expanded={contrast} onClick={() => setContrast(!contrast)}>
+              {contrast ? "Hide the sinking example" : "See a place where the ground is sinking"}
+            </button>
             {contrast && (
             <figure className="bv-contrast">
               {/* eslint-disable-next-line @next/next/no-img-element */}

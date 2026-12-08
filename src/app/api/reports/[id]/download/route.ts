@@ -3,6 +3,8 @@ import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/sup
 import { packagePath, packageDownloadName } from "@/lib/payments/package";
 import { parseVersion, versionPath } from "@/lib/payments/versions";
 import { spanishPath } from "@/lib/payments/order-input";
+import { downloadFailedAlert, downloadFailedPage } from "@/lib/payments/download-failed";
+import { opsAlert } from "@/lib/ops/alert";
 
 export const runtime = "nodejs";
 
@@ -52,7 +54,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if ((wantsPackage || version || wantsSpanish) && error) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (error || !data?.signedUrl) {
     console.error("[reports/download] sign failed:", error);
-    return NextResponse.json({ error: "could not open the file, please try again" }, { status: 502 });
+    // A paying buyer followed a link here: a page they can read, and an ops alert.
+    await opsAlert(downloadFailedAlert(order.id, name, error?.message), { admin });
+    return new NextResponse(downloadFailedPage(), { status: 502, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
   return NextResponse.redirect(data.signedUrl, { status: 303 });
 }

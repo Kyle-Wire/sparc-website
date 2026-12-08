@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import type { Board } from "@/lib/funnel/load";
 import { PRICE_BANDS, CHANGED } from "@/lib/survey/answers";
+import { REPORT } from "@/lib/payments/catalog";
 import "./hq.css";
 
 // Kyle's numbers board at /hq: how many people come, how far they get, and
@@ -136,7 +137,7 @@ export function Dashboard({ board }: { board: Board }) {
         </ol>
         <p>
           Blue steps are counted on the site; black steps come from the order records. Orders placed in this window;
-          a report is paid when it is delivered, so the last step lags by up to ten working days.
+          a report is paid when it is delivered, so the last step lags by up to {REPORT.deliveryDays} working days.
           {s.side.cancelled || s.side.cannotModel ? ` Also: ${s.side.cancelled} canceled, ${s.side.cannotModel} we could not model.` : ""}
           {s.side.testOrders ? ` ${s.side.testOrders} test-mode order${s.side.testOrders === 1 ? "" : "s"} left out.` : ""}
         </p>

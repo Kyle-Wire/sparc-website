@@ -57,7 +57,7 @@
 
 import crypto from "node:crypto";
 import type { ChargeRequest, ChargeResult, CheckoutRequest, PaidPayment, PayLinkRequest, PaymentEvent, PaymentProvider } from "./provider";
-import { REPORT, RUSH, formatPrice, lotBand, lotPriceVar, type LotBand } from "./catalog";
+import { REPORT, RUSH, formatPrice, isTestKey, lotBand, lotPriceVar, type LotBand } from "./catalog";
 
 const API = "https://api.stripe.com";
 export const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -83,8 +83,9 @@ export function apiBase(env: StripeEnv): string {
   return API;
 }
 
-/** Test keys start sk_test_ or rk_test_. */
-export const isTestKey = (key: string | undefined) => Boolean(key && /^(sk|rk)_test_/.test(key));
+// Test keys start sk_test_ or rk_test_. Defined in catalog.ts (which this
+// file imports, so it cannot import this one) because salesMode() reads it.
+export { isTestKey };
 
 /** Stripe's form encoding: nested keys as a[b][0]=c. */
 export function formEncode(obj: Record<string, unknown>, prefix = ""): string[] {

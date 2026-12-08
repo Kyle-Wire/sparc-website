@@ -6,7 +6,7 @@
  *   export RESEND_API_KEY=...                     # invite emails the person
  *
  *   npx tsx scripts/waitlist.ts                   # this week, the cap and the queue
- *   npx tsx scripts/waitlist.ts cap <n|none>      # change the weekly cap (no deploy needed)
+ *   npx tsx scripts/waitlist.ts cap <n|none>      # change the weekly cap (no deploy needed); 0 pauses orders (migration 0028)
  *   npx tsx scripts/waitlist.ts invite --next [n] # invite the next n people in the order they joined (default 1)
  *   npx tsx scripts/waitlist.ts invite <id>       # invite one person out of turn (say why in the time log)
  *   npx tsx scripts/waitlist.ts remove <id>       # take someone off at their request; deletes the address
@@ -135,7 +135,7 @@ async function main() {
     console.log(
       c.cap === null
         ? "Weekly cap: none."
-        : `Weekly cap: ${c.cap}. Last 7 days: ${c.orders} ordered, ${c.held} held for invites, ${c.open} open.`,
+        : `Weekly cap: ${c.cap === 0 ? "0 (orders paused)" : c.cap}. Last 7 days: ${c.orders} ordered, ${c.held} held for invites, ${c.open} open.`,
     );
     for (const w of (inv ?? []) as Entry[]) {
       console.log(`  invited  ${w.id.slice(0, 8)}  ${w.name} <${w.email}>  ${w.address}  held until ${day(w.invite_expires_at!)}${w.order_id ? "  (order started, no card yet)" : ""}`);
@@ -155,13 +155,16 @@ async function main() {
   if (cmd === "cap" && args[0]) {
     const v = args[0].toLowerCase();
     const cap = v === "none" || v === "off" ? null : Number(v);
-    if (cap !== null && !(Number.isInteger(cap) && cap > 0)) {
-      console.error("The cap is a whole number above 0, or none.");
+    if (cap !== null && !(Number.isInteger(cap) && cap >= 0)) {
+      console.error("The cap is a whole number (0 pauses orders), or none.");
       quit(2);
     }
     const { error } = await db.from("order_settings").upsert({ id: true, weekly_cap: cap, updated_at: new Date().toISOString() });
-    if (error) throw error;
-    console.log(cap === null ? "Weekly cap removed. Anyone allowed to order can order." : `Weekly cap set to ${cap} orders in any seven days. The site uses it from the next page view.`);
+    if (error) {
+      if (cap === 0) console.error("The database refused 0: apply supabase/migrations/0028_order_pause.sql first.");
+      throw error;
+    }
+    console.log(cap === null ? "Weekly cap removed. Anyone allowed to order can order." : cap === 0 ? "Orders paused: the order page shows the waitlist from the next page view. Open invites can still order. Set a number to open again." : `Weekly cap set to ${cap} orders in any seven days. The site uses it from the next page view.`);
     return;
   }
 

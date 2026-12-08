@@ -7,7 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PaymentProvider } from "@/lib/payments/provider";
 import { notifyReportEvent } from "@/lib/payments/notify";
 import type { HkOrder, HkStore, HkStripe } from "./housekeeping";
-import { UNSOLD } from "./housekeeping";
+import type { HkOwed } from "./housekeeping";
+import { OWED, UNSOLD } from "./housekeeping";
 
 const COLS = "id,status,user_id,former_user_id,provider_customer_id,provider_setup_id,test_mode,charge_attempted_at";
 
@@ -82,6 +83,12 @@ export function supabaseStore(db: SupabaseClient): HkStore {
       const { data, error } = await db.from("request_counts").delete().lt("window_start", olderThan.toISOString()).select("bucket");
       if (error) throw error;
       return data?.length ?? 0;
+    },
+    async owed() {
+      const { data, error } = await db.from("report_orders").select("id,status,rush,card_saved_at,created_at,test_mode")
+        .in("status", [...OWED]).order("created_at", { ascending: true }).limit(200);
+      if (error) throw error;
+      return (data ?? []) as HkOwed[];
     },
   };
 }

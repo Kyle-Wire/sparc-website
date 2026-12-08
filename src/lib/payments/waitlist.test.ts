@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { capInForce, capacityFrom, checkWaitlist, expectedWeeks, inviteExpiry, waitMissesDeadline, waitNote, INVITE_DAYS } from "./waitlist";
+import { capInForce, capacityFrom, checkWaitlist, expectedWeeks, inviteExpiry, paceCap, waitMissesDeadline, waitNote, INVITE_DAYS } from "./waitlist";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -28,6 +28,20 @@ test("the cap: the database row wins, then the environment, then 10", () => {
   assert.equal(capInForce(undefined, { ORDERS_WEEKLY_CAP: "3" }), 3);
   assert.equal(capInForce(undefined, {}), 10);
   assert.equal(capInForce(undefined, { ORDERS_WEEKLY_CAP: "none" }), null);
+});
+
+test("a cap of 0 pauses orders: every week is full, and the wait is quoted at the usual pace", () => {
+  assert.equal(capInForce(0, {}), 0, "0 in the database is paused, not 'no cap'");
+  assert.equal(capInForce(0, { ORDERS_WEEKLY_CAP: "none" }), 0);
+  assert.equal(capInForce(-1, {}), null);
+  assert.deepEqual(capacityFrom(0, 0, 0), { cap: 0, orders: 0, held: 0, open: 0, full: true });
+  assert.equal(paceCap(0), 10);
+  assert.equal(paceCap(7), 7);
+  assert.equal(paceCap(null), null);
+  assert.equal(expectedWeeks(1, 0), 1);
+  assert.equal(expectedWeeks(11, 0), 2, "never Infinity");
+  assert.match(waitNote(11, 0), /number 11.*about 2 weeks.*up to 10 a week/s);
+  assert.equal(waitMissesDeadline("2026-11-26", 1, 0, "2026-11-24"), true);
 });
 
 test("held invites take places, and the week is full at the cap", () => {

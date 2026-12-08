@@ -4,7 +4,7 @@
 
 ## The promise we have to keep
 
-From `src/lib/payments/catalog.ts`: the report is finished within **10 working days** of the order (weekends and US federal holidays skipped, `src/lib/payments/turnaround.ts`), or the buyer may cancel and pays nothing. The card is charged only when `deliver` runs (see `payments.md`), so a late report costs the buyer nothing. The support inbox is still read every working day.
+From `src/lib/payments/catalog.ts`: the report is finished within **5 working days** of the order (`REPORT.deliveryDays`; 10 until 29 November 2026) (weekends and US federal holidays skipped, `src/lib/payments/turnaround.ts`), or the buyer may cancel and pays nothing. The card is charged only when `deliver` runs (see `payments.md`), so a late report costs the buyer nothing. The support inbox is still read every working day.
 
 **The buyer's own deadline comes first.** The order form asks when their inspection period ends. Many are ten calendar days (the Pennsylvania standard form's default), shorter than our promise. If the deadline comes before our promise, the buyer was told so and ticked that they understand before saving a card. `list` sorts by whichever comes first, the deadline or the promise, and prints `INSPECTION DEADLINE` on those orders. Work them first, and if one cannot make its deadline, tell the buyer on day 1, not day 9.
 
@@ -61,7 +61,7 @@ Answer each from the address, and write the answers in the order note:
 | Problem | What to do |
 |---|---|
 | A run fails | `stage_place.sh` keeps finished runs; run it again to carry on |
-| The GPU is busy for days | Tell the buyer the new date on day 5 at the latest; `cancel` if past day 10 and they ask |
+| The GPU is busy for days | Tell the buyer the new date before day 5, the promised day; `cancel` if past day 5 and they ask |
 | The report cannot be made | `report-order.ts cannot-model <id> "<why, plainly>"`: nothing is charged and the saved card is removed |
 | The buyer says the report is wrong | Reply within the support reply time. Read it with them. Materially wrong about what it says it describes (wrong property, a number that does not match its own records, a missing label or limit): refund in full (Terms) and log the fault in Climate Home Inspection. A finding the buyer dislikes, or one a later storm contradicts, is not by itself materially wrong: explain the label and the limits, and log it as a model check |
 | A refund is owed (materially wrong, or the buyer asks inside the Terms) | `report-order.ts refund <id> "why"` for all of it, or `--amount 49.50` for part. Through Stripe, with a key, so running it twice refunds once. The order moves when Stripe's webhook lands (`refunded`, or the partial amount on the order) |

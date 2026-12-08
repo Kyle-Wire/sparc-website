@@ -219,7 +219,7 @@ export interface SendEmailResult {
   error?: string;
 }
 
-const FROM_DEFAULT = "SPARC Labs <onboarding@resend.dev>";
+const FROM_DEFAULT = "SPARC Labs <hello@sparclabs.co>";
 
 /** Subject, HTML and plain text for a template, without sending: the sender's dry run and the previews use it. */
 export async function renderEmail(args: EmailTemplate): Promise<{ subject: string; html: string; text: string }> {

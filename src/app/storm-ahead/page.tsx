@@ -44,6 +44,9 @@ export default function StormAheadPage() {
               official warnings always come first: weather.gov and your local officials. No message from us does not
               mean no danger.
             </p>
+            <p className="mp-lead" style={{ maxWidth: 760, marginTop: 12 }}>
+              Messages have not started yet. Your free year starts the day they do.
+            </p>
             <figure style={{ margin: "28px 0 0" }}>
               <StormAheadScene label="Illustration: a model of a neighborhood of white row houses. A line of rain cells, shown as radar colors on the ground and roofs, moves across it toward one house, with rain falling under the heaviest cells. Below, Storm Ahead's five stages light up in turn as it comes: quiet, watching, preparing (the house's models run on a lighter, middle and heavier version of the storm), storm here, and after, when the rain that fell is left on the ground." />
               <figcaption className="mp-caption">An illustration of the five stages, drawn from a made-up storm, not a forecast.</figcaption>

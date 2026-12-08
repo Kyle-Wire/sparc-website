@@ -258,7 +258,7 @@ export const MODEL_PAGES: ModelPage[] = [
       "Whether the house meets a fire code",
     ],
     engine: "FireSim",
-    where: "In house reports for places wildfire can reach.",
+    where: "A research model. Not in reports yet.",
   },
   {
     slug: "hurricane",
@@ -273,7 +273,6 @@ export const MODEL_PAGES: ModelPage[] = [
       { t: "Learn the sky", b: "Our own weather model learns how winds and pressure move, from decades of global weather." },
       { t: "Find the storm", b: "It tracks the storm's center, its pressure and its winds as it moves." },
       { t: "Bring it ashore", b: "Where the storm crosses the coast, and how hard its winds blow over land." },
-      { t: "Check it", b: "Its winds over land are scored against the gusts airport gauges actually measured." },
     ],
     tells: [
       "The storms that have passed near the place, and how strong they were",
@@ -292,7 +291,7 @@ export const MODEL_PAGES: ModelPage[] = [
       "When to evacuate or stay",
     ],
     engine: "our own hurricane model",
-    where: "Our own research model for the storms that reach the coast.",
+    where: "A research model. Not in reports yet.",
   },
   {
     slug: "bristlecone",

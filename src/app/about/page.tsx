@@ -66,7 +66,7 @@ const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: str
 const PRINCIPLES = [
   {
     t: "We build our own models.",
-    b: "Flood, heat, wind, ground and fire are physics we wrote and test ourselves, run street by street on the block around your house. Not a score licensed from someone else, and not one letter for a whole neighborhood.",
+    b: "Flood, heat and wind are physics we wrote and test ourselves, run street by street on the block around your house. Ground movement is not a simulation: NASA's radar measures it, and we read it for your block. Not a score licensed from someone else, and not one letter for a whole neighborhood.",
   },
   {
     t: "We tell you straight.",

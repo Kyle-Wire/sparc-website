@@ -72,7 +72,7 @@ test("the tick box sentence is the one the agreement quotes, and names screening
   assert.match(AGREE_STATEMENT, /environmental screening report/);
   assert.match(AGREE_STATEMENT, /not a home inspection, engineering, geology, surveying or a design/);
   assert.match(AGREE_STATEMENT, /read the Report Purchase Agreement and the Terms of Service/);
-  assert.equal(REPORT_TERMS_VERSION, "2026-12-03b-draft");
+  assert.equal(REPORT_TERMS_VERSION, "2026-12-08-draft");
 });
 
 test("no physical box anywhere in the legal text (Kyle, 3 December 2026)", () => {

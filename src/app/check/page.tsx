@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
 import { AddressCheck } from "@/components/coverage/AddressCheck";
@@ -11,11 +12,11 @@ import "@/components/coverage/coverage.css";
 // a house report here, one line from the public record, and the choice to get
 // the result by email. The rules are in src/lib/coverage/rules.ts.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withPage("/check", {
   title: "Can we cover your house? Free address check",
   description:
     "Type an address and see, in a few seconds, whether we can make a SPARC Labs house report for it, with one line from the public record. Free, no sign-up.",
-};
+});
 
 type Props = { searchParams: Promise<{ place?: string }> };
 

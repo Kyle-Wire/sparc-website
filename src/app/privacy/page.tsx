@@ -35,6 +35,10 @@ export const dynamic = "force-dynamic";
 //   our own count        src/lib/funnel/ (events.ts, hash.ts, track.ts),
 //                        src/app/api/funnel/route.ts, migration 0019
 //   survey               src/app/report/survey/, src/lib/survey/, migration 0019
+//   house notes          migration 0023 (house_projects, house_observations)
+//   share links          src/lib/share/, migration 0015
+//   alert settings       migration 0013 (profiles), src/components/house/ProfileForm.tsx
+//   deleting an account  src/lib/account/close.ts, src/app/api/account/delete
 //
 // If the code changes what happens to something a visitor gives us, this page
 // changes in the same pull request.
@@ -58,6 +62,7 @@ export default function PrivacyPage() {
       />
       <Section>
         <article className="prose" style={{ maxWidth: 760, margin: "0 auto", display: "grid", gap: 14, color: "var(--ink-2)", fontSize: 15, lineHeight: 1.7 }}>
+          <p style={{ fontSize: 13, color: "var(--muted)", margin: 0 }}>Last updated 8 December 2026.</p>
           <h2 style={h2}>An address you type</h2>
           <p>
             It goes to our server, and from there to the US Census Bureau&apos;s geocoder, which turns it into a
@@ -194,10 +199,20 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>Accounts</h2>
           {onSale ? (
-            <p>
-              An account is needed only to order a house report, so the report has somewhere to live. We hold the email
+            <>
+              <p>
+                An account is needed only to order a house report, so the report has somewhere to live. We hold the email
               you sign up with, a password managed by Supabase (we never see it), a name if you give one, and your orders.
-            </p>
+              </p>
+              <p>
+                If you add projects you built or things you saw at your house, we keep them with your order, and only
+                you (signed in) and the person making your report can read them. A share link you make for your report
+                can be opened by anyone who has the link, until it runs out or you turn it off from your account. Your
+                Storm Ahead alert settings, and a phone number if you give one for texts, are kept with your account.
+                You can delete your account from account settings; a report you paid for stays as a payment record
+                (amount, tax, date), and its address and report files are erased 120 days after you paid.
+              </p>
+            </>
           ) : (
             <p>
               Nothing on the site needs an account today. If you have one from before, we hold the email you

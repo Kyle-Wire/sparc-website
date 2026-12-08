@@ -11,12 +11,7 @@ import { fileURLToPath } from "node:url";
 import * as React from "react";
 import { render } from "@react-email/render";
 
-import AccountConfirmation from "../src/emails/account-confirmation";
-import Welcome from "../src/emails/welcome";
 import PasswordReset from "../src/emails/password-reset";
-import SubscriptionReceipt from "../src/emails/subscription-receipt";
-import SubscriptionRenewing from "../src/emails/subscription-renewing";
-import SubscriptionCanceled from "../src/emails/subscription-canceled";
 import WaitlistConfirmation from "../src/emails/waitlist-confirmation";
 import DemoRequestReceived from "../src/emails/demo-request-received";
 
@@ -30,57 +25,11 @@ interface Job {
 
 const jobs: Job[] = [
   {
-    name: "account-confirmation",
-    element: React.createElement(AccountConfirmation, {
-      firstName: "{{firstName}}",
-      confirmUrl: "{{confirmUrl}}",
-      expiresInHours: 24,
-    }),
-  },
-  {
-    name: "welcome",
-    element: React.createElement(Welcome, {
-      firstName: "{{firstName}}",
-    }),
-  },
-  {
     name: "password-reset",
     element: React.createElement(PasswordReset, {
       firstName: "{{firstName}}",
       resetUrl: "{{resetUrl}}",
       expiresInMinutes: 60,
-    }),
-  },
-  {
-    name: "subscription-receipt",
-    element: React.createElement(SubscriptionReceipt, {
-      firstName: "{{firstName}}",
-      planName: "{{planName}}",
-      amount: "{{amount}}",
-      currency: "{{currency}}",
-      nextBillingDate: "{{nextBillingDate}}",
-      invoiceUrl: "{{invoiceUrl}}",
-      manageUrl: "{{manageUrl}}",
-    }),
-  },
-  {
-    name: "subscription-renewing",
-    element: React.createElement(SubscriptionRenewing, {
-      firstName: "{{firstName}}",
-      planName: "{{planName}}",
-      renewsOn: "{{renewsOn}}",
-      amount: "{{amount}}",
-      currency: "{{currency}}",
-      manageUrl: "{{manageUrl}}",
-    }),
-  },
-  {
-    name: "subscription-canceled",
-    element: React.createElement(SubscriptionCanceled, {
-      firstName: "{{firstName}}",
-      planName: "{{planName}}",
-      endsOn: "{{endsOn}}",
-      reactivateUrl: "{{reactivateUrl}}",
     }),
   },
   {

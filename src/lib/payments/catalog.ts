@@ -275,7 +275,9 @@ export const AGREE_STATEMENT =
 // went up (/terms/full, /terms/report, /refunds, each also a PDF); /terms
 // shows their key points. The buyer ticks that they have read the full text. "-draft" stays until a
 // Pennsylvania attorney has read them.
-export const REPORT_TERMS_VERSION = "2026-12-03b-draft";
+// 8 December 2026: late orders (cancel and pay nothing; the late email goes
+// by the next working day) reworded in the agreement and the refund policy.
+export const REPORT_TERMS_VERSION = "2026-12-08-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

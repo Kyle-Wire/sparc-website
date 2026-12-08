@@ -241,7 +241,7 @@ export const ENGINES: Engine[] = [
       "Whether the house meets a fire code",
     ],
     selfServe: "run-for-you",
-    status: "In house reports for places wildfire can reach, with a range on each finding.",
+    status: "A research model. Not in reports yet.",
     source: { repo: "Kyle-Wire/FireSim", commit: "8bca734" },
   },
 ];

@@ -25,7 +25,7 @@ export default function WhatIfPage() {
         <PageHero
           kicker="what if"
           title="See what a project would change."
-          lead="Put projects on a sample house, a made-up 79 by 105 ft lot in Philadelphia, and see wind, heat, fire and flood change together. Free to play with. After you buy, the same tools work on your own lot."
+          lead="Put projects on a sample house, a made-up 79 by 105 ft lot in Philadelphia, and see wind, heat, fire and flood change together. Free to play with. After you buy, the flood what-if is built for your own lot where its check passes there. The other tools here are for the sample house."
         />
         <Section id="playground">
           <SamplePlayground />

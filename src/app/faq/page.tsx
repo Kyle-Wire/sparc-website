@@ -203,7 +203,7 @@ export default function FaqPage() {
       q: "Who makes it?",
       a: (
         <p>
-          A person on our team runs the models for your place and reads the output before it reaches you. Every
+          One person runs the models for your place and reads the output before it reaches you. Every
           number in the report is built from a record of its source, date, method and model version. Nobody types a
           figure or a label in by hand.
         </p>

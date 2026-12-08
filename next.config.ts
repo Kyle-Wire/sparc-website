@@ -120,6 +120,8 @@ const config: NextConfig = {
       { source: "/demo", destination: "/contact", permanent: false },
       { source: "/download", destination: "/", permanent: false },
       { source: "/changelog", destination: "/", permanent: false },
+      // 8 Dec 2026: the workspace preview page was removed (Kyle).
+      { source: "/workspace", destination: "/models", permanent: true },
     ];
   },
 };

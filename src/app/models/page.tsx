@@ -55,9 +55,9 @@ export default function ModelsPage() {
       <Nav active="models" />
       <main id="main">
       <PageHero
-        kicker="the models · in every house report"
+        kicker="the models"
         title="What the public record can’t tell you."
-        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighborhood. We built six, and a seventh that checks them."
+        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighborhood. Four are in the house report today: flood, heat, ground movement and wind. The wildfire and hurricane models are research, not in reports yet. A seventh model checks the others."
         accent="var(--flood)"
       />
 
@@ -82,17 +82,12 @@ export default function ModelsPage() {
         </div>
       </Section>
 
-      <Section kicker="how you would use them" title="Three ways in, one place at a time.">
-        <div className="grid-3" style={{ gap: 18 }}>
+      <Section kicker="how you would use them" title="Two ways in, one place at a time.">
+        <div className="grid-2" style={{ gap: 18 }}>
           <Link href="/start" className="card engine-way">
             <span className="kicker">start here</span>
             <strong>Get the SPARC Labs Field Kit</strong>
-            <span>Check the address free, see the price for your lot, and order. Every hazard is included.</span>
-          </Link>
-          <Link href="/workspace" className="card engine-way">
-            <span className="kicker">preview</span>
-            <strong>The workspace</strong>
-            <span>What a subscriber would see: the choices, the run as it happens, the findings, the projects.</span>
+            <span>Check the address free, see the price for your lot, and order. Flood, heat, ground movement and wind are included.</span>
           </Link>
           <Link href="/report/sample" className="card engine-way">
             <span className="kicker">layout</span>

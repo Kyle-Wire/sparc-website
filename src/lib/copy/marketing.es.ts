@@ -23,6 +23,8 @@ export const HERO = {
   searchHelp: "Gratis. Sin cuenta. Usamos la dirección para encontrar la cuadra y luego la descartamos.",
   // /check is in English for now; the link says so.
   check: { lead: "¿Va a comprar o ya tiene una casa?", link: "Vea gratis si podemos hacer un informe para ella (en inglés)" },
+  offer: (price: string, days: number) =>
+    `El informe de la casa cuesta ${price} y está listo en un máximo de ${days} días hábiles. Usted paga cuando está listo, y se le reembolsa si tiene un error importante.`,
 };
 
 export const REMEMBERS = {

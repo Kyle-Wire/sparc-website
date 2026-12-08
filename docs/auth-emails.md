@@ -26,6 +26,6 @@ the first invited buyer, check these in **Authentication**:
      <a href="{{ .ConfirmationURL }}">Choose a new password</a>. If you did not
      ask, ignore this email and your password stays as it is."
 
-`src/emails/account-confirmation.tsx` and `password-reset.tsx` are not sent by
-anything yet (see `emails/README.md`), and the confirmation one still describes
-the old product (desktop app, API keys, seats).
+`src/emails/password-reset.tsx` is not sent by anything yet (see
+`emails/README.md`). The old `account-confirmation.tsx` was deleted on
+8 December 2026.

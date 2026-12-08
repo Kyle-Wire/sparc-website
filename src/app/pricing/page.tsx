@@ -180,6 +180,7 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
           <li>Watches the official forecasts for your house</li>
           <li>Runs your house&apos;s own flood and wind models when a storm is on course</li>
           <li>Free for the first year with every report</li>
+          <li>Messages have not started yet. Your free year starts the day they do.</li>
           <li>Nothing renews unless you choose to</li>
         </ul>
         <div className="plan-go">

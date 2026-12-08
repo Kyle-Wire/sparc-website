@@ -80,7 +80,7 @@ const FOR_YOU: Card[] = [
   },
   {
     t: "Ready for the disclosure questions",
-    b: "Pennsylvania's new disclosure law adds flood questions for sellers, so more buyers will ask. A neutral source to point to makes that conversation easier.",
+    b: "Pennsylvania's new disclosure law adds flood questions for sellers from summer 2028, so more buyers will ask. A neutral source to point to makes that conversation easier.",
   },
   {
     t: "Advice that is clearly yours",

@@ -10,7 +10,7 @@ import { sendEmail } from "@/lib/email";
 
 await sendEmail({
   to: "user@example.com",
-  template: "welcome",
+  template: "demo-request-received",
   props: { firstName: "Alex" },
 });
 ```
@@ -22,12 +22,7 @@ The helper renders HTML + plaintext, fills in `from`, sets an
 
 | Template | Triggered by |
 | --- | --- |
-| `account-confirmation` | Signup — confirm email address |
-| `welcome` | First sign-in after confirmation |
 | `password-reset` | Password reset request |
-| `subscription-receipt` | LemonSqueezy `subscription_created` webhook (wired) |
-| `subscription-renewing` | Daily cron, 7 days before renewal *(cron not yet wired — see below)* |
-| `subscription-canceled` | LemonSqueezy `subscription_cancelled` webhook (wired) |
 | `waitlist-confirmation` | `/api/waitlist` POST success (wired) |
 | `demo-request-received` | `/api/account/request-demo` POST success (wired) |
 
@@ -67,17 +62,8 @@ the relevant hex values there.
 
 ## Outstanding wiring (not implemented yet)
 
-These templates exist and are sendable, but their automated trigger is not
-yet wired:
+- **`password-reset`** is not sent by anything yet: Supabase sends its own
+  recovery email (`docs/auth-emails.md`).
 
-- **`account-confirmation` + `password-reset`** — requires disabling Supabase's
-  built-in confirmation/recovery emails and using
-  `supabase.auth.admin.generateLink({ type: "signup" | "recovery" })` to
-  produce the URL passed to the template.
-- **`welcome`** — needs a `welcome_sent_at` column on `profiles` and a check
-  in `src/app/auth/callback/route.ts` to send-and-stamp on first sign-in.
-- **`subscription-renewing`** — needs a Vercel Cron at
-  `/api/cron/renewal-reminders` running daily, plus a
-  `renewal_reminder_sent_at` column on `subscriptions`.
-
-See `/memories/session/plan.md` (in chat memory) for the full plan.
+The old product's templates (`account-confirmation`, `welcome`,
+`subscription-*`) were deleted on 8 December 2026; nothing sent them.

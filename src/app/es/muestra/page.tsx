@@ -129,7 +129,7 @@ export default function MuestraPage() {
                 <li>nada sobre el sótano ni sobre la temperatura interior;</li>
                 <li>un conteo de días calurosos;</li>
                 <li>una pérdida esperada, una prima de seguro o un periodo de retorno de la inversión;</li>
-                <li>que un resultado está validado, salvo que se haya comparado con una medición de lo mismo en ese lugar.</li>
+                <li>que un resultado se comprobó contra la realidad, salvo que se haya comparado con una medición de lo mismo en ese lugar.</li>
               </ul>
               <p>La temperatura de superficie, la temperatura del aire y el confort al aire libre son cosas distintas. Cada una tiene su propio título y nunca se promedian ni se intercambian.</p>
             </div>

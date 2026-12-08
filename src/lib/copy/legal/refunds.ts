@@ -15,7 +15,7 @@ This policy is part of the [Report Purchase Agreement](/terms/report). In short:
 
 ## Before your report is delivered {#before}
 
-You are not charged until your report is ready. Cancel at any time before delivery and you pay nothing. If we are late, or we cannot make the report for your property, you pay nothing.
+You are not charged until your report is ready. Cancel at any time before delivery and you pay nothing. If we are late, you can cancel and pay nothing. If we cannot make the report for your property, you pay nothing.
 
 ## After delivery: when you get a full refund {#full-refund}
 

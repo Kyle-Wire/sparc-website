@@ -24,6 +24,9 @@ export const HERO = {
     "have on record about any US block, free. Then, if you want it, get our models' read on one house.",
   searchHelp: "Free. No account. We use the address to find the block, then we drop it.",
   check: { lead: "Buying or own a home?", link: "Check if we can make a report for it, free" },
+  // Shown only in open sale; the price and days come from the catalog (src/app/page.tsx).
+  offer: (price: string, days: number) =>
+    `The house report is ${price}, ready within ${days} working days. You pay when it is ready, and it is refunded if materially wrong.`,
 };
 
 /** Questions the free record answers. Each is a register we read, named by its publisher. */

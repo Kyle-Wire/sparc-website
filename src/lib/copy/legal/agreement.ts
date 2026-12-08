@@ -78,7 +78,7 @@ The price is ${c.price} for one report on one property, plus any sales tax, show
 
 ## 7. Timing {#timing}
 
-We deliver the report to your account within ${c.days} working days of your order. Working days are Monday to Friday, US Eastern time, except US federal holidays. If we cannot meet the report date, we email you before it runs out with a new date, and you may cancel and pay nothing or tell us to keep going.
+We deliver the report to your account within ${c.days} working days of your order. Working days are Monday to Friday, US Eastern time, except US federal holidays. If we cannot meet the report date, we email you by the next working day, with a new date when we have one, and you may cancel and pay nothing or tell us to keep going.
 
 If you told us a deadline and we said we expected to meet it, and we then miss it, you may cancel and pay nothing.
 

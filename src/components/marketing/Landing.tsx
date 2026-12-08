@@ -14,7 +14,7 @@ import { HeroTimelapse } from "@/components/marketing/HeroTimelapse";
 
 type Item = { n: string; t: string; b: string };
 export interface LandingCopy {
-  HERO: { kicker: string; title: string; lead: string; searchHelp: string; check?: { lead: string; link: string } };
+  HERO: { kicker: string; title: string; lead: string; searchHelp: string; check?: { lead: string; link: string }; offer?: (price: string, days: number) => string };
   REMEMBERS: { kicker: string; title: string; lead: string; items: readonly { q: string; src: string; hazard: string }[] };
   TWO_QUESTIONS: {
     kicker: string;
@@ -31,7 +31,7 @@ export interface LandingCopy {
   SEARCH?: Partial<SearchWords>;
 }
 
-export function Landing({ copy, lang = "en", top }: { copy: LandingCopy; lang?: "en" | "es"; top?: React.ReactNode }) {
+export function Landing({ copy, lang = "en", top, offer }: { copy: LandingCopy; lang?: "en" | "es"; top?: React.ReactNode; offer?: { price: string; days: number } }) {
   const { HERO, REMEMBERS, TWO_QUESTIONS, SIMULATE, AFTER, STEPS, NEVER, CLOSER, UI, SEARCH } = copy;
   const href = (en: string, es?: string) => (lang === "es" && es ? es : en) as Route;
   return (
@@ -54,6 +54,7 @@ export function Landing({ copy, lang = "en", top }: { copy: LandingCopy; lang?: 
                 {HERO.check.lead} <Link href="/check">{HERO.check.link} <span className="arrow">→</span></Link>
               </p>
             )}
+            {offer && HERO.offer && <p className="hiw-check">{HERO.offer(offer.price, offer.days)}</p>}
           </div>
           <HeroTimelapse />
         </div>

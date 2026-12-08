@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-04",
- "as_of_words": "4 Dec 2026",
- "fingerprint": "75e17c6bacb2",
+ "as_of": "2026-12-08",
+ "as_of_words": "8 Dec 2026",
+ "fingerprint": "1ebc679a0702",
  "pdf": "/downloads/sparc-test-history.pdf",
  "hazards": [
   {
@@ -82,11 +82,11 @@
    ],
    "counts": {
     "pass": 6,
-    "fail": 6,
+    "fail": 7,
     "partial": 2,
     "open": 2
    },
-   "tests": 16
+   "tests": 17
   },
   {
    "id": "ground",
@@ -646,6 +646,21 @@
    "history": []
   },
   {
+   "model": "flood",
+   "id": "c1-rehearsal",
+   "test": "Flood cycle 1 candidate rehearsal: 2 spent Colorado gauges (Plum Creek, Boulder Creek), each fix switched off in turn",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "candidate 0.99 m vs current 0.29 m: the section channel carve (F1b) lowered both rivers 0.8-1.0 m and overshot; F1 and F2 dropped, F3/F4/F6/F7 kept (0.29 m, no change); no held-out look; cycle 1 closed by Kyle 8 Dec",
+   "gate": "candidate pooled median miss no worse than the current model by more than 0.05 m; drop a fix whose removal improves it by more than 0.05 m",
+   "note": "Spent (DEV) sites, not held out. A first rehearsal with the old carve passed (0.292 vs 0.293) but the carve barely touched the channel (tool fault).",
+   "retired": null,
+   "history": []
+  },
+  {
    "model": "ground",
    "id": "kenner",
    "test": "Place with a published subsidence rate: Kenner, Louisiana",
@@ -853,13 +868,19 @@
    "kind": "real-world",
    "held_out": true,
    "buyer": false,
-   "date": "2026-12-03",
+   "date": "2026-12-06",
    "verdict": "open",
-   "result": "processing on our workstation at low priority",
+   "result": "run A died 4 Dec in MintPy inversion (memory) before grading; GPS never read",
    "gate": "protocol 13 A9, one look, every graded row",
-   "note": "",
+   "note": "Cycle 1 TEST site (Kyle, 6 Dec): reruns from its finished unwrapping with the cycle 1 candidate, one look. DEV: Pawnee, Las Vegas, Houston, Long Beach, San Francisco. SEALED: Phoenix east valley, Salt Lake Valley, Hampton Roads (untouched until a buyer or public claim).",
    "retired": null,
-   "history": []
+   "history": [
+    {
+     "date": "2026-12-03",
+     "verdict": "open",
+     "result": "processing on our workstation at low priority"
+    }
+   ]
   },
   {
    "model": "wind",
@@ -1247,6 +1268,34 @@
   {
    "model": "flood",
    "hazard": "Flood",
+   "id": "c1-rehearsal",
+   "test": "Flood cycle 1 candidate rehearsal: 2 spent Colorado gauges (Plum Creek, Boulder Creek), each fix switched off in turn",
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "candidate 0.99 m vs current 0.29 m: the section channel carve (F1b) lowered both rivers 0.8-1.0 m and overshot; F1 and F2 dropped, F3/F4/F6/F7 kept (0.29 m, no change); no held-out look; cycle 1 closed by Kyle 8 Dec",
+   "note": "Spent (DEV) sites, not held out. A first rehearsal with the old carve passed (0.292 vs 0.293) but the carve barely touched the channel (tool fault).",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "ground",
+   "hazard": "Ground",
+   "id": "m2-seattle",
+   "test": "Our own radar processing (method 2): Seattle",
+   "date": "2026-12-06",
+   "verdict": "open",
+   "result": "run A died 4 Dec in MintPy inversion (memory) before grading; GPS never read",
+   "note": "Cycle 1 TEST site (Kyle, 6 Dec): reruns from its finished unwrapping with the cycle 1 candidate, one look. DEV: Pawnee, Las Vegas, Houston, Long Beach, San Francisco. SEALED: Phoenix east valley, Salt Lake Valley, Hampton Roads (untouched until a buyer or public claim).",
+   "seq": 1,
+   "current": true,
+   "change": "new result",
+   "buyer": false
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
    "id": "gauge-pairs-1d",
    "test": "River level between pairs of USGS gauges, 1D step (round 4, 40 new pairs each try)",
    "date": "2026-12-03",
@@ -1310,7 +1359,7 @@
    "result": "processing on our workstation at low priority",
    "note": "",
    "seq": 0,
-   "current": true,
+   "current": false,
    "change": "registered",
    "buyer": false
   },
@@ -1775,34 +1824,6 @@
    "current": true,
    "change": "registered",
    "buyer": true
-  },
-  {
-   "model": "flood",
-   "hazard": "Flood",
-   "id": "ea-2d",
-   "test": "UK Environment Agency 2D benchmarks, Tests 1 to 7",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "88 of 94 measures inside the spread of the published codes",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": true
-  },
-  {
-   "model": "flood",
-   "hazard": "Flood",
-   "id": "ea-probes",
-   "test": "Probe series against seven independent codes (Tests 1, 2, 4, 5)",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "every series inside their envelope",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
   }
  ]
 }

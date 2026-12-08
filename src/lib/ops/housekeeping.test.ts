@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { housekeeping, needsPerson, summary, REMOVED_ADDRESS, ERASED_ADDRESS, type HkOrder, type HkStore, type HkStripe, type PaidFound } from "./housekeeping";
+import { dueAlert, housekeeping, needsPerson, summary, REMOVED_ADDRESS, ERASED_ADDRESS, type HkOrder, type HkOwed, type HkStore, type HkStripe, type PaidFound } from "./housekeeping";
 import { cronAuthorised } from "../cron-auth";
 
 const NOW = new Date("2026-12-10T13:30:00Z");
 const order = (id: string, over: Partial<HkOrder> = {}): HkOrder => ({ id, status: "abandoned", user_id: "u", former_user_id: null, provider_customer_id: "cus_" + id, test_mode: false, charge_attempted_at: null, ...over });
 
-function fakes(o: { unsold?: HkOrder[]; detached?: HkOrder[]; waiting?: HkOrder[]; paid?: Record<string, PaidFound>; failPurge?: string }) {
+function fakes(o: { unsold?: HkOrder[]; detached?: HkOrder[]; waiting?: HkOrder[]; paid?: Record<string, PaidFound>; failPurge?: string; owed?: HkOwed[]; failOwed?: boolean }) {
   const log: string[] = [];
   const store: HkStore = {
     abandonOpenCardPages: async (t) => { log.push(`abandon<${t.toISOString()}`); return 2; },
@@ -21,6 +21,10 @@ function fakes(o: { unsold?: HkOrder[]; detached?: HkOrder[]; waiting?: HkOrder[
     recordPaid: async (x, p) => { log.push(`record ${x.id} ${p.paymentId}`); return "delivered"; },
     notifyPaid: async (id) => { log.push(`notify ${id}`); },
     sweepCounts: async () => 7,
+    owed: async () => {
+      if (o.failOwed) throw new Error("db down");
+      return o.owed ?? [];
+    },
   };
   const stripe: HkStripe = {
     deleteCustomer: async (c, id) => { log.push(`delcus ${c ?? "search:" + id}`); return true; },
@@ -87,6 +91,58 @@ test("without Stripe keys nothing is purged, searched or recorded; the rest stil
   assert.deepEqual([r.purged, r.erased, r.recorded, r.stuck], [[], [], [], []]);
   assert.equal(r.abandoned, 2);
   assert.equal(r.swept, 7);
+});
+
+// NOW is Thursday 10 December 2026, 8:30 AM Eastern. A standard order's
+// promise is 5 working days after the card was saved; a rush order's is 2.
+const owed = (id: string, savedOn: string, over: Partial<HkOwed> = {}): HkOwed => ({ id, status: "card_saved", rush: false, card_saved_at: `${savedOn}T15:00:00Z`, created_at: `${savedOn}T14:00:00Z`, test_mode: false, ...over });
+
+test("deadlines: orders promised within one working day, or already late, are listed; later ones are not", async () => {
+  const f = fakes({
+    owed: [
+      owed("later", "2026-12-07"), // promised Mon 14 Dec: two working days away
+      owed("tomorrow", "2026-12-04", { status: "in_progress" }), // promised Fri 11 Dec
+      owed("today", "2026-12-03"), // promised Thu 10 Dec
+      owed("late", "2026-12-01"), // promised Tue 8 Dec
+      owed("rush", "2026-12-09", { rush: true, test_mode: true }), // promised Fri 11 Dec
+      owed("done", "2026-12-01", { status: "delivered" }), // never listed, whatever the store returns
+    ],
+  });
+  const r = await housekeeping(f.store, f.stripe, NOW);
+  assert.deepEqual(r.due, [
+    { id: "late", status: "card_saved", promisedBy: "2026-12-08", late: true, test: false },
+    { id: "today", status: "card_saved", promisedBy: "2026-12-10", late: false, test: false },
+    { id: "tomorrow", status: "in_progress", promisedBy: "2026-12-11", late: false, test: false },
+    { id: "rush", status: "card_saved", promisedBy: "2026-12-11", late: false, test: true },
+  ]);
+  assert.equal(needsPerson(r), false, "the housekeeping alert is unchanged; due orders have their own");
+  assert.ok(summary(r).some((l) => /^Orders due within a working day or late: late \(late, promised 2026-12-08\)/.test(l)));
+
+  const a = dueAlert(r, NOW, { includeTest: true })!;
+  assert.equal(a.key, "orders-due:2026-12-10");
+  assert.equal(a.subject, "1 order past the promised date, 3 due");
+  assert.equal(a.lines[0], "LATE  late  card_saved  promised Tuesday, December 8");
+  assert.equal(a.lines[3], "due   rush  card_saved (test)  promised Friday, December 11");
+  const live = dueAlert(r, NOW)!;
+  assert.equal(live.subject, "1 order past the promised date, 2 due");
+  assert.ok(!live.lines.some((l) => String(l).includes("rush")), "with live keys test orders are left out");
+});
+
+test("deadlines: a weekend looks ahead to Monday; nothing due sends nothing; a failed read is an error, not silence", async () => {
+  const saturday = new Date("2026-12-12T13:30:00Z");
+  const f = fakes({ owed: [owed("mon", "2026-12-07"), owed("tue", "2026-12-08")] });
+  const r = await housekeeping(f.store, f.stripe, saturday);
+  assert.deepEqual(r.due.map((d) => d.id), ["mon"]);
+  assert.equal(dueAlert(r, saturday)!.subject, "1 order due within a working day");
+
+  const quiet = await housekeeping(fakes({ owed: [owed("later", "2026-12-09")] }).store, null, NOW);
+  assert.deepEqual(quiet.due, []);
+  assert.equal(dueAlert(quiet, NOW), null);
+  assert.equal(dueAlert({ due: [{ id: "t", status: "card_saved", promisedBy: "2026-12-08", late: true, test: true }] }, NOW), null);
+
+  const down = await housekeeping(fakes({ failOwed: true }).store, null, NOW);
+  assert.match(down.errors[0], /deadlines: db down/);
+  assert.equal(needsPerson(down), true);
 });
 
 test("cron routes need the exact bearer secret, and a real one", () => {

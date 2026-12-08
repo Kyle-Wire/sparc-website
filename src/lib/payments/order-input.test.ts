@@ -99,6 +99,26 @@ test("soft launch: checkout on means invitation only until ORDERS_OPEN", async (
   assert.equal(mayOrder("anyone@example.com", { CHECKOUT_ENABLED: "true", ORDERS_OPEN: "true" }), true);
 });
 
+test("a Stripe test key in production closes orders to the public; previews are unchanged", async () => {
+  const { salesMode, mayOrder, testKeyInProduction } = await import("./catalog");
+  const open = { CHECKOUT_ENABLED: "true", ORDERS_OPEN: "true", ORDER_INVITE_EMAILS: "tester@example.com" };
+  const prodTest = { ...open, VERCEL_ENV: "production", STRIPE_SECRET_KEY: "sk_test_1" };
+  assert.equal(testKeyInProduction(prodTest), true);
+  assert.equal(salesMode(prodTest), "invite");
+  assert.equal(mayOrder("anyone@example.com", prodTest), false);
+  assert.equal(mayOrder("tester@example.com", prodTest), true, "invited testers still pass");
+  assert.equal(salesMode({ ...prodTest, STRIPE_SECRET_KEY: "rk_test_1" }), "invite");
+  assert.equal(salesMode({ ...prodTest, STRIPE_SECRET_KEY: "sk_live_1" }), "open");
+  assert.equal(salesMode({ ...prodTest, CHECKOUT_ENABLED: "false" }), "off");
+  for (const where of ["preview", "development", undefined]) {
+    const env = { ...open, VERCEL_ENV: where, STRIPE_SECRET_KEY: "sk_test_1" };
+    assert.equal(testKeyInProduction(env), false);
+    assert.equal(salesMode(env), "open", `test keys keep working in ${where ?? "a local copy"}`);
+    assert.equal(mayOrder("anyone@example.com", env), true);
+  }
+  assert.equal(salesMode({ ...open, VERCEL_ENV: "production" }), "open", "no key is not a test key");
+});
+
 test("the buyer's answers about the house are optional, checked and kept as null when blank (D53)", () => {
   const base = { address: "1 Main St, Town, ST", agree: "yes" };
   const today = "2026-11-23";

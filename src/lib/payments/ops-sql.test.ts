@@ -109,6 +109,16 @@ test("W18: the weekly cap is taken under a lock; a card page in the last hour co
   assert.equal(await claim(d), true);
 });
 
+test("a cap of 0 (paused, migration 0028) refuses every claim but an invite holder's", async () => {
+  await db.exec("delete from public.payment_events; delete from public.report_orders");
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const claim = async (id: string, skip: boolean) =>
+    (await db.query<{ ok: boolean }>("select public.claim_report_capacity($1, 0, $2, $3, true, $4) as ok", [id, since, ALL, skip])).rows[0].ok;
+  const a = await newOrder();
+  assert.equal(await claim(a, false), false);
+  assert.equal(await claim(a, true), true);
+});
+
 test("W8: test orders do not fill a live week", async () => {
   await db.exec("delete from public.payment_events; delete from public.report_orders");
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString();

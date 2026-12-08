@@ -54,7 +54,7 @@ What the code refuses, each with a test: a forged or stale signature (400); a re
    | `RESEND_API_KEY`, `WAITLIST_NOTIFY_EMAIL` | already set? check |
 
    Never put any of these in the repository: it is public. `STRIPE_MANAGED_PAYMENTS` is no longer read; delete it if you set it.
-4. **Try it.** Open the preview, sign up, order, and save Stripe's test card `4242 4242 4242 4242` (any future date, any CVC, a US postcode). Expect **Ordered** with a "test mode" badge and nothing charged. Then from your machine, with the same test keys: `start`, then `deliver` with any PDF. Expect **Paid and ready**, a download, and a charge of $199 plus tax in the Dashboard. To try a decline, order again with the card Stripe's testing page (docs.stripe.com/testing) lists as attaching to a customer but failing when charged (`4000 0000 0000 0341` as we remember it; check the page), `deliver`, then pay from the account with `4242…`.
+4. **Try it.** Open the preview, sign up, order, and save Stripe's test card `4242 4242 4242 4242` (any future date, any CVC, a US postcode). Expect **Ordered** with a "test mode" badge and nothing charged. Then from your machine, with the same test keys: `start`, then `deliver` with any PDF. Expect **Paid and ready**, a download, and a charge of $149 plus tax in the Dashboard. To try a decline, order again with the card Stripe's testing page (docs.stripe.com/testing) lists as attaching to a customer but failing when charged (`4000 0000 0000 0341` as we remember it; check the page), `deliver`, then pay from the account with `4242…`.
 
 ## Invitation first (soft launch)
 
@@ -76,7 +76,7 @@ All of these are Kyle's calls:
 - [x] The provider: Stripe, SPARC Labs as the seller (22 November 2026).
 - [x] When the buyer pays: when the report is ready (22 November 2026).
 - [ ] A sales-tax plan with an accountant: where to register, and the product's tax code.
-- [ ] The promise: report within 10 working days of the order, or the buyer may cancel and pays nothing. Change `deliveryDays` in `catalog.ts` if a different number is right.
+- [ ] The promise: report within 5 working days of the order (10 until 29 November 2026), or the buyer may cancel and pays nothing. Change `deliveryDays` in `catalog.ts` if a different number is right.
 - [ ] The Terms' report section (`/terms#reports`, shown only when checkout is on) read and agreed, including the saved-card authorisation (when we charge, how much). A lawyer's read is recommended.
 - [ ] The privacy page's report section, likewise.
 - [ ] Live keys, live price, Stripe Tax on, and a live webhook endpoint in Vercel **Production**. A test-mode event is then refused, because the key is live.
@@ -101,7 +101,7 @@ Sources opened 22 November 2026 are listed at the top of `src/lib/payments/strip
 Kyle: about 5 to 10 reports a week, "we cap it at 10 and they'll be put on a wait list."
 
 - **The cap** is the most orders taken in any seven days: orders a card was saved for, or later, plus places held for open waitlist invites. Default 10. Change it any time with `npx tsx scripts/waitlist.ts cap 8` (or `cap none`); the site reads it on the next page view.
-- **When the week is full**, `/report/buy` shows the waitlist form instead of the order form, to everyone, signed in or not: name, email, address, an optional inspection deadline and note. No account and no card. The page and the email say where the person stands and the likely wait, as arithmetic on the cap ("number 15, about 2 weeks at up to 10 a week"), an estimate and not a promise. If their inspection deadline falls before the likely invite plus 10 working days, they are told at once that we will probably miss it.
+- **When the week is full**, `/report/buy` shows the waitlist form instead of the order form, to everyone, signed in or not: name, email, address, an optional inspection deadline and note. No account and no card. The page and the email say where the person stands and the likely wait, as arithmetic on the cap ("number 15, about 2 weeks at up to 10 a week"), an estimate and not a promise. If their inspection deadline falls before the likely invite plus 5 working days, they are told at once that we will probably miss it.
 - **During the invitation-only launch**, anyone not invited sees the same form ("by invitation for now"), so the list is also the queue for invitations.
 - **Inviting**: `npx tsx scripts/waitlist.ts` shows the week and the queue (with deadlines the wait would miss); `invite --next 3` invites the next three in the order they joined, never more than the open places unless `--force`. An invite emails a link and holds a place for 7 days. While it is open, that email can order even when the week is full or sales are by invitation (no need to edit `ORDER_INVITE_EMAILS`), and the held place counts against the cap. Unused invites lapse after 7 days and the place goes back.
 - **Leaving**: every waitlist email has a leave link (a button press, so link scanners cannot trigger it). Leaving deletes the address and note. `waitlist.ts remove <id>` does the same for someone who asks by email.

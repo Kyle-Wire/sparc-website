@@ -238,9 +238,23 @@ export function checkoutEnabled(env: Record<string, string | undefined> = proces
  */
 export type SalesMode = "off" | "invite" | "open";
 
+/** Test keys start sk_test_ or rk_test_. */
+export const isTestKey = (key: string | undefined) => Boolean(key && /^(sk|rk)_test_/.test(key));
+
+/**
+ * Production (VERCEL_ENV, as health.ts and alert.ts read it) holding a Stripe
+ * test key: a card "saved" there is never charged, so the public must not be
+ * able to order (Kyle, 8 December 2026). Previews and local copies are never
+ * production, so test keys there work as before. /api/health shows it.
+ */
+export function testKeyInProduction(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" && isTestKey(env.STRIPE_SECRET_KEY);
+}
+
 export function salesMode(env: Record<string, string | undefined> = process.env): SalesMode {
   if (!checkoutEnabled(env)) return "off";
-  return env.ORDERS_OPEN === "true" ? "open" : "invite";
+  // With a test key in production ORDERS_OPEN is ignored: invited testers only.
+  return env.ORDERS_OPEN === "true" && !testKeyInProduction(env) ? "open" : "invite";
 }
 
 /** The invited emails, lower-cased, from a comma- or whitespace-separated list. */

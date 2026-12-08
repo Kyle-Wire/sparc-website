@@ -7,6 +7,7 @@ import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SITE_URL } from "@/lib/brand";
 import { safeNext } from "@/lib/safe-redirect";
+import { authErrorText } from "@/lib/auth/auth-error";
 
 export function LoginForm({ mode }: { mode: "signin" | "signup" }) {
   const router = useRouter();
@@ -50,7 +51,7 @@ export function LoginForm({ mode }: { mode: "signin" | "signup" }) {
         router.refresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(authErrorText(err, mode));
       setState("error");
     }
   }

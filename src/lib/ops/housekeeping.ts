@@ -18,12 +18,24 @@
  *      recorded (the same state machine as the webhook); if not, a stuck
  *      charge is reported.
  *   5. Request counters older than two days are swept.
+ *   6. Orders waiting on us (card saved, in progress) whose promised date is
+ *      within one working day, or past, are listed for an ops alert (Kyle,
+ *      8 December 2026): the deadline watch on Kyle's PC is silent when the
+ *      PC is. Read only; the buyer hears nothing from this step.
  *
  * Paid and delivered orders are never purged here while the account is open:
  * the buyer's report and our tax and refund records need them.
  */
 
+import type { OpsAlert } from "./alert";
+import { promiseFor } from "../lifecycle/schedule";
+import { addWorkingDays, formatDay, todayEastern, type Day } from "../payments/turnaround";
+
 export const ABANDON_AFTER_H = 24;
+/** An order is listed when its promise is this many working days away, or nearer, or past. */
+export const DUE_SOON_WORKING_DAYS = 1;
+/** The states in which we owe the buyer a report (schedule.ts WAITING). */
+export const OWED = ["card_saved", "in_progress"] as const;
 export const PURGE_AFTER_DAYS = 7;
 export const STUCK_CHARGING_MIN = 15;
 export const DISPUTE_WINDOW_DAYS = 120;
@@ -39,6 +51,25 @@ export interface HkOrder {
   provider_customer_id: string | null;
   test_mode: boolean | null;
   charge_attempted_at: string | null;
+}
+
+/** An order we owe a report on, as the deadline step reads it. */
+export interface HkOwed {
+  id: string;
+  status: string;
+  rush: boolean | null;
+  card_saved_at: string | null;
+  created_at: string;
+  test_mode: boolean | null;
+}
+
+export interface DueOrder {
+  id: string;
+  status: string;
+  /** The last day of the promise, US Eastern. */
+  promisedBy: Day;
+  late: boolean;
+  test: boolean;
 }
 
 export interface PaidFound {
@@ -60,6 +91,7 @@ export interface HkStore {
   recordPaid(o: HkOrder, p: PaidFound): Promise<string>;
   notifyPaid(orderId: string): Promise<void>;
   sweepCounts(olderThan: Date): Promise<number>;
+  owed(): Promise<HkOwed[]>;
 }
 export interface HkStripe {
   deleteCustomer(customerId: string | null, orderId?: string): Promise<boolean>;
@@ -75,13 +107,14 @@ export interface HkReport {
   stuck: string[];
   doublePaid: string[];
   swept: number;
+  due: DueOrder[];
   errors: string[];
 }
 
 const hours = (n: number) => n * 3_600_000;
 
 export async function housekeeping(store: HkStore, stripe: HkStripe | null, now: Date = new Date()): Promise<HkReport> {
-  const out: HkReport = { abandoned: 0, purged: [], erased: [], recorded: [], stuck: [], doublePaid: [], swept: 0, errors: [] };
+  const out: HkReport = { abandoned: 0, purged: [], erased: [], recorded: [], stuck: [], doublePaid: [], swept: 0, due: [], errors: [] };
   const step = async (name: string, f: () => Promise<void>) => {
     try {
       await f();
@@ -147,7 +180,39 @@ export async function housekeeping(store: HkStore, stripe: HkStripe | null, now:
     out.swept = await store.sweepCounts(new Date(now.getTime() - hours(48)));
   });
 
+  await step("deadlines", async () => {
+    const today = todayEastern(now);
+    const soon = addWorkingDays(today, DUE_SOON_WORKING_DAYS);
+    for (const o of await store.owed()) {
+      if (!(OWED as readonly string[]).includes(o.status)) continue;
+      const promisedBy = promiseFor(o);
+      if (promisedBy <= soon) out.due.push({ id: o.id, status: o.status, promisedBy, late: promisedBy < today, test: o.test_mode === true });
+    }
+    out.due.sort((a, b) => a.promisedBy.localeCompare(b.promisedBy));
+  });
+
   return out;
+}
+
+/**
+ * The ops alert for orders due or late, or null when there are none. Its key
+ * carries the day, so it goes once a day while an order stays on the list.
+ * With live keys test orders are left out, as the weekly cap leaves them out
+ * (capacity.ts countsTestOrders). Order ids only: no name, email or address.
+ */
+export function dueAlert(r: Pick<HkReport, "due">, now: Date = new Date(), opts: { includeTest?: boolean } = {}): OpsAlert | null {
+  const due = r.due.filter((d) => opts.includeTest || !d.test);
+  if (!due.length) return null;
+  const late = due.filter((d) => d.late).length;
+  return {
+    key: `orders-due:${todayEastern(now)}`,
+    subject: late ? `${late} order${late === 1 ? "" : "s"} past the promised date${due.length > late ? `, ${due.length - late} due` : ""}` : `${due.length} order${due.length === 1 ? "" : "s"} due within a working day`,
+    lines: [
+      ...due.map((d) => `${d.late ? "LATE" : "due "}  ${d.id}  ${d.status}${d.test ? " (test)" : ""}  promised ${formatDay(d.promisedBy)}`),
+      "",
+      "Each is charged only on delivery. See one with: npx tsx scripts/report-order.ts show <order>",
+    ],
+  };
 }
 
 /** Whether the run found something a person must act on. */
@@ -162,6 +227,7 @@ export function summary(r: HkReport): string[] {
     r.stuck.length ? `STUCK IN CHARGING, no payment at Stripe (run deliver again): ${r.stuck.join(", ")}` : "",
     r.doublePaid.length ? `PAID MORE THAN ONCE (refund the extra in the Dashboard): ${r.doublePaid.join(", ")}` : "",
     `Request counters swept: ${r.swept}`,
+    r.due.length ? `Orders due within a working day or late: ${r.due.map((d) => `${d.id} (${d.late ? "late, " : ""}promised ${d.promisedBy}${d.test ? ", test" : ""})`).join(", ")}` : "",
     r.errors.length ? `Errors: ${r.errors.join("; ")}` : "",
   ].filter(Boolean);
 }

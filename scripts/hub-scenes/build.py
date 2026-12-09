@@ -115,6 +115,28 @@ def ground():
     return finish(S.svg())
 
 
+def rain():
+    """Radar rain over the block (thumbnail for the dashboard's rain tile)."""
+    S, houses, trees = block(6)
+    cell = 8
+    for ix in range(-120, 120, cell):
+        for iy in range(-80, 80, cell):
+            cx, cy = ix + cell / 2, iy + cell / 2
+            v = math.exp(-((cx - 10 + 0.35 * cy) / 34) ** 2) + 0.5 * math.exp(-((cx + 70) / 26) ** 2 - (cy / 60) ** 2)
+            if v < 0.18:
+                continue
+            col = "#9cc9dd" if v < 0.4 else ("#3d8fb3" if v < 0.65 else ("#e3b341" if v < 0.85 else "#d4532c"))
+            S.poly([(ix, iy), (ix + cell, iy), (ix + cell, iy + cell), (ix, iy + cell)], col, op=0.8)
+    for i, (x0, y0, x1, y1, h) in enumerate(houses):
+        if i == 9:
+            S.box(x0, y0, x1, y1, h, top="#141414", s1="#2a2a2a", s2="#2a2a2a", stroke="#141414")
+        else:
+            S.box(x0, y0, x1, y1, h)
+    for x, y, r in trees:
+        S.tree(x, y, r, 22)
+    return finish(S.svg())
+
+
 def lot(mode):
     S = Scene(420, 270, (-80, -60, 80, 60), rot=-28, tilt=0.6, zscale=1.0, pad=10, slab=8)
     S.slab_box(**SLAB)
@@ -171,6 +193,6 @@ def fire_lot():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("area-fire", area), ("block-wind", wind), ("block-ground", ground), ("lot-heat", lambda: lot("heat")),
-                     ("lot-cold", lambda: lot("cold")), ("lot-fire", fire_lot)):
+                     ("lot-cold", lambda: lot("cold")), ("lot-fire", fire_lot), ("block-rain", rain)):
         (OUT / f"{name}.svg").write_text(fn())
     print("ok", sorted(p.name for p in OUT.glob("*.svg")))

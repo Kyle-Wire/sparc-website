@@ -1,0 +1,344 @@
+{
+ "schema": "sparc-nature-profile/1",
+ "id": "PHL-POC-001",
+ "label": "Sample A · South Street block",
+ "built": "2026-12-09",
+ "area": {
+  "kind": "sample_square",
+  "describe": "a 120 m (394 ft) square at the middle of the block; no house is marked",
+  "m2": 14400.0
+ },
+ "compared_with": "63 squares of the same size stepped across the block; 'typical' is their middle half",
+ "parts": [
+  {
+   "id": "living_cover",
+   "name": "Living cover",
+   "status": "measured",
+   "what": "share of the area under plants, seen from above (tree crowns count over whatever is beneath them)",
+   "value": 10.5,
+   "unit": "%",
+   "detail": [
+    {
+     "label": "tree",
+     "value": 6.8,
+     "unit": "%"
+    },
+    {
+     "label": "shrub layer",
+     "value": 2.3,
+     "unit": "%"
+    },
+    {
+     "label": "low plants",
+     "value": 1.4,
+     "unit": "%"
+    },
+    {
+     "label": "roof",
+     "value": 55.5,
+     "unit": "%"
+    },
+    {
+     "label": "paved or bare ground",
+     "value": 33.9,
+     "unit": "%"
+    },
+    {
+     "label": "water",
+     "value": 0.0,
+     "unit": "%"
+    }
+   ],
+   "typical": {
+    "median": 19.2,
+    "low": 10.9,
+    "high": 25.2,
+    "n": 63
+   },
+   "higher_is_more": true,
+   "method": "Our own land-cover classifier (a small U-Net trained from scratch) on the 60 cm photo.",
+   "sources": [
+    "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)",
+    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used to teach and check the classifier"
+   ],
+   "limits": "A 60 cm cell is about 2 ft: planters, window boxes and narrow beds are too small to see. Spring photo: late-leafing trees read small."
+  },
+  {
+   "id": "layers",
+   "name": "Layers",
+   "status": "measured",
+   "what": "how many of the three plant layers are present: trees (4 m and taller), shrubs (1 to 4 m), low plants (under 1 m)",
+   "value": 3,
+   "unit": "of 3",
+   "detail": [
+    {
+     "label": "tree layer",
+     "value": 6.8,
+     "unit": "%"
+    },
+    {
+     "label": "shrub layer",
+     "value": 2.3,
+     "unit": "%"
+    },
+    {
+     "label": "low plants",
+     "value": 1.4,
+     "unit": "%"
+    }
+   ],
+   "typical": {
+    "median": 2.0,
+    "low": 2.0,
+    "high": 3.0,
+    "n": 63
+   },
+   "higher_is_more": true,
+   "method": "A layer counts when it covers at least 1% of the area and 4 m². Heights are learned from lidar; the map is read from the photo alone.",
+   "sources": [
+    "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)",
+    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used to teach and check the classifier"
+   ],
+   "limits": "The shrub layer is the classifier's weakest class. Layers under a tree crown can't be seen from above."
+  },
+  {
+   "id": "flowering_ground",
+   "name": "Flowering ground",
+   "status": "owner",
+   "what": "area of unmown, flowering planting. A 60 cm photo can't tell a meadow bed from a lawn, so this part is yours to tell us",
+   "value": null,
+   "unit": "ft²",
+   "detail": [
+    {
+     "label": "low plants seen from above (the most this could be)",
+     "value": 2189,
+     "unit": "ft²"
+    }
+   ],
+   "typical": null,
+   "higher_is_more": true,
+   "method": "Owner's entry, checked against the low-plant area seen from above.",
+   "sources": [
+    "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)"
+   ],
+   "limits": "Not measured. Sharper spring photos (15 cm or better) or the owner's own photos are needed."
+  },
+  {
+   "id": "connection",
+   "name": "Connection",
+   "status": "measured",
+   "what": "distance from the area to the nearest habitat patch: half an acre or more of joined-up plants, at least 30% trees",
+   "value": 227,
+   "unit": "ft",
+   "detail": [
+    {
+     "label": "on an easiest path between two patches",
+     "value": "no"
+    },
+    {
+     "label": "size of the nearest patch",
+     "value": 2.4,
+     "unit": "acres"
+    }
+   ],
+   "typical": {
+    "median": 0.0,
+    "low": 0.0,
+    "high": 77.3,
+    "n": 63
+   },
+   "higher_is_more": false,
+   "method": "Patches and paths from our land-cover map on a 3 m grid. Paths are least-cost corridors (within 5% of the cheapest route) between each patch and its three nearest.",
+   "sources": [
+    "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)"
+   ],
+   "limits": "Crossing costs (tree 1, shrub 1.5, low plants 3, paving 20, roof 40, water 60 per metre) are our starting values, not fitted to any animal. The map ends about 1 mile out."
+  },
+  {
+   "id": "rain_kept",
+   "name": "Rain kept",
+   "status": "measured",
+   "what": "share of the 10-year, 24-hour rain (123 mm) that does not run off, counting street-tree crowns as paving beneath",
+   "value": 6.6,
+   "unit": "%",
+   "detail": [
+    {
+     "label": "if every tree stood in open soil",
+     "value": 9.6,
+     "unit": "%"
+    },
+    {
+     "label": "of the first inch of rain",
+     "value": 23.7,
+     "unit": "%"
+    }
+   ],
+   "typical": {
+    "median": 6.8,
+    "low": 6.3,
+    "high": 7.7,
+    "n": 63
+   },
+   "higher_is_more": true,
+   "method": "USDA curve-number runoff (TR-55 equation 2-3, Ia = 0.2 S) on our land-cover map, soil group D.",
+   "sources": [
+    "USDA NRCS, Urban Hydrology for Small Watersheds, TR-55 (1986), Tables 2-2a and 2-2c",
+    "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)"
+   ],
+   "limits": "A rule-of-thumb estimate, not a FloodSim run. The photo can't show what is under a tree crown, so the number given treats it as paving and the detail shows the other end."
+  },
+  {
+   "id": "night_sky",
+   "name": "Night sky",
+   "status": "pending",
+   "what": "artificial light at night over the area, from NASA's Black Marble satellite record",
+   "value": null,
+   "unit": "nW/cm²/sr",
+   "typical": null,
+   "higher_is_more": false,
+   "method": "Not computed yet.",
+   "sources": [
+    "NASA Black Marble VNP46A4 (public domain)"
+   ],
+   "limits": "Needs a NASA Earthdata sign-in to download. One 500 m cell covers the whole block, so this part will describe the neighborhood, not the lot."
+  }
+ ],
+ "whatif": [
+  {
+   "id": "trees_in_beds",
+   "change": "Plant 10 trees in open soil; at 25 ft across, each crown covers about 490 ft²",
+   "effects": {
+    "living_cover": 3.2,
+    "rain_kept": 0.0
+   },
+   "heat": "Shade under the crowns; the heat lab gives the feels-like change.",
+   "rain": "Counted as paving beneath unless the tree stands in open soil.",
+   "fire": "Keep crowns 10 ft from the roof where wildfire can reach.",
+   "conflict": null
+  },
+  {
+   "id": "depave",
+   "change": "Lift 1,000 ft² of paving and plant low beds",
+   "effects": {
+    "living_cover": 0.6,
+    "rain_kept": 0.2
+   },
+   "heat": "Small: ground level only.",
+   "rain": "Soaks in more of every storm.",
+   "fire": "Low, watered beds are the safer choice near a wall.",
+   "conflict": null
+  },
+  {
+   "id": "meadow",
+   "change": "Stop mowing 1,000 ft² of low plants, or replant them as flowering beds",
+   "effects": {
+    "living_cover": 0.0,
+    "rain_kept": 0.0,
+    "flowering_ground": 1000
+   },
+   "heat": "No change.",
+   "rain": "No change in this estimate.",
+   "fire": "Tall dry growth within 5 ft of a wall is fuel where wildfire can reach.",
+   "conflict": "Good for pollinators; in wildfire country keep it 5 ft off the walls."
+  }
+ ],
+ "maps": [
+  {
+   "id": "square",
+   "title": "The sample square from above",
+   "image": "/example/sample-a/nature/square.webp",
+   "width": 2000,
+   "height": 1307,
+   "alt": "Bird's-eye model of the sample square: white buildings, dark green tree crowns, light green low plants, tan paving.",
+   "legend": [
+    {
+     "label": "Tree (4 m and taller)",
+     "colour": "#3f7a45"
+    },
+    {
+     "label": "Shrub layer (1 to 4 m)",
+     "colour": "#86ad5c"
+    },
+    {
+     "label": "Low plants (lawn, beds)",
+     "colour": "#c3dc94"
+    },
+    {
+     "label": "Paved or bare ground",
+     "colour": "#ddd7ca"
+    }
+   ],
+   "note": "Land cover read from the 60 cm photo by our own classifier. Tree crowns are drawn where the map says tree; their heights are drawn, not measured."
+  },
+  {
+   "id": "block",
+   "title": "The block it is compared with",
+   "image": "/example/sample-a/nature/block.webp",
+   "width": 2000,
+   "height": 1200,
+   "alt": "Bird's-eye model of the whole block with the sample square outlined; parks and street trees in green.",
+   "legend": [
+    {
+     "label": "Tree (4 m and taller)",
+     "colour": "#3f7a45"
+    },
+    {
+     "label": "Shrub layer (1 to 4 m)",
+     "colour": "#86ad5c"
+    },
+    {
+     "label": "Low plants (lawn, beds)",
+     "colour": "#c3dc94"
+    },
+    {
+     "label": "Paved or bare ground",
+     "colour": "#ddd7ca"
+    }
+   ],
+   "note": "Every same-size square on this block gives the 'typical' range beside each part."
+  },
+  {
+   "id": "connection",
+   "title": "Habitat patches and the easiest paths between them",
+   "image": "/example/sample-a/nature/connection.webp",
+   "width": 2000,
+   "height": 1200,
+   "alt": "Map of the neighborhood out to three quarters of a mile: habitat patches in dark green, easiest paths between them in orange, the block outlined.",
+   "legend": [
+    {
+     "label": "Habitat patch (half an acre or more)",
+     "colour": "#3f7a45"
+    },
+    {
+     "label": "Easiest paths between patches",
+     "colour": "#e0a23a"
+    },
+    {
+     "label": "Other plant cover",
+     "colour": "#cfe0ae"
+    }
+   ],
+   "note": "Patches are half an acre or more of joined-up plants, at least 30% trees. Paths use our starting crossing costs, not fitted to any animal."
+  }
+ ],
+ "classifier": {
+  "name": "our own classifier, a small network trained from scratch on open photos and open lidar",
+  "held_out_agreement": 0.788,
+  "baseline_agreement": 0.645,
+  "classes": [
+   "water",
+   "roof",
+   "paved or bare ground",
+   "tree",
+   "shrub layer",
+   "low plants"
+  ],
+  "note": "Trees (IoU 0.66) and roofs (0.75) are its strong classes; the shrub layer (0.18) and low plants (0.36) are weak, so read those two as rough. First pass: trained on 0.7 km²."
+ },
+ "credits": [
+  "Aerial photos: USDA National Agriculture Imagery Program (NAIP), 2022.",
+  "Heights for training: USGS 3D Elevation Program lidar.",
+  "Runoff method: USDA NRCS TR-55.",
+  "Buildings in the 3D views: as in the house report."
+ ]
+}

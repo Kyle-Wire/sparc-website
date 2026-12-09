@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HouseDashboard } from "@/components/house/HouseDashboard";
 import { ProgressTracker } from "@/components/house/ProgressTracker";
-import { currentUser, hasFloodLab, houseBundle, ownOrder, ownProfile } from "@/lib/house/server";
+import { currentUser, hasFloodLab, houseBundle, natureFile, ownOrder, ownProfile } from "@/lib/house/server";
+import { natureEnabled } from "@/lib/nature/flag";
 import { greetingName } from "@/lib/house/profile";
 import { stepsFor } from "@/lib/house/progress";
 import { planKey } from "@/lib/house/plan";
@@ -55,7 +56,11 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  const [bundle, lab] = await Promise.all([houseBundle(userId, id), hasFloodLab(userId, id)]);
+  const [bundle, lab, nature] = await Promise.all([
+    houseBundle(userId, id),
+    hasFloodLab(userId, id),
+    natureEnabled() ? natureFile(userId, id) : null,
+  ]);
   const labHref = lab && bundle?.floodLab.offered !== false ? `/account/house/${id}/playground` : null;
   const downloads = [
     { label: "House report (PDF)", href: `/api/reports/${id}/download` },
@@ -95,6 +100,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
       planKey={planKey(id)}
       playgroundHref={`/account/house/${id}/playground`}
       liveHref={`/account/house/${id}/live`}
+      natureHref={nature ? `/account/house/${id}/nature` : null}
       shareHref={`/account/house/${id}/share`}
     />
   );

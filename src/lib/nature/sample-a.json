@@ -15,32 +15,32 @@
    "name": "Living cover",
    "status": "measured",
    "what": "share of the area under plants, seen from above (tree crowns count over whatever is beneath them)",
-   "value": 10.5,
+   "value": 10.4,
    "unit": "%",
    "detail": [
     {
      "label": "tree",
-     "value": 6.8,
+     "value": 7.2,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 2.3,
+     "value": 2.4,
      "unit": "%"
     },
     {
      "label": "low plants",
-     "value": 1.4,
+     "value": 0.8,
      "unit": "%"
     },
     {
      "label": "roof",
-     "value": 55.5,
+     "value": 56.5,
      "unit": "%"
     },
     {
      "label": "paved or bare ground",
-     "value": 33.9,
+     "value": 33.1,
      "unit": "%"
     },
     {
@@ -50,13 +50,13 @@
     }
    ],
    "typical": {
-    "median": 19.2,
-    "low": 10.9,
+    "median": 18.8,
+    "low": 10.7,
     "high": 25.2,
     "n": 63
    },
    "higher_is_more": true,
-   "method": "Our own land-cover classifier (a small U-Net trained from scratch) on the 60 cm photo.",
+   "method": "Our own land-cover classifier (a small network trained from scratch, with a wide-context branch) on the 60 cm photo.",
    "sources": [
     "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)",
     "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used to teach and check the classifier"
@@ -68,22 +68,22 @@
    "name": "Layers",
    "status": "measured",
    "what": "how many of the three plant layers are present: trees (4 m and taller), shrubs (1 to 4 m), low plants (under 1 m)",
-   "value": 3,
+   "value": 2,
    "unit": "of 3",
    "detail": [
     {
      "label": "tree layer",
-     "value": 6.8,
+     "value": 7.2,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 2.3,
+     "value": 2.4,
      "unit": "%"
     },
     {
      "label": "low plants",
-     "value": 1.4,
+     "value": 0.8,
      "unit": "%"
     }
    ],
@@ -111,7 +111,7 @@
    "detail": [
     {
      "label": "low plants seen from above (the most this could be)",
-     "value": 2189,
+     "value": 1306,
      "unit": "ft²"
     }
    ],
@@ -128,12 +128,12 @@
    "name": "Connection",
    "status": "measured",
    "what": "distance from the area to the nearest habitat patch: half an acre or more of joined-up plants, at least 30% trees",
-   "value": 227,
+   "value": 295,
    "unit": "ft",
    "detail": [
     {
      "label": "on an easiest path between two patches",
-     "value": "no"
+     "value": "yes"
     },
     {
      "label": "size of the nearest patch",
@@ -142,9 +142,9 @@
     }
    ],
    "typical": {
-    "median": 0.0,
+    "median": 68.9,
     "low": 0.0,
-    "high": 77.3,
+    "high": 178.5,
     "n": 63
    },
    "higher_is_more": false,
@@ -159,24 +159,24 @@
    "name": "Rain kept",
    "status": "measured",
    "what": "share of the 10-year, 24-hour rain (123 mm) that does not run off, counting street-tree crowns as paving beneath",
-   "value": 6.6,
+   "value": 6.4,
    "unit": "%",
    "detail": [
     {
      "label": "if every tree stood in open soil",
-     "value": 9.6,
+     "value": 9.5,
      "unit": "%"
     },
     {
      "label": "of the first inch of rain",
-     "value": 23.7,
+     "value": 23.4,
      "unit": "%"
     }
    ],
    "typical": {
-    "median": 6.8,
-    "low": 6.3,
-    "high": 7.7,
+    "median": 6.5,
+    "low": 6.1,
+    "high": 7.4,
     "n": 63
    },
    "higher_is_more": true,
@@ -208,7 +208,7 @@
    "id": "trees_in_beds",
    "change": "Plant 10 trees in open soil; at 25 ft across, each crown covers about 490 ft²",
    "effects": {
-    "living_cover": 3.2,
+    "living_cover": 3.1,
     "rain_kept": 0.0
    },
    "heat": "Shade under the crowns; the heat lab gives the feels-like change.",
@@ -316,6 +316,10 @@
     {
      "label": "Other plant cover",
      "colour": "#cfe0ae"
+    },
+    {
+     "label": "Water",
+     "colour": "#8fbcd4"
     }
    ],
    "note": "Patches are half an acre or more of joined-up plants, at least 30% trees. Paths use our starting crossing costs, not fitted to any animal."
@@ -323,8 +327,8 @@
  ],
  "classifier": {
   "name": "our own classifier, a small network trained from scratch on open photos and open lidar",
-  "held_out_agreement": 0.788,
-  "baseline_agreement": 0.645,
+  "held_out_agreement": 0.885,
+  "baseline_agreement": 0.419,
   "classes": [
    "water",
    "roof",
@@ -333,7 +337,7 @@
    "shrub layer",
    "low plants"
   ],
-  "note": "Trees (IoU 0.66) and roofs (0.75) are its strong classes; the shrub layer (0.18) and low plants (0.36) are weak, so read those two as rough. First pass: trained on 0.7 km²."
+  "note": "Trees (IoU 0.61) and roofs (0.80) are its strong classes; the shrub layer (0.24) and low plants (0.57) are weak, so read those two as rough. Trained on about 3.1 km² across five lidar tiles; a fresh-ground exam is still to come."
  },
  "credits": [
   "Aerial photos: USDA National Agriculture Imagery Program (NAIP), 2022.",

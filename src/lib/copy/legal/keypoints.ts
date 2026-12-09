@@ -1,4 +1,4 @@
-import { STORM_AHEAD_YEAR, type LegalContext } from "./context";
+import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, type LegalContext } from "./context";
 import { LIABILITY_CAP } from "./terms";
 
 // The key points /terms shows, in plain words. Each card links to the section
@@ -69,7 +69,7 @@ export function keyPoints(c: LegalContext): KeyPoint[] {
       id: "storm-ahead",
       title: "Field Station",
       points: [
-        `Free for the first year with a report. After that ${STORM_AHEAD_YEAR} a year, only if you choose it. Nothing renews on its own.`,
+        `Free for the first 3 months with a report. After that ${FIELD_STATION_MONTH} a month or ${FIELD_STATION_YEAR} a year, only if you choose a plan. The free months never turn into a charge on their own, and you can cancel a plan in one click.`,
         "The home hub after your report: it watches storms and flooding, heat, winter weather, wildfire and ground movement around your home.",
         "Extra information, not an emergency alert. It can miss an event or be late. Official warnings and evacuation orders always come first, in their own words.",
       ],

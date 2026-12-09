@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AGREE_STATEMENT, REPORT, REPORT_TERMS_VERSION, formatPrice } from "../../payments/catalog";
 import { agreementText } from "./agreement";
-import { legalContext } from "./context";
+import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, legalContext } from "./context";
 import { parseLegal } from "./parse";
 import { refundsText } from "./refunds";
 import { termsText } from "./terms";
@@ -29,7 +29,7 @@ for (const env of [offEnv, onEnv]) {
     });
     test(`${name}: every price is the catalog price, never an old one`, () => {
       for (const m of text.matchAll(/\$\d+(?:,\d{3})*/g)) {
-        const ok = [formatPrice(REPORT.priceCents), "$79", "$1,500", "$99", "$100", "$300"].includes(m[0]);
+        const ok = [formatPrice(REPORT.priceCents), FIELD_STATION_MONTH, FIELD_STATION_YEAR, "$1,500", "$99", "$100", "$300"].includes(m[0]);
         assert.ok(ok, `unexpected figure ${m[0]}`);
       }
     });

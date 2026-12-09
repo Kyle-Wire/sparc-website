@@ -185,6 +185,7 @@
 .plan h3 { margin: 0; font-size: 19px; }
 .plan .plan-price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .plan .plan-price small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.plan .plan-alt { margin: -4px 0 4px; font-size: 14px; color: var(--ink-2); }
 .plan ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
 .plan .plan-go { margin-top: auto; padding-top: 8px; }
 
@@ -431,9 +432,28 @@ footer { padding: 44px 0 28px; }
 
 /* Field Station, the home hub (/field-station, /es/field-station; components/hub/HubPage.tsx + HubDashboard.tsx) */
 .fs-hero { padding-bottom: 28px; }
-.fs-offer { margin: 16px 0 0; max-width: 780px; font-size: 16px; line-height: 1.5; padding: 12px 16px; border-left: 4px solid var(--flood); background: var(--bg-elevated); border-radius: 6px; }
-.fs-offer span { color: var(--ink-2); }
-.fs-dash { padding-top: 0; }
+.fs-plans { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 22px 0 0; max-width: 860px; }
+.fs-plan { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; background: var(--paper); display: grid; gap: 4px; align-content: start; }
+.fs-plan strong { font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
+.fs-plan span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.fs-plan-free { border-color: var(--flood); border-width: 2px; background: #eaf3f6; }
+.fs-plan-free strong { font-size: 26px; color: var(--ink); }
+.fs-promise { margin: 12px 0 0; max-width: 860px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.fs-promise span { color: var(--muted); }
+/* The sample band: one tint from the top of the sample to the bottom, edge to edge (Kyle, 9 Dec 2026). */
+.fs-dash { background: #dfe8ec; border-top: 1px solid #b9cad2; border-bottom: 1px solid #b9cad2; padding: 34px 0 30px; }
+.fs-band-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.fs-band-head h2 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); }
+.fs-band-tag { font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 4px; }
+.fs-band-end { display: flex; align-items: center; gap: 12px; margin-top: 18px; font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #4d6470; }
+.fs-band-end::before, .fs-band-end::after { content: ""; flex: 1; height: 1px; background: #b9cad2; }
+.hz-edge { font-weight: 650; }
+@media (max-width: 760px) {
+  .fs-plans { grid-template-columns: 1fr; }
+  .fs-plan { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
+  .fs-plan strong { font-size: 24px; }
+  .fs-dash { padding: 24px 0 22px; }
+}
 .fs-price { padding: 24px; }
 .fs-price h3 { margin: 6px 0 4px; font-size: 22px; }
 .fs-pbody { font-size: 14px; color: var(--ink-2); line-height: 1.6; margin: 8px 0 12px; }
@@ -487,9 +507,6 @@ footer { padding: 44px 0 28px; }
 .fd-src { font: 500 11px/1.4 var(--font-mono); color: var(--muted); margin: 0; }
 .fd-hz { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
 .fd-art { min-width: 0; }
-.fd-imgs { background: var(--bg-elevated); border: 1px solid var(--rule); border-top: 4px solid var(--hc); border-radius: 10px; padding: 10px; display: grid; }
-.fd-imgs img { width: 100%; height: auto; display: block; }
-.fd-imgs2 { grid-template-columns: 3fr 2fr; gap: 10px; align-items: center; }
 .fd-key { margin: 8px 2px 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .fd-track { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .fd-track li { text-align: center; padding: 8px 4px; border: 1px solid var(--rule); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg-elevated); }
@@ -526,7 +543,6 @@ footer { padding: 44px 0 28px; }
   .fd-thumb { height: 84px; }
   .fd-big { font-size: 24px; }
   .fd-tline { display: none; }
-  .fd-imgs2 { grid-template-columns: 1fr; }
   .fd-lists { grid-template-columns: 1fr; }
   .fd-track { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
   .fd-track li { font-size: 10px; padding: 6px 2px; }

@@ -8,7 +8,14 @@ export function hello(name: string | null, now: Date): string {
   return `Good ${partOfDay(now)}${name ? `, ${name}` : ""}. Here is how your house handles weather.`;
 }
 
-/** A year from delivery: Field Station's free year and the free-update window (business/15-update-policy.md). */
+/** Months from delivery: Field Station's free months (3, Kyle 9 Dec 2026). */
+export function monthsAfter(deliveredAt: string, months: number): string {
+  const d = new Date(deliveredAt);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return DAY(d.toISOString());
+}
+
+/** A year from delivery: the free-update window (business/15-update-policy.md). */
 export function yearAfter(deliveredAt: string): string {
   const d = new Date(deliveredAt);
   d.setUTCFullYear(d.getUTCFullYear() + 1);

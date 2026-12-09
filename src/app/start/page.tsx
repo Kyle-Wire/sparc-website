@@ -118,7 +118,7 @@ export default async function StartPage({ searchParams }: Props) {
                 <li>The report, findings first, each with its range, then what to check at the house</li>
                 <li>An atlas that opens with no internet, print-ready maps and the data files</li>
                 <li>Free corrections for good, and 12 months of updates</li>
-                <li>A year of Field Station, free. Messages have not started yet. Your free year starts the day they do.</li>
+                <li>3 months of Field Station, free, then $10 a month or $96 a year if you choose it. Messages have not started yet. Your free months start the day they do.</li>
               </ul>
               <p className="journey-aside">
                 <Link href="/report/sample">Read a whole sample report</Link>, free.

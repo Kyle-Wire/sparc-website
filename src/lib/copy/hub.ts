@@ -5,7 +5,7 @@
 // Round 2 (Kyle, 9 Dec: "feels a bit disorganized ... present it as the dashboard that they would see ... key
 // tabs on the top", everything bird's-eye): the page is a sample dashboard with tabs, framed by what research on
 // selling a continuing service says (PR 147): a house you can click through, the year as separate moments, the
-// yearly price shown plainly with a monthly reference, opt-in renewal as a feature, every hazard paired with one
+// price shown plainly, free months that never turn into a charge on their own, every hazard paired with one
 // thing to do, outside sources as the proof, and no fear selling.
 //
 // Rules this copy keeps:
@@ -15,7 +15,12 @@
 //   (fire spread chance waits on FireSim; forecast runs for wind and heat wait on theirs; ground updates wait on
 //   our own radar processing).
 // - Air temperature (the station's) and feels-like (PET, on the lot) are different numbers. Never swapped.
-// - The sample is made up and says so.
+// - The sample is made up and says so. It is the same made-up house and block as every scene on the page
+//   (components/stormahead/town3d.ts): a row house mid-block.
+// - Price (Kyle, 9 Dec 2026): 3 months free with a report, then $10 a month or $96 a year; a plan renews until
+//   cancelled, in one click; the free months never turn into a charge on their own.
+
+import type { HazardSceneWords } from "@/components/hub/HazardScene";
 
 export const HUB_NAME = "Field Station";
 export const HUB_PATH = "/field-station";
@@ -31,10 +36,8 @@ export type HubHazard = {
   big: string;
   bigUnit: string;
   tile: string;
-  img?: string;
-  img2?: string;
+  thumb: string;
   alt: string;
-  alt2?: string;
   legend: string;
   official: string;
   house: string;
@@ -53,7 +56,10 @@ export type HubCopy = {
   h1: string;
   lead: string;
   offer: string;
+  plans: { free: string; freeNote: string; month: string; monthNote: string; year: string; yearNote: string; promise: string; cta: string; all: string };
+  scene: HazardSceneWords;
   notStarted: string;
+  band: { kicker: string; h2: string; end: string };
   sceneLabel: string;
   dash: {
     label: string;
@@ -84,10 +90,7 @@ export type HubCopy = {
   stageLines: string[];
   hazards: HubHazard[];
   voice: { kicker: string; h2: string; tells: string[]; neverKicker: string; never: string[] };
-  price: {
-    kicker: string; h2: string; free: string; freeNote: string; after: string; afterNote: string; body: string;
-    reminderTitle: string; reminderFrom: string; reminder: string; cta: string; plans: string;
-  };
+  price: { kicker: string; h2: string; body: string; reminderTitle: string; reminderFrom: string; reminder: string };
   acorn: { b: string; link: string };
 };
 
@@ -97,20 +100,42 @@ export const HUB_EN: HubCopy = {
   lang: "en",
   title: "Field Station, the home hub",
   description:
-    "Your SPARC Labs Field Kit report is the start. Field Station is your house's own dashboard after it: rain, wind, wildfire, heat, cold and the ground, with the official word always first. Free for the first year with every report, then $79 a year only if you choose it.",
+    "Your SPARC Labs Field Kit report is the start. Field Station is your house's own dashboard after it: rain, wind, wildfire, heat, cold and the ground, with the official word always first. Free for 3 months with every report, then $10 a month or $96 a year, only if you choose it.",
   badge: "field station · your home hub",
   h1: "Your house, watched every day after the report.",
   lead:
     "The report is your house's profile, made once. Field Station is its dashboard from then on: the official word for your area first, what changed since your report, and one thing worth doing about it. Click through the sample below.",
-  offer: "Free for the first year with every report. Then $79 a year (about $6.60 a month), only if you choose it.",
-  notStarted: "Messages have not started yet. Your free year starts the day they do.",
+  offer: "3 months free with every report. Then $10 a month or $96 a year, only if you choose it.",
+  plans: {
+    free: "3 months free", freeNote: "with every SPARC Labs Field Kit report. No card asked.",
+    month: "$10", monthNote: "a month after that, cancel any time",
+    year: "$96", yearNote: "a year: 20% less, about $8 a month",
+    promise: "The free months never turn into a charge on their own. A plan you choose renews until you cancel, in one click from your account.",
+    cta: "Get a report", all: "All plans",
+  },
+  scene: {
+    house: "your house",
+    fireEdge: "Ridge Fire, 9 mi WSW, off the map",
+    play: "Play", pause: "Pause",
+    chip: { wind: "Wind across the block", fire: "Wildfire smoke and the zones around the house", heat: "How it feels outdoors (PET), not air temperature", cold: "Cold wind and snow before dawn", ground: "Ten years of satellite radar passes" },
+    line: {
+      wind: ["Thursday afternoon: forecast gusts building", "Gusts strongest along the street in front", "Gusts easing toward evening"],
+      fire: ["Smoke drifting in from the Ridge Fire", "The forecast wind blows from the fire toward the house", "Around the house: the 5, 30 and 100 ft zones"],
+      heat: ["1 PM", "2 PM", "3 PM", "4 PM", "5 PM", "6 PM", "7 PM"].map((h) => `${h} · hottest on open paving, coolest under trees`),
+      cold: ["2 AM", "3 AM", "4 AM", "5 AM", "6 AM", "7 AM"].map((h) => `${h} · snow drifting into the lee of the rows`),
+      ground: Array.from({ length: 11 }, (_, k) => `${2016 + k} · each sweep is one radar pass`),
+    },
+    legend: { wind: ["calm", "strong"], fire: ["100 ft zone", "5 ft zone"], heat: ["feels cooler", "hotter"], cold: ["sheltered", "exposed"], ground: ["steady", "settled more"] },
+  },
+  notStarted: "Messages have not started yet. Your free months start the day they do.",
+  band: { kicker: "The sample", h2: "A made-up row house, a made-up storm and a made-up fire. Click through the tabs.", end: "End of the sample" },
   sceneLabel:
     "Illustration, seen from straight above: a neighborhood of white row houses. A line of rain cells, shown as radar colors on the ground and roofs, moves across it toward one house. The five stages light up in turn as it comes: quiet, watching, preparing (the house's models run on a lighter, middle and heavier version of the storm), storm here, and after.",
   dash: {
     label: "Sample Field Station dashboard",
     sample: "Sample · made-up house, fire and storm",
-    house: "Sample C · hillside lot",
-    houseSub: "A made-up lot on a foothill street. Every hazard we watch for this house, on one screen.",
+    house: "Sample house · mid-row",
+    houseSub: "A made-up row house on a made-up block, the same one in every picture. Every hazard we watch for it, on one screen.",
     updated: "Updated Wed 2:10 PM",
     officialTag: "Official",
     officialLine: "National Weather Service: Red Flag Warning for this area until Thu 8 PM.",
@@ -123,7 +148,7 @@ export const HUB_EN: HubCopy = {
       { t: "2:10 PM", b: "Fire moved to Preparing. Ridge Fire inside 10 miles, and Thursday's forecast wind blows from it toward the house.", src: "NIFC perimeter · NWS forecast" },
       { t: "1:55 PM", b: "Wind moved to Watching. Gusts to 45 mph forecast Thursday afternoon.", src: "NWS forecast grid" },
       { t: "10:12 AM", b: "Official: NWS Red Flag Warning issued for this area, until Thu 8 PM.", src: "api.weather.gov" },
-      { t: "Tue 9 AM", b: "Season: plants around the lot are drier than 9 years in 10 for early December.", src: "gridMET fuel moisture" },
+      { t: "Tue 9 AM", b: "Season: plants around the block are drier than 9 years in 10 for early December.", src: "gridMET fuel moisture" },
     ],
     openTab: "Open",
     official: "Official now",
@@ -148,25 +173,25 @@ export const HUB_EN: HubCopy = {
     {
       key: "fire", color: C.fire, name: "Wildfire", stage: 2, big: "2", bigUnit: "fires within 25 mi",
       tile: "Nearest: Ridge Fire, 9 mi WSW. Thursday's wind blows from it toward the house.",
-      img: "/hub/area-fire.svg", img2: "/hub/lot-fire.svg",
-      alt: "Seen from above: hills around the house, with rings at 10 and 25 miles, a fire to the west-southwest, satellite heat spots near it, and arrows for the forecast wind.",
-      alt2: "Seen from above: the lot, with rings at 5, 30 and 100 feet around the house and dry grass along one edge.",
-      legend: "Left: rings at 10 and 25 miles from the house (black pin), the fire (orange), satellite heat spots (red), forecast wind (arrows). Right: your lot, with rings at 5, 30 and 100 feet.",
+      thumb: "/hub/thumb-fire.jpg",
+      alt: "Seen from straight above: the block, with smoke drifting over it from the west-southwest and three zones drawn around the house at 5, 30 and 100 feet.",
+      legend: "Smoke from the Ridge Fire, 9 miles west-southwest and off this map, drifts over the block with the forecast wind. Around the house: the 5, 30 and 100 ft zones.",
       official: "Red Flag Warning until Thu 8 PM. No evacuation order for this zone. If one comes, it is the only thing we send, word for word, with your county's link.",
-      house: "Brush 140 ft west, upslope. Plants within 5 ft of the house on 3 of 4 sides.",
-      todo: "Clear the first 5 ft around the house: move the woodpile and the doormat.",
+      house: "A wooden fence and back-yard tree within 5 ft of the house. The nearest open grass is the park two blocks west.",
+      todo: "Clear what burns from the first 5 ft: the woodpile, the doormat and dry leaves.",
       now: ["Fires and satellite heat spots within 25 miles, and which way the forecast wind blows", "Red Flag Warnings and Fire Weather Watches", "Evacuation orders, word for word, with your county's link"],
       coming: ["The chance a fire reaches within a mile in 6, 12 and 24 hours"],
       src: "NIFC · NASA FIRMS · NWS · your county",
     },
     {
       key: "rain", color: C.rain, name: "Rain and flooding", stage: 0, big: "0.0", bigUnit: "in, last 72 h",
-      tile: "Dry. The first heavy rain after a fire brings a burn-scar flood watch.",
+      tile: "Dry. No flood watch. Your house's storms are pre-run and ready.",
+      thumb: "/hub/thumb-rain.jpg",
       alt: "",
       legend: "When a storm does come: radar colors move across the block and the five stages light up as it passes. A made-up storm.",
       official: "No flood watch or warning for this area.",
-      house: "In a heavy storm, water gathers first in the gully behind the lot.",
-      todo: "Clear the gully drain before the wet season.",
+      house: "In a heavy storm, water stands first at the low corner of the street in front.",
+      todo: "Clear leaves off the storm drain at the corner before heavy rain.",
       now: ["Flood watches and warnings, word for word", "River and tide gauges near you against their flood stages", "Your house's flood model on the storm as forecast: lighter, middle and heavier"],
       coming: ["The rain that actually fell, run through your house's model after the storm"],
       src: "NWS · USGS gauges · NOAA radar",
@@ -174,39 +199,39 @@ export const HUB_EN: HubCopy = {
     {
       key: "wind", color: C.wind, name: "Wind", stage: 1, big: "45", bigUnit: "mph gusts Thu",
       tile: "Official forecast. Your house's direction runs are on file.",
-      img: "/hub/block-wind.svg",
-      alt: "Seen from above: a block of houses, with wind lines curving around them and speeding up at the street ends.",
-      legend: "Dashed lines: the wind, speeding up where the street funnels it. Dark house: yours.",
+      thumb: "/hub/thumb-wind.jpg",
+      alt: "Seen from straight above: the block, colored by wind speed, faster along the streets and slower in the lee of the rows, with streaks moving with the wind.",
+      legend: "The wind across the block: darker green and amber are faster, along the streets it runs down; pale is the lee of the rows. Streaks move with it.",
       official: "Forecast gusts to 45 mph Thursday afternoon, from the west-southwest.",
-      house: "The west wall takes the strongest gusts from this direction.",
-      todo: "Bring in or tie down what sits on the west side before Thursday.",
+      house: "Mid-row, with the street in front running straight into this wind: gusts are strongest along the front.",
+      todo: "Bring in what sits on the front steps and in the back yard before Thursday.",
       now: ["High wind and hurricane warnings, and the forecast gusts", "Which of your walls and trees face that direction"],
       coming: ["Your house's wind model run on the forecast storm"],
       src: "NWS forecast grid",
     },
     {
       key: "heat", color: C.heat, name: "Heat", stage: 0, big: "68°", bigUnit: "air at the station",
-      tile: "On afternoons like this, your report found the lot feels 61° in the oak's shade to 79° on the sunny patio.",
-      img: "/hub/lot-heat.svg",
-      alt: "Seen from above: the lot, shaded from cooler under the trees to hotter on the open paving.",
-      legend: "How it feels outdoors on an afternoon like this: pale under the trees, deep red on paving in full sun.",
+      tile: "On afternoons like this, your report found the street in front feels about 79°, the shaded back yard about 61°.",
+      thumb: "/hub/thumb-heat.jpg",
+      alt: "Seen from straight above: the block, colored by how hot it feels outdoors, deep red on open paving and pale under trees, with shadows moving through the afternoon.",
+      legend: "How it feels outdoors through an afternoon (PET): hottest on open paving, coolest under trees. The shadows move with the sun.",
       official: "No heat alert.",
-      house: "On hot afternoons the patio is the hottest spot on the lot, and the oak's shade the coolest.",
-      todo: "On a heat-alert day, use the shaded side, not the patio.",
-      range: { lo: "61°", hi: "79°", loLabel: "under the oak", hiLabel: "sunny patio", note: "How it feels outdoors (PET) on afternoons like this, from your report's heat model. Not air temperature, and not the temperature indoors." },
-      now: ["Heat advisories and warnings", "The station's air temperature beside your lot's feels-like range"],
-      coming: ["Tomorrow's feels-like range on your lot, from the forecast"],
+      house: "On hot afternoons the street and pavement in front are the hottest spots; the back yard under the tree is the coolest.",
+      todo: "On a heat-alert day, use the back yard's shade, not the front steps.",
+      range: { lo: "61°", hi: "79°", loLabel: "back yard, in shade", hiLabel: "street in front", note: "How it feels outdoors (PET) on afternoons like this, from your report's heat model. Not air temperature, and not the temperature indoors." },
+      now: ["Heat advisories and warnings", "The station's air temperature beside your block's feels-like range"],
+      coming: ["Tomorrow's feels-like range on your block, from the forecast"],
       src: "NWS · nearest airport station · HeatSim",
     },
     {
       key: "cold", color: C.cold, name: "Cold and snow", stage: 0, big: "41°", bigUnit: "station low tonight",
-      tile: "On nights like this, your report found the open lawn is the coldest spot, feeling about 33°. No freeze forecast.",
-      img: "/hub/lot-cold.svg",
-      alt: "Seen from above: the lot on a winter morning, darker blue where the cold wind hits, a pale strip in the lee of the house.",
-      legend: "Before dawn: darker blue takes more of the cold wind; the pale strip is sheltered, and where snow drifts in.",
+      tile: "On nights like this, your report found the open street feels coldest, about 33°. No freeze forecast.",
+      thumb: "/hub/thumb-cold.jpg",
+      alt: "Seen from straight above: the block before dawn, darker blue where the cold wind hits, with snow falling and drifting into the lee of the rows.",
+      legend: "Before dawn: darker blue takes more of the cold wind; snow falls and drifts into the lee of the rows.",
       official: "No winter storm or freeze warning.",
-      house: "The north wall and the open lawn take the cold wind. Snow drifts against the south side.",
-      todo: "If a freeze is forecast, cover the pipes on the north wall.",
+      house: "The cold wind comes down the street from the north-west; snow drifts into the back yards on the sheltered side.",
+      todo: "If a freeze is forecast, open the cabinet doors under sinks on outside walls.",
       now: ["Winter storm and extreme cold warnings, and the forecast low", "Which walls take the cold wind and where snow piles"],
       coming: ["Drifts and the cold wind run on the storm as forecast"],
       src: "NWS · nearest airport station",
@@ -214,9 +239,9 @@ export const HUB_EN: HubCopy = {
     {
       key: "ground", color: C.ground, name: "The ground", stage: 0, big: "12", bigUnit: "days since the last radar pass",
       tile: "Your report's ground reading is on file. The next satellite pass is due in a few days.",
-      img: "/hub/block-ground.svg",
-      alt: "Seen from above: the block, with the ground shaded by how much it has moved over ten years, slightly more under one corner.",
-      legend: "Ground movement over ten years: darker brown has settled a little more.",
+      thumb: "/hub/thumb-ground.jpg",
+      alt: "Seen from straight above: the block, with ten years of satellite radar passes sweeping over it and the ground shaded slightly darker under the block east of the house.",
+      legend: "Ten years of radar passes, one sweep at a time: darker brown has settled a little more, under the block east of the house.",
       official: "No official ground notice for this area.",
       house: "The report's ten-year reading for your block, with what it means.",
       todo: "If you see new cracks, photograph them with a date: they help us check the readings.",
@@ -238,18 +263,12 @@ export const HUB_EN: HubCopy = {
     never: ["That you are safe, or that it is all clear", "Whether to stay or leave: that is for your local officials"],
   },
   price: {
-    kicker: "the offer",
-    h2: "Included for a year. Yours to keep after that.",
-    free: "Free",
-    freeNote: "for the first year, with every SPARC Labs Field Kit report. No card asked.",
-    after: "$79 a year",
-    afterNote: "about $6.60 a month, billed once a year, only if you choose it",
-    body: "Nothing renews on its own. Thirty days before your year ends we send one email, and you decide.",
-    reminderTitle: "Your Field Station year ends on 9 Dec",
-    reminderFrom: "From SPARC Labs, 30 days before",
-    reminder: "Keep it for another year for $79, or do nothing and it simply stops. Your report stays yours either way.",
-    cta: "Get a report",
-    plans: "All plans",
+    kicker: "before you decide",
+    h2: "One reminder, then your choice.",
+    body: "About 14 days before your free months end, we send one email. Pick monthly or yearly to keep it, or do nothing and it stops.",
+    reminderTitle: "Your 3 free months of Field Station end on 9 Mar",
+    reminderFrom: "From SPARC Labs, about 14 days before",
+    reminder: "Keep it for $10 a month or $96 a year, or do nothing and it simply stops. Your report stays yours either way.",
   },
   acorn: { b: "Coming next: with an Acorn sensor in your yard, Field Station reads rain, wind, heat and water at your own house.", link: "Meet Acorn" },
 };
@@ -258,20 +277,42 @@ export const HUB_ES: HubCopy = {
   lang: "es",
   title: "Field Station, el centro de su casa",
   description:
-    "Su informe SPARC Labs Field Kit es el comienzo. Field Station es el panel propio de su casa después: lluvia, viento, incendios, calor, frío y el suelo, siempre con el aviso oficial primero. Gratis el primer año con cada informe; después, $79 al año solo si usted lo decide.",
+    "Su informe SPARC Labs Field Kit es el comienzo. Field Station es el panel propio de su casa después: lluvia, viento, incendios, calor, frío y el suelo, siempre con el aviso oficial primero. Gratis 3 meses con cada informe; después, $10 al mes o $96 al año, solo si usted lo decide.",
   badge: "field station · el centro de su casa",
   h1: "Su casa, vigilada cada día después del informe.",
   lead:
     "El informe es el perfil de su casa, hecho una vez. Field Station es su panel a partir de entonces: primero el aviso oficial para su zona, qué cambió desde su informe y una cosa que vale la pena hacer. Recorra el ejemplo de abajo.",
-  offer: "Gratis el primer año con cada informe. Después, $79 al año (unos $6.60 al mes), solo si usted lo decide.",
-  notStarted: "Los mensajes aún no han comenzado. Su año gratis empieza el día que comiencen.",
+  offer: "3 meses gratis con cada informe. Después, $10 al mes o $96 al año, solo si usted lo decide.",
+  plans: {
+    free: "3 meses gratis", freeNote: "con cada informe SPARC Labs Field Kit. Sin pedir tarjeta.",
+    month: "$10", monthNote: "al mes después, cancele cuando quiera",
+    year: "$96", yearNote: "al año: 20% menos, unos $8 al mes",
+    promise: "Los meses gratis nunca se convierten solos en un cobro. Un plan que usted elige se renueva hasta que lo cancele, con un clic desde su cuenta.",
+    cta: "Pedir un informe", all: "Todos los planes",
+  },
+  scene: {
+    house: "su casa",
+    fireEdge: "Incendio Ridge, 9 mi al OSO, fuera del mapa",
+    play: "Reproducir", pause: "Pausa",
+    chip: { wind: "El viento sobre la cuadra", fire: "Humo del incendio y las zonas alrededor de la casa", heat: "Cómo se siente afuera (PET), no la temperatura del aire", cold: "Viento frío y nieve antes del amanecer", ground: "Diez años de pasadas de radar satelital" },
+    line: {
+      wind: ["Jueves por la tarde: crecen las ráfagas pronosticadas", "Ráfagas más fuertes a lo largo de la calle de enfrente", "Las ráfagas bajan hacia la noche"],
+      fire: ["Humo que llega del incendio Ridge", "El viento pronosticado sopla desde el incendio hacia la casa", "Alrededor de la casa: las zonas de 5, 30 y 100 pies"],
+      heat: ["1 p. m.", "2 p. m.", "3 p. m.", "4 p. m.", "5 p. m.", "6 p. m.", "7 p. m."].map((h) => `${h} · más caliente en el pavimento, más fresco bajo los árboles`),
+      cold: ["2 a. m.", "3 a. m.", "4 a. m.", "5 a. m.", "6 a. m.", "7 a. m."].map((h) => `${h} · la nieve se acumula al resguardo de las hileras`),
+      ground: Array.from({ length: 11 }, (_, k) => `${2016 + k} · cada barrido es una pasada de radar`),
+    },
+    legend: { wind: ["calma", "fuerte"], fire: ["zona de 100 pies", "zona de 5 pies"], heat: ["más fresco", "más caliente"], cold: ["resguardado", "expuesto"], ground: ["estable", "se asentó más"] },
+  },
+  notStarted: "Los mensajes aún no han comenzado. Sus meses gratis empiezan el día que comiencen.",
+  band: { kicker: "El ejemplo", h2: "Una casa adosada, una tormenta y un incendio inventados. Recorra las pestañas.", end: "Fin del ejemplo" },
   sceneLabel:
     "Ilustración vista desde arriba: un barrio de casas adosadas blancas. Una línea de celdas de lluvia, en colores de radar, avanza hacia una casa. Las cinco etapas se encienden una tras otra: calma, vigilancia, preparación (los modelos de la casa corren con una versión más ligera, media y más fuerte), tormenta aquí y después.",
   dash: {
     label: "Ejemplo del panel de Field Station",
     sample: "Ejemplo · casa, incendio y tormenta inventados",
-    house: "Ejemplo C · terreno en ladera",
-    houseSub: "Un terreno inventado en una calle de colinas. Cada peligro que vigilamos para esta casa, en una pantalla.",
+    house: "Casa de ejemplo · a mitad de la hilera",
+    houseSub: "Una casa adosada inventada en una cuadra inventada, la misma en cada imagen. Cada peligro que vigilamos para ella, en una pantalla.",
     updated: "Actualizado mié 2:10 p. m.",
     officialTag: "Oficial",
     officialLine: "Servicio Meteorológico Nacional: aviso de bandera roja para esta zona hasta el jue a las 8 p. m.",
@@ -284,7 +325,7 @@ export const HUB_ES: HubCopy = {
       { t: "2:10 p. m.", b: "Incendio pasó a Preparación. El incendio Ridge está a menos de 10 millas y el viento del jueves sopla desde él hacia la casa.", src: "Perímetro NIFC · pronóstico NWS" },
       { t: "1:55 p. m.", b: "Viento pasó a Vigilancia. Ráfagas de hasta 45 mph el jueves por la tarde.", src: "Pronóstico NWS" },
       { t: "10:12 a. m.", b: "Oficial: el NWS emitió un aviso de bandera roja para esta zona, hasta el jue a las 8 p. m.", src: "api.weather.gov" },
-      { t: "mar 9 a. m.", b: "Temporada: las plantas del terreno están más secas que 9 de cada 10 años a principios de diciembre.", src: "Humedad de combustible gridMET" },
+      { t: "mar 9 a. m.", b: "Temporada: las plantas de la cuadra están más secas que 9 de cada 10 años a principios de diciembre.", src: "Humedad de combustible gridMET" },
     ],
     openTab: "Abrir",
     official: "Lo oficial ahora",
@@ -309,25 +350,25 @@ export const HUB_ES: HubCopy = {
     {
       key: "fire", color: C.fire, name: "Incendios forestales", stage: 2, big: "2", bigUnit: "incendios a menos de 25 mi",
       tile: "El más cercano: incendio Ridge, 9 mi al OSO. El viento del jueves sopla desde él hacia la casa.",
-      img: "/hub/area-fire.svg", img2: "/hub/lot-fire.svg",
-      alt: "Visto desde arriba: colinas alrededor de la casa, con anillos a 10 y 25 millas, un incendio al oeste-suroeste, puntos de calor satelitales y flechas del viento pronosticado.",
-      alt2: "Visto desde arriba: el terreno, con anillos a 5, 30 y 100 pies alrededor de la casa y pasto seco en un borde.",
-      legend: "Izquierda: anillos a 10 y 25 millas de la casa (alfiler negro), el incendio (naranja), puntos de calor satelitales (rojo), viento pronosticado (flechas). Derecha: su terreno, con anillos a 5, 30 y 100 pies.",
+      thumb: "/hub/thumb-fire.jpg",
+      alt: "Visto desde arriba: la cuadra, con humo que llega del oeste-suroeste y tres zonas dibujadas alrededor de la casa a 5, 30 y 100 pies.",
+      legend: "El humo del incendio Ridge, a 9 millas al oeste-suroeste y fuera de este mapa, cruza la cuadra con el viento pronosticado. Alrededor de la casa: las zonas de 5, 30 y 100 pies.",
       official: "Aviso de bandera roja hasta el jue a las 8 p. m. No hay orden de evacuación para esta zona. Si llega una, es lo único que enviamos, palabra por palabra, con el enlace de su condado.",
-      house: "Matorral a 140 pies al oeste, cuesta arriba. Plantas a menos de 5 pies de la casa en 3 de 4 lados.",
-      todo: "Despeje los primeros 5 pies alrededor de la casa: mueva la leña y el felpudo.",
+      house: "Una cerca de madera y un árbol del patio a menos de 5 pies de la casa. El pasto abierto más cercano es el parque, dos cuadras al oeste.",
+      todo: "Quite lo que arde de los primeros 5 pies: la leña, el felpudo y las hojas secas.",
       now: ["Incendios y puntos de calor satelitales a menos de 25 millas, y hacia dónde sopla el viento", "Avisos de bandera roja y vigilancias de tiempo de incendio", "Órdenes de evacuación, palabra por palabra, con el enlace de su condado"],
       coming: ["La probabilidad de que un incendio llegue a menos de una milla en 6, 12 y 24 horas"],
       src: "NIFC · NASA FIRMS · NWS · su condado",
     },
     {
       key: "rain", color: C.rain, name: "Lluvia e inundaciones", stage: 0, big: "0.0", bigUnit: "pulg., últimas 72 h",
-      tile: "Seco. La primera lluvia fuerte después de un incendio trae una vigilancia por inundación en zona quemada.",
+      tile: "Seco. No hay vigilancia de inundación. Las tormentas de su casa están precalculadas.",
+      thumb: "/hub/thumb-rain.jpg",
       alt: "",
       legend: "Cuando llega una tormenta: los colores del radar cruzan la cuadra y las cinco etapas se encienden al pasar. Una tormenta inventada.",
       official: "No hay vigilancia ni aviso de inundación para esta zona.",
-      house: "En una tormenta fuerte, el agua se junta primero en la cañada detrás del terreno.",
-      todo: "Limpie el desagüe de la cañada antes de la temporada de lluvias.",
+      house: "En una tormenta fuerte, el agua se estanca primero en la esquina baja de la calle de enfrente.",
+      todo: "Quite las hojas del desagüe de la esquina antes de una lluvia fuerte.",
       now: ["Vigilancias y avisos de inundación, palabra por palabra", "Medidores de ríos y mareas cercanos frente a sus niveles de inundación", "El modelo de inundación de su casa con la tormenta pronosticada: más ligera, media y más fuerte"],
       coming: ["La lluvia que realmente cayó, pasada por el modelo de su casa después de la tormenta"],
       src: "NWS · medidores USGS · radar NOAA",
@@ -335,39 +376,39 @@ export const HUB_ES: HubCopy = {
     {
       key: "wind", color: C.wind, name: "Viento", stage: 1, big: "45", bigUnit: "mph de ráfagas el jue",
       tile: "Pronóstico oficial. Los cálculos por dirección de su casa están archivados.",
-      img: "/hub/block-wind.svg",
-      alt: "Visto desde arriba: una cuadra de casas, con líneas de viento que las rodean y aceleran en los extremos de la calle.",
-      legend: "Líneas discontinuas: el viento, que acelera donde la calle lo encauza. Casa oscura: la suya.",
+      thumb: "/hub/thumb-wind.jpg",
+      alt: "Visto desde arriba: la cuadra coloreada por la velocidad del viento, más rápido por las calles y más lento al resguardo de las hileras, con trazos que se mueven con el viento.",
+      legend: "El viento sobre la cuadra: verde oscuro y ámbar son más rápidos, por las calles que recorre; claro es el resguardo de las hileras. Los trazos se mueven con él.",
       official: "Ráfagas pronosticadas de hasta 45 mph el jueves por la tarde, del oeste-suroeste.",
-      house: "La pared oeste recibe las ráfagas más fuertes desde esa dirección.",
-      todo: "Guarde o amarre lo que esté del lado oeste antes del jueves.",
+      house: "A mitad de la hilera, con la calle de enfrente de cara a este viento: las ráfagas son más fuertes por el frente.",
+      todo: "Guarde lo que haya en la entrada y en el patio antes del jueves.",
       now: ["Avisos de viento fuerte y de huracán, y las ráfagas pronosticadas", "Qué paredes y árboles de su casa miran hacia esa dirección"],
       coming: ["El modelo de viento de su casa con la tormenta pronosticada"],
       src: "Pronóstico NWS",
     },
     {
       key: "heat", color: C.heat, name: "Calor", stage: 0, big: "68°", bigUnit: "aire en la estación",
-      tile: "En tardes como esta, su informe encontró que el terreno se siente 61° a la sombra del roble y 79° en el patio al sol.",
-      img: "/hub/lot-heat.svg",
-      alt: "Visto desde arriba: el terreno, de más fresco bajo los árboles a más caliente sobre el pavimento abierto.",
-      legend: "Cómo se siente afuera en una tarde como esta: claro bajo los árboles, rojo intenso en el pavimento al sol.",
+      tile: "En tardes como esta, su informe encontró que la calle de enfrente se siente unos 79° y el patio a la sombra unos 61°.",
+      thumb: "/hub/thumb-heat.jpg",
+      alt: "Visto desde arriba: la cuadra coloreada por cómo se siente el calor afuera, rojo intenso en el pavimento abierto y claro bajo los árboles, con sombras que se mueven por la tarde.",
+      legend: "Cómo se siente afuera durante una tarde (PET): más caliente en el pavimento abierto, más fresco bajo los árboles. Las sombras se mueven con el sol.",
       official: "No hay alerta de calor.",
-      house: "En las tardes calurosas el patio es el lugar más caliente del terreno, y la sombra del roble el más fresco.",
-      todo: "En un día con alerta de calor, use el lado con sombra, no el patio.",
-      range: { lo: "61°", hi: "79°", loLabel: "bajo el roble", hiLabel: "patio al sol", note: "Cómo se siente afuera (PET) en tardes como esta, del modelo de calor de su informe. No es la temperatura del aire ni la de adentro." },
-      now: ["Advertencias y avisos de calor", "La temperatura del aire de la estación junto al rango de sensación térmica de su terreno"],
-      coming: ["El rango de sensación térmica de mañana en su terreno, con el pronóstico"],
+      house: "En las tardes calurosas la calle y la acera de enfrente son lo más caliente; el patio bajo el árbol es lo más fresco.",
+      todo: "En un día con alerta de calor, use la sombra del patio, no la entrada.",
+      range: { lo: "61°", hi: "79°", loLabel: "patio, a la sombra", hiLabel: "calle de enfrente", note: "Cómo se siente afuera (PET) en tardes como esta, del modelo de calor de su informe. No es la temperatura del aire ni la de adentro." },
+      now: ["Advertencias y avisos de calor", "La temperatura del aire de la estación junto al rango de sensación térmica de su cuadra"],
+      coming: ["El rango de sensación térmica de mañana en su cuadra, con el pronóstico"],
       src: "NWS · estación del aeropuerto · HeatSim",
     },
     {
       key: "cold", color: C.cold, name: "Frío y nieve", stage: 0, big: "41°", bigUnit: "mínima de la estación esta noche",
-      tile: "En noches como esta, su informe encontró que el césped abierto es lo más frío, con unos 33° de sensación. No se pronostica helada.",
-      img: "/hub/lot-cold.svg",
-      alt: "Visto desde arriba: el terreno una mañana de invierno, azul más oscuro donde pega el viento frío y una franja clara al resguardo de la casa.",
-      legend: "Antes del amanecer: el azul más oscuro recibe más viento frío; la franja clara está resguardada y ahí se acumula la nieve.",
+      tile: "En noches como esta, su informe encontró que la calle abierta es lo más frío, unos 33°. No se pronostica helada.",
+      thumb: "/hub/thumb-cold.jpg",
+      alt: "Visto desde arriba: la cuadra antes del amanecer, azul más oscuro donde pega el viento frío, con nieve que cae y se acumula al resguardo de las hileras.",
+      legend: "Antes del amanecer: el azul más oscuro recibe más viento frío; la nieve cae y se acumula al resguardo de las hileras.",
       official: "No hay aviso de tormenta invernal ni de helada.",
-      house: "La pared norte y el césped abierto reciben el viento frío. La nieve se acumula contra el lado sur.",
-      todo: "Si se pronostica helada, cubra las tuberías de la pared norte.",
+      house: "El viento frío baja por la calle desde el noroeste; la nieve se acumula en los patios del lado resguardado.",
+      todo: "Si se pronostica helada, abra las puertas de los gabinetes bajo los fregaderos en paredes exteriores.",
       now: ["Avisos de tormenta invernal y frío extremo, y la mínima pronosticada", "Qué paredes reciben el viento frío y dónde se acumula la nieve"],
       coming: ["Acumulaciones de nieve y viento frío con la tormenta pronosticada"],
       src: "NWS · estación del aeropuerto",
@@ -375,9 +416,9 @@ export const HUB_ES: HubCopy = {
     {
       key: "ground", color: C.ground, name: "El suelo", stage: 0, big: "12", bigUnit: "días desde la última pasada de radar",
       tile: "La lectura del suelo de su informe está archivada. La próxima pasada satelital llega en unos días.",
-      img: "/hub/block-ground.svg",
-      alt: "Visto desde arriba: la cuadra, con el suelo sombreado según cuánto se ha movido en diez años, un poco más bajo una esquina.",
-      legend: "Movimiento del suelo en diez años: el marrón más oscuro se ha asentado un poco más.",
+      thumb: "/hub/thumb-ground.jpg",
+      alt: "Visto desde arriba: la cuadra, con diez años de pasadas de radar satelital que la barren y el suelo un poco más oscuro bajo la cuadra al este de la casa.",
+      legend: "Diez años de pasadas de radar, un barrido a la vez: el marrón más oscuro se ha asentado un poco más, bajo la cuadra al este de la casa.",
       official: "No hay aviso oficial sobre el suelo para esta zona.",
       house: "La lectura de diez años de su informe para su cuadra, con lo que significa.",
       todo: "Si ve grietas nuevas, fotografíelas con la fecha: nos ayudan a comprobar las lecturas.",
@@ -399,18 +440,12 @@ export const HUB_ES: HubCopy = {
     never: ["Que usted está a salvo, o que ya pasó todo", "Si quedarse o irse: eso lo deciden sus autoridades locales"],
   },
   price: {
-    kicker: "la oferta",
-    h2: "Incluido por un año. Suyo después, si lo quiere.",
-    free: "Gratis",
-    freeNote: "el primer año, con cada informe SPARC Labs Field Kit. Sin pedir tarjeta.",
-    after: "$79 al año",
-    afterNote: "unos $6.60 al mes, cobrado una vez al año, solo si usted lo decide",
-    body: "Nada se renueva solo. Treinta días antes de que termine su año le enviamos un correo, y usted decide.",
-    reminderTitle: "Su año de Field Station termina el 9 de dic",
-    reminderFrom: "De SPARC Labs, 30 días antes",
-    reminder: "Manténgalo otro año por $79, o no haga nada y simplemente se detiene. Su informe sigue siendo suyo de todos modos.",
-    cta: "Pedir un informe",
-    plans: "Todos los planes",
+    kicker: "antes de decidir",
+    h2: "Un recordatorio, y usted decide.",
+    body: "Unos 14 días antes de que terminen sus meses gratis le enviamos un correo. Elija mensual o anual para mantenerlo, o no haga nada y se detiene.",
+    reminderTitle: "Sus 3 meses gratis de Field Station terminan el 9 de mar",
+    reminderFrom: "De SPARC Labs, unos 14 días antes",
+    reminder: "Manténgalo por $10 al mes o $96 al año, o no haga nada y simplemente se detiene. Su informe sigue siendo suyo de todos modos.",
   },
   acorn: { b: "Lo que viene: con un sensor Acorn en su patio, Field Station lee la lluvia, el viento, el calor y el agua en su propia casa.", link: "Conozca Acorn" },
 };

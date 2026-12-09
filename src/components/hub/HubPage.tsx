@@ -6,9 +6,9 @@ import { HubDashboard } from "@/components/hub/HubDashboard";
 import type { HubCopy } from "@/lib/copy/hub";
 
 // Field Station's page (/field-station and /es/field-station): the continuing service after the report.
-// Round 2 (Kyle, 9 Dec 2026): condensed to three parts. A short hero with the offer, the sample dashboard itself
-// (tabs across the top, everything bird's-eye; components/hub/HubDashboard.tsx), then how it talks to you beside
-// the offer and the one renewal email. Words in src/lib/copy/hub.ts.
+// Round 3 (Kyle, 9 Dec 2026): the prices sit at the top (3 months free, then $10 a month or $96 a year), the sample
+// dashboard sits in a full-width tinted band so it reads as "this is the sample" from top to bottom, and below it
+// how it talks to you beside the one reminder email. Words in src/lib/copy/hub.ts.
 
 export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode }) {
   const es = copy.lang === "es";
@@ -25,15 +25,40 @@ export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode })
             </div>
             <h1 className="mp-name" style={{ fontSize: "clamp(36px, 4.6vw, 58px)" }}>{copy.h1}</h1>
             <p className="mp-lead" style={{ maxWidth: 780 }}>{copy.lead}</p>
-            <p className="fs-offer">
-              <b>{copy.offer}</b> <span>{copy.notStarted}</span>
-            </p>
+            <div className="fs-plans">
+              <div className="fs-plan fs-plan-free">
+                <strong>{copy.plans.free}</strong>
+                <span>{copy.plans.freeNote}</span>
+              </div>
+              <div className="fs-plan">
+                <strong>{copy.plans.month}</strong>
+                <span>{copy.plans.monthNote}</span>
+              </div>
+              <div className="fs-plan">
+                <strong>{copy.plans.year}</strong>
+                <span>{copy.plans.yearNote}</span>
+              </div>
+            </div>
+            <p className="fs-promise">{copy.plans.promise} <span>{copy.notStarted}</span></p>
+            <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 16 }}>
+              <Link href="/start" className="btn btn-accent">
+                {copy.plans.cta} <span className="arrow">→</span>
+              </Link>
+              <Link href="/pricing" className="btn">
+                {copy.plans.all}
+              </Link>
+            </div>
           </div>
         </section>
 
-        <section className="fs-dash">
+        <section className="fs-dash" aria-labelledby="fs-band-h">
           <div className="wrap">
+            <div className="fs-band-head">
+              <span className="fs-band-tag">{copy.band.kicker}</span>
+              <h2 id="fs-band-h">{copy.band.h2}</h2>
+            </div>
             <HubDashboard copy={copy} />
+            <div className="fs-band-end" aria-hidden><span>{copy.band.end}</span></div>
           </div>
         </section>
 
@@ -49,27 +74,11 @@ export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode })
             <div className="card fs-price">
               <div className="kicker">{copy.price.kicker}</div>
               <h3>{copy.price.h2}</h3>
-              <div className="sa-price" style={{ margin: "10px 0 6px" }}>
-                <strong>{copy.price.free}</strong>
-                <span>{copy.price.freeNote}</span>
-              </div>
-              <div className="sa-price">
-                <strong>{copy.price.after}</strong>
-                <span>{copy.price.afterNote}</span>
-              </div>
               <p className="fs-pbody">{copy.price.body}</p>
               <div className="fs-mail" aria-label={copy.price.reminderTitle}>
                 <span>{copy.price.reminderFrom}</span>
                 <b>{copy.price.reminderTitle}</b>
                 <p>{copy.price.reminder}</p>
-              </div>
-              <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 16 }}>
-                <Link href="/start" className="btn btn-accent">
-                  {copy.price.cta} <span className="arrow">→</span>
-                </Link>
-                <Link href="/pricing" className="btn">
-                  {copy.price.plans}
-                </Link>
               </div>
             </div>
           </div>

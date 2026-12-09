@@ -98,7 +98,7 @@ export default async function DemoAccount({ searchParams }: { searchParams: Prom
           title: "Quiet",
           tone: "quiet",
           text: "No official watch, outlook or river forecast reaches this block right now. When one does, your house’s own flood and wind models run and you hear from us.",
-          foot: "An example · first year free with every report",
+          foot: "An example · first 3 months free with every report",
         }}
         updates={[
           "Corrections are free for as long as you have the report.",

@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import { StormAheadScene, type StormSceneWords } from "@/components/stormahead/StormAheadScene";
+import { HazardScene } from "@/components/hub/HazardScene";
 import type { HubCopy, HubHazard, HubKey } from "@/lib/copy/hub";
 
 // The sample Field Station dashboard: what a subscriber sees, with the key tabs across the top (like the Field Kit
-// page's air/surface/street/ground tabs, components/example/BlockViewer.tsx). Every picture is the report's
-// bird's-eye view: label-free SVG scenes from public/hub (scripts/hub-scenes/build.py), and for rain the
-// top-down three.js storm scene. The house and its readings are made up and say so.
+// page's air/surface/street/ground tabs, components/example/BlockViewer.tsx). Every hazard is drawn the same way
+// (Kyle, 9 Dec 2026): the same made-up block and the same row house, seen straight down and filling the frame, rain by
+// the storm scene (stormahead/StormAheadScene.tsx) and the rest by components/hub/HazardScene.tsx. Overview tiles
+// use stills of those scenes (public/hub/thumb-*.jpg). The house and its readings are made up and say so.
 
 const STAGE_COLORS = ["var(--muted)", "var(--amber-ink)", "var(--fire)", "var(--heat)", "var(--flood)"];
 
@@ -32,9 +34,8 @@ function stageName(copy: HubCopy, h: HubHazard) {
 }
 
 function Thumb({ h }: { h: HubHazard }) {
-  const src = h.img ?? "/hub/block-rain.svg";
-  // eslint-disable-next-line @next/next/no-img-element -- animated SVG scene, served as is
-  return <img className="fd-thumb" src={src} alt="" loading="lazy" />;
+  // eslint-disable-next-line @next/next/no-img-element -- small still of the tab's own scene
+  return <img className="fd-thumb" src={h.thumb} alt="" loading="lazy" />;
 }
 
 function Overview({ copy, go }: { copy: HubCopy; go: (t: Tab) => void }) {
@@ -78,14 +79,7 @@ function HazardPanel({ copy, h, sceneLabel }: { copy: HubCopy; h: HubHazard; sce
         {h.key === "rain" ? (
           <StormAheadScene label={sceneLabel} words={copy.lang === "es" ? SCENE_ES : undefined} />
         ) : (
-          <div className={`fd-imgs${h.img2 ? " fd-imgs2" : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- animated SVG scene, served as is */}
-            <img src={h.img} alt={h.alt} />
-            {h.img2 && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={h.img2} alt={h.alt2 ?? ""} />
-            )}
-          </div>
+          <HazardScene key={h.key} mode={h.key} label={h.alt} words={copy.scene} />
         )}
         <p className="fd-key">{h.legend}</p>
         {h.key !== "rain" && (

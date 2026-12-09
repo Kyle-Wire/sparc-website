@@ -90,7 +90,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         t: "When a storm is on its way",
-        b: "Field Station reads the official forecasts and runs your house's own models when one puts a storm on course for you. First year free with the report.",
+        b: "Field Station reads the official forecasts and runs your house's own models when one puts a storm on course for you. The first 3 months are free with the report.",
         href: "/field-station",
         link: "How Field Station works",
       },
@@ -107,7 +107,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         t: "Updates and corrections",
-        b: "Fixes are free for as long as the report exists. Twelve months of updates come with it, and Field Station after that if you choose to keep it.",
+        b: "Fixes are free for as long as the report exists. Twelve months of updates come with it, and 3 months of Field Station, which you can keep after that if you choose.",
       },
       SAMPLE,
     ],
@@ -131,8 +131,8 @@ export const AUDIENCES: Audience[] = [
         a: "That is your call, and worth a word with your agent or attorney first. What you learn about recorded facts, such as a past flood or a flood zone, you may need to disclose when you sell. The modelled findings are estimates, and we say so on every page.",
       },
       {
-        q: "What happens after the first year?",
-        a: "Nothing renews unless you choose to. Field Station and the home record continue for a yearly fee only if you ask for them.",
+        q: "What happens after the free months?",
+        a: "Nothing turns into a charge on its own. Field Station continues for $10 a month or $96 a year only if you choose a plan, and you can cancel it in one click.",
       },
     ],
     cta: { label: "Check your address", href: "/check" },

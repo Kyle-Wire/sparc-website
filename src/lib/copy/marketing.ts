@@ -113,7 +113,7 @@ export const SIMULATE = {
   items: [
     {
       n: "flood · simulated",
-      t: "Rain on a 1 m model of the ground",
+      t: "Rain on a 3 ft (1 m) model of the ground",
       b: "Rain falls on the lidar ground, buildings and curbs. Water runs downhill, pools and drains into the pipes, minute by minute, in design storms and a past storm.",
     },
     {

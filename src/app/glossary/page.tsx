@@ -104,7 +104,7 @@ const ENTRIES: Entry[] = [
       "NOAA's National Hurricane Center keeps a record of every known tropical cyclone: where its center was, how strong its winds were and what kind of system it was, point by point along its path. That path is the track.",
       "NOAA classes a system by its sustained wind: a tropical depression below 34 knots, a tropical storm from 34 to 63 knots, a hurricane from 64 knots. Hurricanes are then ranked from category 1 (74 to 95 mph) to category 5 (157 mph or higher) on the Saffir-Simpson Hurricane Wind Scale.",
     ],
-    here: "The storms card lists systems whose center passed within 100 km of the block, with NOAA's class for the system at its nearest point. Rain and wind reach far from the center, so the distance is not a measure of what the block got.",
+    here: "The storms card lists systems whose center passed within 62 mi (100 km) of the block, with NOAA's class for the system at its nearest point. Rain and wind reach far from the center, so the distance is not a measure of what the block got.",
     source: { name: "NOAA National Hurricane Center, data archive and wind scale", href: "https://www.nhc.noaa.gov/data/#hurdat" },
   },
   {
@@ -121,18 +121,18 @@ const ENTRIES: Entry[] = [
     id: "tree-canopy",
     term: "Tree canopy",
     body: [
-      "The share of the ground that is covered by the crowns of trees, seen from above. The national land cover survey maps it across the lower 48 states in cells 30 meters across, each holding a percentage.",
+      "The share of the ground that is covered by the crowns of trees, seen from above. The national land cover survey maps it across the lower 48 states in cells about 100 ft (30 m) across, each holding a percentage.",
     ],
-    here: "The card averages those cells over the block and over the square kilometer around it. Open water counts as no canopy.",
+    here: "The card averages those cells over the block and over the square kilometer (0.4 sq mi) around it. Open water counts as no canopy.",
     source: { name: "MRLC, NLCD Tree Canopy Cover", href: "https://www.mrlc.gov/data/type/tree-canopy" },
   },
   {
     id: "paving",
     term: "Paving and buildings (impervious surface)",
     body: [
-      "The share of the ground covered by pavement, concrete, rooftops and other built materials that shed water as runoff. The national land cover survey maps it in cells 30 meters across, each holding a percentage.",
+      "The share of the ground covered by pavement, concrete, rooftops and other built materials that shed water as runoff. The national land cover survey maps it in cells about 100 ft (30 m) across, each holding a percentage.",
     ],
-    here: "The card averages those cells over the block and over the square kilometer around it. Open water counts as not paved.",
+    here: "The card averages those cells over the block and over the square kilometer (0.4 sq mi) around it. Open water counts as not paved.",
     source: {
       name: "MRLC, NLCD Fractional Impervious Surface",
       href: "https://www.mrlc.gov/data/type/fractional-impervious-surface",
@@ -144,7 +144,7 @@ const ENTRIES: Entry[] = [
     body: [
       "The height of the land surface, from the US Geological Survey's 3D Elevation Program.",
     ],
-    here: "The ground height card compares the typical (median) height of the block with the typical height of the square kilometer around it, and says how much of that area lies lower than the block. Height alone does not say where water goes. Open water is counted at its surface.",
+    here: "The ground height card compares the typical (median) height of the block with the typical height of the square kilometer (0.4 sq mi) around it, and says how much of that area lies lower than the block. Height alone does not say where water goes. Open water is counted at its surface.",
     source: {
       name: "USGS, 3D Elevation Program elevation service",
       href: "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
@@ -174,7 +174,7 @@ const ENTRIES: Entry[] = [
     id: "the-block",
     term: "The block, the neighborhood",
     body: [
-      "Words this site uses for the two areas it reads. The block is a box about 180 meters across around the middle of the place you looked up. The neighborhood is the square kilometer around that, and on the map the dashed ring 500 meters out.",
+      "Words this site uses for the two areas it reads. The block is a box about 590 ft (180 m) across around the middle of the place you looked up. The neighborhood is the square kilometer around that, and on the map the dashed ring 500 meters out.",
     ],
     here: "The page address holds the block, not a house. An address you type is used to find the block and is not stored.",
   },

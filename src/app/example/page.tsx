@@ -80,9 +80,9 @@ export default function ExamplePage() {
               <ul className="ex-figs">
                 {l.figures.map((f) => (
                   <li key={f.record}>
-                    <div>
-                      <span className="ex-big">{f.big}</span>
-                      {f.small && <span className="ex-small">{f.small}</span>}
+                    <div data-units="pair">
+                      <span className="ex-big" data-u="a">{f.big}</span>
+                      {f.small && <span className="ex-small" data-u="b">{f.small}</span>}
                     </div>
                     <div>
                       <span className="ex-what">{f.what}</span>

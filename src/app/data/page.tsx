@@ -107,7 +107,7 @@ export default function DataPage() {
       record: "Landslides mapped nearby",
       publisher: "USGS, U.S. Landslide Inventory, version 3",
       how: "Asked live",
-      detail: "Counted within 1 km; kept for a month.",
+      detail: "Counted within 0.6 mi (1 km); kept for a month.",
     },
     {
       record: "Landslide susceptibility",

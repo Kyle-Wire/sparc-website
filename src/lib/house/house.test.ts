@@ -92,11 +92,11 @@ test("the sample house is a valid bundle with all five hazards", () => {
   assert.equal(isHouseBundle({ ...SAMPLE_HOUSE, hazards: [{ key: "lava", headline: "", line: "", lab: "ready" }] }), false);
 });
 
-test("view: the line says what the maps cover, in metres and feet, and never where", () => {
+test("view: the line says what the maps cover, in feet then metres, and never where", () => {
   assert.equal(viewLine(undefined), null);
   const n = viewLine({ rule: "neighbours", widthM: 120, heightM: 120 })!;
-  assert.match(n, /houses beside it and the street, 120 × 120 m \(395 × 395 ft\)/);
-  assert.match(viewLine({ rule: "parcel", widthM: 210, heightM: 160 })!, /your lot and 20 m \(65 ft\).*210 × 160 m \(690 × 525 ft\)/);
+  assert.match(n, /houses beside it and the street, 395 × 395 ft \(120 × 120 m\)/);
+  assert.match(viewLine({ rule: "parcel", widthM: 210, heightM: 160 })!, /your lot and 65 ft \(20 m\).*690 × 525 ft \(210 × 160 m\)/);
   assert.match(viewLine(SAMPLE_HOUSE.view)!, /no house marked/);
 });
 

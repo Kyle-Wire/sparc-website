@@ -12,6 +12,7 @@ import type { NearestFault, SoilReading } from "@/lib/place/ground";
 import type { WindFrequency } from "@/lib/place/wind";
 import { FAULT_SEARCH_KM, SLIDE_RADIUS_KM, perYear } from "@/lib/place/readings";
 import { RecordCard, MissingCard } from "./cards";
+import { u } from "@/lib/units";
 
 export interface GroundRecord {
   fault: Lookup<NearestFault | null>;
@@ -19,7 +20,7 @@ export interface GroundRecord {
   soil: Lookup<SoilReading | null>;
 }
 
-const km = (v: number) => (v < 1 ? "under 1 km" : `${v.toFixed(1)} km`);
+const km = (v: number) => (v < 1 ? u("under 1 km") : u(`${v.toFixed(1)} km`));
 
 function zoneLine(g: Glance): string {
   if (g.zone === null) return "FEMA's flood map did not answer.";
@@ -29,8 +30,8 @@ function zoneLine(g: Glance): string {
 
 function groundLine(r: GroundRecord): string {
   const parts: string[] = [];
-  if (r.fault.ok) parts.push(r.fault.data ? `Nearest mapped fault ${km(r.fault.data.km)} away.` : `No fault mapped within ${FAULT_SEARCH_KM} km.`);
-  if (r.slides.ok) parts.push(r.slides.data ? `${r.slides.data} landslides mapped within ${SLIDE_RADIUS_KM} km.` : `No landslide mapped within ${SLIDE_RADIUS_KM} km.`);
+  if (r.fault.ok) parts.push(r.fault.data ? `Nearest mapped fault ${km(r.fault.data.km)} away.` : u(`No fault mapped within ${FAULT_SEARCH_KM} km.`));
+  if (r.slides.ok) parts.push(u(r.slides.data ? `${r.slides.data} landslides mapped within ${SLIDE_RADIUS_KM} km.` : `No landslide mapped within ${SLIDE_RADIUS_KM} km.`));
   return parts.length ? parts.join(" ") : "The USGS records did not answer.";
 }
 
@@ -113,13 +114,13 @@ export function GroundCards({ r }: { r: GroundRecord }) {
           hazard="ground"
           about="Nearest mapped fault"
           figure={r.fault.data ? km(r.fault.data.km) : "None"}
-          figureNote={r.fault.data ? r.fault.data.name : `mapped within ${FAULT_SEARCH_KM} km`}
+          figureNote={r.fault.data ? r.fault.data.name : u(`mapped within ${FAULT_SEARCH_KM} km`)}
           source={QFAULT_SOURCE}
         >
           <p>
             {r.fault.data
               ? `USGS maps the ${r.fault.data.name} ${km(r.fault.data.km)} from the middle of this block${r.fault.data.age ? `; its most recent movement is classed "${r.fault.data.age}"` : ""}.`
-              : `USGS maps no fault that has moved in the last 1.6 million years within ${FAULT_SEARCH_KM} km of this block.`}{" "}
+              : u(`USGS maps no fault that has moved in the last 1.6 million years within ${FAULT_SEARCH_KM} km of this block.`)}{" "}
             {r.fault.data?.url && (
               <a href={r.fault.data.url} rel="noreferrer">
                 USGS&apos;s report on it
@@ -139,13 +140,13 @@ export function GroundCards({ r }: { r: GroundRecord }) {
           hazard="ground"
           about="Landslides mapped nearby"
           figure={r.slides.data.toLocaleString("en-US")}
-          figureNote={`within ${SLIDE_RADIUS_KM} km`}
+          figureNote={u(`within ${SLIDE_RADIUS_KM} km`)}
           source={SLIDE_SOURCE}
         >
           <p>
             Landslides USGS has gathered from state surveys, research and reports. Places no one has surveyed show none, so
             zero is not a clean bill. The Landslide susceptibility layer in the map shows how prone the slopes are (USGS,
-            2024, 90 m).
+            2024, in squares about 300 ft across).
           </p>
         </RecordCard>
       ) : (

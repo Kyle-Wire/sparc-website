@@ -137,7 +137,7 @@ function Lab({ source, planKey, sample }: { source: LabSource; planKey: string; 
             <Read
               title="Against the house"
               r={answer.wall}
-              text={`How high water stands within 1 m of the walls, above the ground as it is today, in a ${storm}. Shallow pools in low spots count here.`}
+              text={`How high water stands within 3 ft (1 m) of the walls, above the ground as it is today, in a ${storm}. Shallow pools in low spots count here.`}
             />
             <Read title="In the back yard" r={answer.rear} text="The deepest water anywhere in the yard, including any rain garden bowl you dig." />
             <div className="hx-card hx-read">
@@ -174,7 +174,7 @@ function Lab({ source, planKey, sample }: { source: LabSource; planKey: string; 
           ) : (
             <div className="hx-demo-note">
               {sample
-                ? "A sample never shows where its house is, so the map is left out here. Your own lab draws the deepest water across the 80 m around your house, with your lot outlined."
+                ? "A sample never shows where its house is, so the map is left out here. Your own lab draws the deepest water across the 260 ft (80 m) around your house, with your lot outlined."
                 : "This study has no map."}
             </div>
           )}
@@ -276,9 +276,9 @@ function Read({ title, r, text }: { title: string; r: LabAnswer["wall"]; text: s
   return (
     <div className="hx-card hx-read">
       <div className="kicker">{title}</div>
-      <div className="v" style={{ color: dry ? "var(--wind)" : undefined }}>
-        {dry ? "Dry" : d.big}
-        {!dry && d.small && <small>{d.small}</small>}
+      <div className="v" style={{ color: dry ? "var(--wind)" : undefined }} data-units="pair">
+        <span data-u="a">{dry ? "Dry" : d.big}</span>
+        {!dry && d.small && <small data-u="b">{d.small}</small>}
       </div>
       <div className="r">{dry ? "no water in its range" : `range ${formatDepth(r.lo).big}–${formatDepth(r.hi).big}`}</div>
       <div className="c">{text}</div>
@@ -376,7 +376,7 @@ function FloodMap({ map, depth }: { map: NonNullable<LabSource["map"]>; depth: F
   }, [map, depth]);
   return (
     <div className="hx-card">
-      <div className="kicker">Deepest water during the storm, the 80 m around your house</div>
+      <div className="kicker">Deepest water during the storm, the 260 ft (80 m) around your house</div>
       <canvas ref={ref} className="hx-canvas" aria-label="Map of the deepest water around your house for these settings" />
       <div className="hx-legend">
         {WATER.map((c, b) => (

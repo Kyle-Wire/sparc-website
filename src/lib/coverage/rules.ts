@@ -199,7 +199,7 @@ function hazardLines(i: CoverageInput, flood: HazardState): HazardLine[] {
   const hilly = i.reliefFt !== null && i.reliefFt >= HILLY_FT;
   const coastal = !!i.coastal && i.coastal.rank > 0;
   const heatNotes = [
-    hilly ? `the ground here rises about ${n(Math.round(i.reliefFt! / 10) * 10)} ft across a square kilometer, and the heat model does not follow cool air draining downhill at night` : null,
+    hilly ? `the ground here rises about ${n(Math.round(i.reliefFt! / 10) * 10)} ft across a square kilometer (0.4 sq mi), and the heat model does not follow cool air draining downhill at night` : null,
     coastal ? "on a coast, sea breezes can cool an afternoon in ways the heat model does not follow" : null,
   ].filter(Boolean) as string[];
   const fireLow = i.wildfire !== null && i.wildfire.rank <= 2;
@@ -210,10 +210,10 @@ function hazardLines(i: CoverageInput, flood: HazardState): HazardLine[] {
       state: flood,
       line:
         flood === "out"
-          ? "USGS has no 1 m lidar survey here yet. Without it the flood model cannot see curbs, yards or the step at your door."
+          ? "USGS has no 3 ft (1 m) lidar survey here yet. Without it the flood model cannot see curbs, yards or the step at your door."
           : i.lidar.answer === "yes"
-            ? "USGS has a 1 m lidar survey here, so the flood model sees the street, the curbs and the yard."
-            : "We confirm the 1 m lidar survey before we start. USGS did not answer just now.",
+            ? "USGS has a 3 ft (1 m) lidar survey here, so the flood model sees the street, the curbs and the yard."
+            : "We confirm the 3 ft (1 m) lidar survey before we start. USGS did not answer just now.",
     },
     {
       id: "heat",
@@ -252,8 +252,8 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
   const teaser = teaserOf(i);
   const checked = [
     `Where: ${i.stateAbbr ? `${i.stateAbbr}, from the US Census Bureau` : "the address search's point"}`,
-    `1 m lidar: ${i.lidar.answer === "not checked" ? "USGS did not answer" : i.lidar.answer === "yes" ? "USGS lists a survey here" : "USGS lists none here"}`,
-    `Ground relief across a square kilometer: ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
+    `3 ft (1 m) lidar: ${i.lidar.answer === "not checked" ? "USGS did not answer" : i.lidar.answer === "yes" ? "USGS lists a survey here" : "USGS lists none here"}`,
+    `Ground relief across a square kilometer (0.4 sq mi): ${i.reliefFt === null ? "USGS did not answer" : `${n(Math.round(i.reliefFt))} ft`}`,
     `FEMA wildfire rating: ${i.wildfire?.rating ?? "not known"}`,
     ...(i.use && i.use.kind !== "not_home" ? [`What is here: ${i.use.kind === "not_checked" ? "OpenStreetMap did not answer" : `${i.use.reason} (${OSM})`}`] : []),
   ];
@@ -301,7 +301,7 @@ export function decide(i: CoverageInput, deliveryDays: number): CoverageResult {
       verdict: "no",
       headline: "No, we can't model this area yet.",
       detail:
-        "It's a data limit: USGS has no 1 m lidar survey here yet, and our flood model needs one to see the ground the way water does. USGS adds new surveys every year.",
+        "It's a data limit: USGS has no 3 ft (1 m) lidar survey here yet, and our flood model needs one to see the ground the way water does. USGS adds new surveys every year.",
       hazards: hazardLines(i, "out"),
       timing: NO_NEXT,
       canOrder: false,

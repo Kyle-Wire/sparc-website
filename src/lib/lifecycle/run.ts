@@ -19,6 +19,7 @@ import { dueFor, keyFor, longDate, promiseFor, shortDate, stormAllowed, stormKey
 import { oneClickUrl, referralShareUrl, unsubscribeUrl } from "./links";
 import type { StormHazard } from "@/emails/report-storm-alert";
 import { parsePlaceSlug } from "@/lib/place/coords";
+import { convertText, type UnitSystem } from "@/lib/units";
 
 export interface RunOpts {
   now?: Date;
@@ -80,13 +81,15 @@ interface Buyer {
   firstName?: string;
   unsubscribed: boolean;
   updatesStopped: boolean;
+  /** profiles.units (migration 0013): how numbers read in this buyer's emails. */
+  units: UnitSystem;
   alerts: { alert_watching?: string | null; alert_preparing?: string | null } | null;
 }
 
 async function buyer(db: SupabaseClient, userId: string): Promise<Buyer> {
   const [{ data: u }, { data: prof }] = await Promise.all([
     db.auth.admin.getUserById(userId),
-    db.from("profiles").select("display_name,email_lifecycle_opt_out,alert_watching,alert_preparing").eq("id", userId).maybeSingle<{ display_name: string | null; email_lifecycle_opt_out: boolean | null; alert_watching: string | null; alert_preparing: string | null }>(),
+    db.from("profiles").select("display_name,email_lifecycle_opt_out,alert_watching,alert_preparing,units").eq("id", userId).maybeSingle<{ display_name: string | null; email_lifecycle_opt_out: boolean | null; alert_watching: string | null; alert_preparing: string | null; units?: string | null }>(),
   ]);
   const name = String(prof?.display_name ?? (u?.user?.user_metadata as { full_name?: string } | undefined)?.full_name ?? "").trim();
   return {
@@ -95,6 +98,7 @@ async function buyer(db: SupabaseClient, userId: string): Promise<Buyer> {
     unsubscribed: prof?.email_lifecycle_opt_out === true,
     updatesStopped: (u?.user?.app_metadata as { updates_opt_out?: boolean } | undefined)?.updates_opt_out === true,
     alerts: prof ?? null,
+    units: prof?.units === "metric" ? "metric" : "us",
   };
 }
 
@@ -249,7 +253,8 @@ export async function sendStorm(db: SupabaseClient, s: StormInput, opts: RunOpts
       headline: s.headline,
       issuedBy: s.issuedBy,
       officialUrl: s.officialUrl,
-      reportLine: s.reportLine,
+      // the record's line is metric; the email reads in the buyer's units (US unless their profile says metric)
+      reportLine: s.reportLine ? convertText(s.reportLine, b.units) : undefined,
       sectionUrl: `${site}/account/reports`,
       preferencesUrl: `${site}/account/profile`,
       testMode: o.test_mode === true,

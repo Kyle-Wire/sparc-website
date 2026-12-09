@@ -793,7 +793,7 @@ export function PlaceMap({
             )}
             <div className="mk-marks">
               <span>
-                <i className="mk-ring" aria-hidden /> 500 m around {mine ? "your address" : "the block"}
+                <i className="mk-ring" aria-hidden /> 1,600 ft (500 m) around {mine ? "your address" : "the block"}
               </span>
               {mine && (
                 <span>

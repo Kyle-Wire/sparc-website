@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AccountNav } from "./AccountNav";
 import { ownProfile } from "@/lib/house/server";
 import { greetingName } from "@/lib/house/profile";
+import { UnitsSync } from "@/components/system/Units";
 
 // Authenticated pages must never be cached by shared caches and must not be indexed.
 export const dynamic = "force-dynamic";
@@ -28,11 +29,14 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/account");
   // The header greets the buyer by name once they give one (profile), not by email.
-  const name = greetingName(await ownProfile(), (user.user_metadata?.full_name as string | undefined) ?? null);
+  const profile = await ownProfile();
+  const name = greetingName(profile, (user.user_metadata?.full_name as string | undefined) ?? null);
 
   return (
     <>
       <Nav />
+      {/* the units saved on the profile (the toggle and the profile form both write it) rule in this browser too */}
+      <UnitsSync value={profile.units === "metric" ? "metric" : "us"} />
       <main id="main">
       <section className="grid-bg" style={{ borderBottom: "1px solid var(--line)", padding: "32px 0 18px" }}>
         <div className="wrap">

@@ -8,6 +8,7 @@ import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, FOUNDED_DATE, OFFICE_CITY, OFFIC
 import { CookieNotice } from "@/components/shell/CookieNotice";
 import { FunnelBeacon } from "@/components/shell/FunnelBeacon";
 import { Mist } from "@/components/system/Mist";
+import { UnitsDom } from "@/components/system/Units";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CookieNotice />
         <FunnelBeacon />
+        <UnitsDom />
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 import type { Chart, Series } from "@/lib/playground/types";
-import { SHOWN, fmt, hourLabel, show, ticks } from "@/lib/playground/units";
+import { fmt as fmtU, hourLabel, show as showU, shown, ticks, type Sys } from "@/lib/playground/units";
+import type { Unit } from "@/lib/playground/types";
+import { useUnits } from "@/components/system/Units";
 
 const INK = ["var(--ink)", "var(--flood)", "var(--wind)", "var(--heat)", "var(--ground)"];
 
@@ -10,13 +12,14 @@ const INK = ["var(--ink)", "var(--flood)", "var(--wind)", "var(--heat)", "var(--
  * projects on; `waiting` names projects whose run hasn't been made yet.
  */
 export function PlayChart({ chart, mine, waiting, accent }: { chart: Chart; mine: Series[]; waiting: string[]; accent: string }) {
+  const sys = useUnits();
   const base = chart.series.filter((s) => s.projects.length === 0);
   return (
-    <figure className="pg-chart">
+    <figure className="pg-chart" data-units="off">
       <figcaption>
         <b>{chart.title}</b>
         <span className="mono">
-          {chart.y.label} · {SHOWN[chart.y.unit].unit}
+          {chart.y.label} · {shown(chart.y.unit, sys).unit}
         </span>
       </figcaption>
       {chart.kind === "ladder" ? <Ladder chart={chart} base={base} mine={mine} accent={accent} /> : <Lines chart={chart} base={base} mine={mine} accent={accent} />}
@@ -38,6 +41,9 @@ export function PlayChart({ chart, mine, waiting, accent }: { chart: Chart; mine
 }
 
 function Ladder({ chart, base, mine, accent }: { chart: Chart; base: Series[]; mine: Series[]; accent: string }) {
+  const sys: Sys = useUnits();
+  const show = (u: Unit, v: number) => showU(u, v, sys);
+  const fmt = (u: Unit, v: number) => fmtU(u, v, sys);
   const cases = chart.x.cases ?? [];
   const all = [...base, ...mine];
   const max = Math.max(1e-9, ...all.flatMap((s) => s.points.map((p) => show(chart.y.unit, p[1]))));
@@ -80,6 +86,10 @@ function Ladder({ chart, base, mine, accent }: { chart: Chart; base: Series[]; m
 }
 
 function Lines({ chart, base, mine, accent }: { chart: Chart; base: Series[]; mine: Series[]; accent: string }) {
+  const sys: Sys = useUnits();
+  const show = (u: Unit, v: number) => showU(u, v, sys);
+  const fmt = (u: Unit, v: number) => fmtU(u, v, sys);
+  const SHOWN = { [chart.y.unit]: shown(chart.y.unit, sys) } as Record<Unit, ReturnType<typeof shown>>;
   const W = 760, H = 300, L = 54, R = 240, T = 14, B = 34;
   const all = [...base, ...mine];
   const xs = all.flatMap((s) => s.points.map((p) => p[0]));

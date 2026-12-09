@@ -9,8 +9,18 @@ export const SHOWN: Record<Unit, { unit: string; f: (v: number) => number; digit
   ms: { unit: "mph", f: (v) => v * 2.236936, digits: 0 },
 };
 
-export const show = (u: Unit, v: number) => SHOWN[u].f(v);
-export const fmt = (u: Unit, v: number) => `${show(u, v).toFixed(SHOWN[u].digits)} ${SHOWN[u].unit}`;
+/** The same, for a reader who chose metric (src/lib/units.ts, 9 Dec 2026). */
+export const SHOWN_METRIC: Record<Unit, { unit: string; f: (v: number) => number; digits: number }> = {
+  m: { unit: "cm", f: (v) => v * 100, digits: 1 },
+  cm: { unit: "cm", f: (v) => v, digits: 1 },
+  mm: { unit: "mm", f: (v) => v, digits: 1 },
+  c: { unit: "°C", f: (v) => v, digits: 1 },
+  ms: { unit: "km/h", f: (v) => v * 3.6, digits: 0 },
+};
+export type Sys = "us" | "metric";
+export const shown = (u: Unit, sys: Sys = "us") => (sys === "metric" ? SHOWN_METRIC : SHOWN)[u];
+export const show = (u: Unit, v: number, sys: Sys = "us") => shown(u, sys).f(v);
+export const fmt = (u: Unit, v: number, sys: Sys = "us") => `${show(u, v, sys).toFixed(shown(u, sys).digits)} ${shown(u, sys).unit}`;
 
 /** Round numbers for an axis: about n steps covering [lo, hi]. */
 export function ticks(lo: number, hi: number, n = 5): number[] {

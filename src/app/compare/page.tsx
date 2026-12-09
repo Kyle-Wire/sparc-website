@@ -145,7 +145,7 @@ const ROWS: Row[] = [
   },
   {
     label: "Tropical storm and hurricane tracks",
-    area: "the area within 100 km",
+    area: "the area within 62 mi (100 km)",
     cell: (r) => (
       <>
         <strong>{r.storms.total.toLocaleString("en-US")}</strong>

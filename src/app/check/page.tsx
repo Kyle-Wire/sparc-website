@@ -47,7 +47,7 @@ export default async function CheckPage({ searchParams }: Props) {
               <div className="card">
                 <h3>What the ground needs</h3>
                 <p>
-                  A 1 m lidar survey from USGS. It lets the flood model see curbs, yards and the step at your door. Where there
+                  A 3 ft (1 m) lidar survey from USGS. It lets the flood model see curbs, yards and the step at your door. Where there
                   is none yet, we say no rather than guess.
                 </p>
               </div>

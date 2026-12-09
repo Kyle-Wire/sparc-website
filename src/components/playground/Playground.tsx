@@ -99,8 +99,8 @@ export function Playground({ pg, flood, planKey, requestUrl }: { pg: PG; flood: 
   const planNote = !plan
     ? "Your lot's plan comes with your flood model. Until then, add projects here and the models put each one where it usually goes."
     : plan.frame.kind === "demo"
-      ? "A drawing of a row-house lot for this demo, not Sample A's real lot. On your own house this is your lot, from its 1 m flood model, with north up."
-      : "Your lot, from its 1 m flood model. North is up. Your sketch stays in this browser until you send it.";
+      ? "A drawing of a row-house lot for this demo, not Sample A's real lot. On your own house this is your lot, from its 3 ft (1 m) flood model, with north up."
+      : "Your lot, from its 3 ft (1 m) flood model. North is up. Your sketch stays in this browser until you send it.";
 
   return (
     <div className="pg-wrap">

@@ -58,7 +58,7 @@ export const REPORT: Product = {
   currency: "USD",
   tagline: "Your house report, an atlas that opens with no internet, print-ready maps and a year of updates. Flood, heat, ground movement and wind around one house and its streets, in our models, with the receipts. Bought once.",
   includes: [
-    "Flood: our 1 m flood model run for the streets around the house in design storms and a past storm, showing where water reaches and how deep it stands beside the house in each storm modeled",
+    "Flood: our 3 ft (1 m) flood model run for the streets around the house in design storms and a past storm, showing where water reaches and how deep it stands beside the house in each storm modeled",
     "Heat: modeled street air temperature around the house in a hot spell, afternoon and night, and modeled outdoor comfort (PET) in sun and in shade, with the satellite surface temperature of the block beside them",
     "Ground movement: whether the ground under the block moves differently from the ground around it, from NASA's satellite radar product where it covers the place, as a rate with its range",
     "Wind: storm gusts for the area from long weather-station records, and how wind moves between the buildings around the house, each with its range",

@@ -5,7 +5,7 @@
  */
 
 export const STEPS = [
-  { key: "place", label: "Your place set up", what: "The block is drawn at 1 m from open terrain, buildings and land cover." },
+  { key: "place", label: "Your place set up", what: "The block is drawn at 3 ft (1 m) detail from open terrain, buildings and land cover." },
   { key: "flood", label: "Flood", what: "Six design storms and a past storm, on every roof and street." },
   { key: "heat", label: "Heat", what: "A month of hot weather, hour by hour, at street level." },
   { key: "ground", label: "Ground", what: "Ten years of satellite radar over the block." },

@@ -74,7 +74,7 @@ export function questionsFor(r: PlaceRecord): Group[] {
   if (r.storms.hurricanesNearby > 0) {
     inspector.push({
       ask: "How old is the roof, and has the house had wind or storm damage? Are there shutters or impact-rated windows?",
-      because: `${r.storms.hurricanesNearby} ${r.storms.hurricanesNearby === 1 ? "storm has" : "storms have"} passed within 100 km at hurricane strength.`,
+      because: `${r.storms.hurricanesNearby} ${r.storms.hurricanesNearby === 1 ? "storm has" : "storms have"} passed within 62 mi (100 km) at hurricane strength.`,
     });
   }
 

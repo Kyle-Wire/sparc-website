@@ -125,18 +125,18 @@ const FIELD_KIT_LINES = [
   "The house report, with the evidence and range behind every finding",
   "An atlas that opens with no internet, print-ready maps and the data files",
   "Free corrections for good, and 12 months of updates",
-  "A year of Storm Ahead, free",
+  "A year of Field Station, free",
 ];
 
-// The three plans (Kyle, 2 Dec 2026: "just be Field Kit (1 year storm ahead
-// free), Storm Ahead, Acorn Coming Soon"): the SPARC Labs Field Kit report;
-// Storm Ahead ("first year free with report, and then 79 a year", price shown
+// The three plans (Kyle, 2 Dec 2026: "just be Field Kit (1 year field station
+// free), Field Station, Acorn Coming Soon"): the SPARC Labs Field Kit report;
+// Field Station ("first year free with report, and then 79 a year", price shown
 // here); and Acorn, marked coming soon. No sensor price: nothing is built yet.
 function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number }; lotsOpen?: boolean }) {
   return (
     <div className="plans">
       <div className="plan plan-main">
-        <div className="kicker">bought once · for one house · a year of Storm Ahead free</div>
+        <div className="kicker">bought once · for one house · a year of Field Station free</div>
         <h3>The SPARC Labs Field Kit</h3>
         {price ? (
           <div className="plan-price">
@@ -172,7 +172,7 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
       </div>
       <div className="plan">
         <div className="kicker">yearly · after your free year</div>
-        <h3>Storm Ahead</h3>
+        <h3>Field Station</h3>
         <div className="plan-price">
           $79<small>a year</small>
         </div>
@@ -184,7 +184,7 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
           <li>Nothing renews unless you choose to</li>
         </ul>
         <div className="plan-go">
-          <Link href="/storm-ahead" className="btn">How Storm Ahead works</Link>
+          <Link href="/field-station" className="btn">How Field Station works</Link>
         </div>
       </div>
       <div className="plan plan-soon">
@@ -193,7 +193,7 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
         <ul>
           <li>A small sensor for your own yard</li>
           <li>Rain, wind and heat measured at your house</li>
-          <li>Works with the Field Kit and Storm Ahead</li>
+          <li>Works with the Field Kit and Field Station</li>
         </ul>
         <div className="plan-go">
           <Link href="/acorn" className="btn btn-ghost">Meet Acorn</Link>
@@ -220,7 +220,7 @@ function OnSale() {
         lead="Looking up what is on record costs nothing and needs no account. When you are deciding on one house, the SPARC Labs Field Kit runs our own models for it: a house report, an atlas, maps to print and a year of updates."
         accent="var(--amber)"
       />
-      <Section kicker="plans" title="One report for the house. Storm Ahead to keep watching it.">
+      <Section kicker="plans" title="One report for the house. Field Station to keep watching it.">
         <Plans
           price={formatPrice(REPORT.priceCents)}
           deliveryDays={REPORT.deliveryDays}
@@ -270,7 +270,7 @@ function NotOnSale() {
         accent="var(--amber)"
       />
 
-      <Section kicker="plans" title="One report for the house. Storm Ahead to keep watching it.">
+      <Section kicker="plans" title="One report for the house. Field Station to keep watching it.">
         <Plans />
       </Section>
 

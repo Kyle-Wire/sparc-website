@@ -54,11 +54,11 @@ const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: str
     col: "var(--wind)",
   },
   {
-    name: "Storm Ahead",
+    name: "Field Station",
     tag: "when a storm is coming",
     body: "When an official forecast puts a storm on course for you, your house's own models run on it. Extra information beside the official warnings, never instead of them.",
-    href: "/storm-ahead",
-    cta: "See Storm Ahead",
+    href: "/field-station",
+    cta: "See Field Station",
     col: "var(--flood)",
   },
 ];

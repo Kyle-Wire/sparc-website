@@ -24,7 +24,7 @@ This is the agreement you accept with the tick box when you order a report. The 
 - You can cancel free at any time before delivery.
 - If the report is materially wrong, you get a full refund. If we are unsure, you get the refund.
 - Mistakes are corrected free, forever. For 12 months you also get free updates when our models or evidence change a finding in your report.
-- Storm Ahead, our storm watch for the home, is free for your first year. After that it is ${STORM_AHEAD_YEAR} a year, only if you choose it.
+- Field Station, our home hub that watches the hazards around your home, is free for your first year. After that it is ${STORM_AHEAD_YEAR} a year, only if you choose it.
 - The report is environmental screening made for you and your decision. Nobody visits the house. It is not engineering, geology, surveying or a design, and no one signs it as a licensed professional. It does not replace a home inspection, an engineer, a geologist, a surveyor, an insurer or an official flood determination.
 
 ## 1. The order {#order}
@@ -40,7 +40,7 @@ For the property you name:
 - **The package:** print-ready maps, an offline atlas you can open without the internet, and the data files, in your account.
 - **A list of what to check at the house and who can check it.**
 - **Corrections and updates** as set out in section 10.
-- **Storm Ahead for 12 months**, at no charge, as set out in [section 4A of the Terms of Service](/terms/full#storm-ahead).
+- **Field Station for 12 months**, at no charge, as set out in [section 4A of the Terms of Service](/terms/full#storm-ahead).
 
 Before we start, we check what our models can cover at your address. If a section cannot be made there, we tell you before you are charged, the report says so, and you may cancel.
 
@@ -72,7 +72,7 @@ By ordering, you confirm that you understand sections 3 and 4: the report is env
 
 ## 6. Price and payment {#price}
 
-The price is ${c.price} for one report on one property, plus any sales tax, shown before you confirm. The report is a single purchase and nothing renews.${extras.length ? "\n\n" + extras.join("\n\n") + "\n\n" : " "}Storm Ahead is free for your first year and we take no payment for it with this order. After that year it costs ${STORM_AHEAD_YEAR} a year plus any sales tax, only if you choose it then. Your saved card is never charged for Storm Ahead unless you choose it.
+The price is ${c.price} for one report on one property, plus any sales tax, shown before you confirm. The report is a single purchase and nothing renews.${extras.length ? "\n\n" + extras.join("\n\n") + "\n\n" : " "}Field Station is free for your first year and we take no payment for it with this order. After that year it costs ${STORM_AHEAD_YEAR} a year plus any sales tax, only if you choose it then. Your saved card is never charged for Field Station unless you choose it.
 
 **Card authorization.** When you order, our payment processor, Stripe, saves your card. By placing the order you authorize SPARC Labs LLC to charge that card once, for the price and tax shown, when your report is ready. We email you when we charge it. If the charge fails, we email you a link to pay, and the report is released when payment goes through. We never see or store your full card number.
 
@@ -106,7 +106,7 @@ A finding you dislike, or a later storm that turns out differently from a modele
 
 After 12 months we still send corrections. We may offer continued updates as a paid option, which you would have to choose. Nothing converts on its own.
 
-Storm Ahead is separate from updates. It is free for your first year, then ${STORM_AHEAD_YEAR} a year if you choose it, and it stops by itself if you do not ([Terms of Service, section 4A](/terms/full#storm-ahead)).
+Field Station is separate from updates. It is free for your first year, then ${STORM_AHEAD_YEAR} a year if you choose it, and it stops by itself if you do not ([Terms of Service, section 4A](/terms/full#storm-ahead)).
 
 ## 11. Using and sharing your report {#sharing}
 

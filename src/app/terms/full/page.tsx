@@ -10,5 +10,5 @@ export const dynamic = "force-dynamic";
 
 // Text: src/lib/copy/legal/terms.ts. The key points are on /terms.
 export default function TermsFullPage() {
-  return <LongFormPage slug="terms" kicker="terms · full text" lead="Everything about using the site, Storm Ahead and What If, what our work is and is not, and the limits." />;
+  return <LongFormPage slug="terms" kicker="terms · full text" lead="Everything about using the site, Field Station and What If, what our work is and is not, and the limits." />;
 }

@@ -1,6 +1,6 @@
 /* ============================================================
    Models: the dropdown in the menu bar, the overview, one page per model,
-   Storm Ahead and Acorn (25 Nov 2026, thread "Redesign the website page
+   Field Station and Acorn (25 Nov 2026, thread "Redesign the website page
    layout"). Hazard colours come from tokens.css and are always beside the
    hazard's name in words.
    ============================================================ */
@@ -167,7 +167,7 @@
 .grove-card.grove-dark h3 small { color: #d8c999; }
 .grove-card.grove-dark .grove-go { color: #e2c68a; }
 
-/* ---------- Storm Ahead ---------- */
+/* ---------- Field Station ---------- */
 .sa-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .sa-stage { padding: 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg-elevated); border-top: 5px solid var(--sc); }
 .sa-stage h3 { margin: 0 0 6px; font-size: 17px; }
@@ -322,7 +322,7 @@ footer { padding: 44px 0 28px; }
 .model-limit { margin: 16px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--ink); font-size: 16px; line-height: 1.55; color: var(--ink); max-width: 68ch; }
 .plan .model-limit, .ex-pdf + .model-limit { font-size: 15px; }
 
-/* ---------- Storm Ahead as an architect's model (src/components/stormahead/StormAheadScene.tsx, 2 Dec 2026) ---------- */
+/* ---------- Field Station as an architect's model (src/components/stormahead/StormAheadScene.tsx, 2 Dec 2026) ---------- */
 .sa3d { border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: #ebebea; }
 .sa3d-stage { position: relative; aspect-ratio: 960 / 430; }
 .sa3d-gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
@@ -428,3 +428,60 @@ footer { padding: 44px 0 28px; }
   .ab-products, .ab-rules { grid-template-columns: 1fr; }
   .ab-mission p { font-size: 20px; }
 }
+
+/* Field Station, the home hub (/field-station, /es/field-station; components/hub/HubPage.tsx) */
+.fs-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.fs-tag-now { color: var(--wind); }
+.fs-tag-soon { color: var(--amber-ink); }
+.fs-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.fs-split-card { padding: 22px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-elevated); }
+.fs-split-card h3 { margin: 0 0 6px; font-size: 22px; }
+.fs-split-card p { margin: 0 0 14px; color: var(--ink-2); line-height: 1.5; }
+.fs-split-hub { border-top: 5px solid var(--flood); }
+.fs-split-arrow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; color: var(--muted); }
+.fs-hz { --hc: var(--ink); border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-elevated); overflow: hidden; border-top: 5px solid var(--hc); }
+.fs-hz-rain { margin: 24px 0 20px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; }
+.fs-hz-rain figure { padding: 14px; }
+.fs-hz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.fs-hz-wide { grid-column: 1 / -1; }
+.fs-hz-art { background: var(--paper); border-bottom: 1px solid var(--rule); padding: 10px; display: grid; }
+.fs-hz-art img { width: 100%; height: auto; display: block; }
+.fs-hz-art2 { grid-template-columns: 3fr 2fr; gap: 10px; align-items: center; }
+.fs-hz-body { padding: 18px 20px 20px; }
+.fs-hz-body h3 { margin: 0 0 6px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.fs-hz-body h3 i { width: 12px; height: 12px; border-radius: 3px; background: var(--hc); display: inline-block; }
+.fs-hz-watch { margin: 0 0 14px; color: var(--ink-2); line-height: 1.5; font-size: 15px; }
+.fs-hz-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.fs-hz-rain .fs-hz-cols { grid-template-columns: 1fr; }
+.fs-hz-cols ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.fs-lot { padding: 24px; display: grid; gap: 22px; }
+.fs-lot-row { display: grid; gap: 6px; }
+.fs-lot-row > strong { font-size: 40px; line-height: 1; }
+.fs-lot-k { font-weight: 700; }
+.fs-lot-n { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.fs-lot-range { position: relative; height: 14px; border-radius: 7px; margin: 8px 0 2px; background: linear-gradient(90deg, var(--wind), var(--amber-ink), var(--heat)); }
+.fs-lot-range span { position: absolute; top: -4px; width: 4px; height: 22px; border-radius: 2px; background: var(--ink); }
+.fs-lot-ends { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.fs-lot-ends span:last-child { text-align: right; }
+.fs-lot-ends strong { font-size: 26px; display: block; }
+.fs-ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fs-ladder li { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-left: 5px solid var(--sc); background: var(--bg-elevated); border-radius: 6px; font-size: 14px; line-height: 1.45; }
+.fs-ladder b { font-size: 15px; }
+.fs-phone { width: 300px; max-width: 100%; margin: 0 auto 10px; border: 10px solid var(--ink); border-radius: 36px; background: var(--paper); padding: 26px 16px 30px; display: grid; gap: 12px; }
+.fs-phone-from { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.fs-phone-msg { background: var(--bg-elevated); border: 1px solid var(--rule); border-left: 5px solid var(--heat); border-radius: 12px; padding: 14px; }
+.fs-phone-msg b { display: block; font-size: 16px; margin-bottom: 6px; }
+.fs-phone-msg p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.fs-phone-link { font-size: 14px; font-weight: 700; color: var(--flood); }
+.fs-phone-note { font-size: 13px; color: var(--muted); text-align: center; }
+@media (max-width: 900px) {
+  .fs-split, .fs-hz-grid, .fs-hz-rain { grid-template-columns: 1fr; }
+  .fs-split { gap: 16px; }
+  .fs-split-arrow { display: none; }
+  .fs-hz-art2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .fs-hz-cols { grid-template-columns: 1fr; }
+  .fs-ladder li { grid-template-columns: 1fr; gap: 2px; }
+}
+.fs-hz-key { grid-column: 1 / -1; margin: 6px 2px 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }

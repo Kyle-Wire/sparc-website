@@ -8,7 +8,7 @@ import type * as THREEtypes from "three";
  * The About page's picture (Kyle, 2 Dec 2026: the old two-panel storm/map
  * drawing "doesn't fit what we have everywhere else"). It is drawn in the
  * architect's-model look the rest of the site now uses (What If's Lot3D,
- * Storm Ahead's StormAheadScene): warm white row houses with gable roofs on a
+ * Field Station's StormAheadScene): warm white row houses with gable roofs on a
  * slab, soft sun and contact shadows, colour only where it means something.
  *
  * What it says is the company in one picture: an exploded axonometric, the

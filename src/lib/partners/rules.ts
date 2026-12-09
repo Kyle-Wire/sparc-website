@@ -185,7 +185,7 @@ export function shownAs(p: { name: string; organization: string | null; show_nam
 }
 
 /** The public pages a partner link may land on; anything else lands on the free address check. */
-export const LANDINGS = ["/check", "/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/storm-ahead"] as const;
+export const LANDINGS = ["/check", "/", "/map", "/report/sample", "/example", "/pricing", "/report/buy", "/field-station"] as const;
 
 export function landingTarget(next?: string | null): string {
   return next && (LANDINGS as readonly string[]).includes(next) ? next : "/check";

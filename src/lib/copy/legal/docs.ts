@@ -20,7 +20,7 @@ export const LEGAL_DOCS: readonly LegalDocInfo[] = [
   {
     slug: "terms",
     title: "Terms of Service",
-    blurb: "Using the site, Storm Ahead and What If, what our work is and is not, and the limits.",
+    blurb: "Using the site, Field Station and What If, what our work is and is not, and the limits.",
     page: "/terms/full",
     file: "sparc-labs-terms-of-service.pdf",
     text: termsText,

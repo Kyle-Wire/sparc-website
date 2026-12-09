@@ -62,7 +62,7 @@ export default async function HousePage({ params }: { params: Promise<{ id: stri
     { label: "Offline atlas, maps to print and 3D block (zip)", href: `/api/reports/${id}/download?file=package`, note: "Opens from your computer with no internet." },
   ];
   const storm = {
-    title: "Storm Ahead is on",
+    title: "Field Station is on",
     tone: "quiet" as const,
     text: "It reads the official forecasts for your area and emails you when a storm could reach your house, with what your house’s own models say to expect.",
     foot: order.delivered_at ? `Free until ${yearAfter(order.delivered_at)}` : "Free for your first year",

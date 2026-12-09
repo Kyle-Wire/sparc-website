@@ -47,7 +47,7 @@ export function ModelArt({ slug, mode = "hover", quiet = false }: { slug: ModelS
   return <ModelScene slug={slug} label={MODEL_ALT[slug]} mode={mode} quiet={quiet} />;
 }
 
-/* ---------------- Storm Ahead: the five stages ---------------- */
+/* ---------------- Field Station: the five stages ---------------- */
 export const STORM_STAGES = [
   { t: "Quiet", b: "Nothing threatening. We keep watching the official forecasts." },
   { t: "Watching", b: "A forecast puts your area in a storm's possible path. Your house's pre-run storms are ready." },

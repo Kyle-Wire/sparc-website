@@ -68,9 +68,9 @@ export const AUDIENCES: Audience[] = [
     kicker: "for people who already own the house",
     title: "You live there. Know what the block does in a storm.",
     lead:
-      "Most people learn how their street handles water, heat and wind one bad night at a time. The report shows it in one go: the storms we model, where the water runs and stands, how hot the street gets on a summer night, whether the ground moves, and the wind on your walls. Then Storm Ahead keeps watch for the next one.",
+      "Most people learn how their street handles water, heat and wind one bad night at a time. The report shows it in one go: the storms we model, where the water runs and stands, how hot the street gets on a summer night, whether the ground moves, and the wind on your walls. Then Field Station keeps watch for the next one.",
     description:
-      "For homeowners: a plain-words report on how your block handles storms, heat, wind and ground movement, then Storm Ahead and a living home record for as long as you live there.",
+      "For homeowners: a plain-words report on how your block handles storms, heat, wind and ground movement, then Field Station and a living home record for as long as you live there.",
     accent: "var(--flood)",
     momentsTitle: "When owners come to us",
     moments: [
@@ -90,9 +90,9 @@ export const AUDIENCES: Audience[] = [
       },
       {
         t: "When a storm is on its way",
-        b: "Storm Ahead reads the official forecasts and runs your house's own models when one puts a storm on course for you. First year free with the report.",
-        href: "/storm-ahead",
-        link: "How Storm Ahead works",
+        b: "Field Station reads the official forecasts and runs your house's own models when one puts a storm on course for you. First year free with the report.",
+        href: "/field-station",
+        link: "How Field Station works",
       },
     ],
     getsTitle: "A report now, a record for as long as you live there",
@@ -107,7 +107,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         t: "Updates and corrections",
-        b: "Fixes are free for as long as the report exists. Twelve months of updates come with it, and Storm Ahead after that if you choose to keep it.",
+        b: "Fixes are free for as long as the report exists. Twelve months of updates come with it, and Field Station after that if you choose to keep it.",
       },
       SAMPLE,
     ],
@@ -132,7 +132,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         q: "What happens after the first year?",
-        a: "Nothing renews unless you choose to. Storm Ahead and the home record continue for a yearly fee only if you ask for them.",
+        a: "Nothing renews unless you choose to. Field Station and the home record continue for a yearly fee only if you ask for them.",
       },
     ],
     cta: { label: "Check your address", href: "/check" },
@@ -179,10 +179,10 @@ export const AUDIENCES: Audience[] = [
         link: "See the example account",
       },
       {
-        t: "Storm Ahead for each one",
+        t: "Field Station for each one",
         b: "When a forecast puts a storm on course for any of your homes, that home's models run on it.",
-        href: "/storm-ahead",
-        link: "How Storm Ahead works",
+        href: "/field-station",
+        link: "How Field Station works",
       },
       SAMPLE,
     ],
@@ -332,7 +332,7 @@ export const AUDIENCES: Audience[] = [
     faq: [
       {
         q: "Is there a plan for a whole association?",
-        a: "We are designing one, with a single invoice and the block watched together by Storm Ahead. It starts with a free pilot for one group. Write to us if yours would like to be considered.",
+        a: "We are designing one, with a single invoice and the block watched together by Field Station. It starts with a free pilot for one group. Write to us if yours would like to be considered.",
       },
       {
         q: "Do you work outside Philadelphia?",

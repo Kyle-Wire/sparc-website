@@ -8,7 +8,7 @@ export function hello(name: string | null, now: Date): string {
   return `Good ${partOfDay(now)}${name ? `, ${name}` : ""}. Here is how your house handles weather.`;
 }
 
-/** A year from delivery: Storm Ahead's free year and the free-update window (business/15-update-policy.md). */
+/** A year from delivery: Field Station's free year and the free-update window (business/15-update-policy.md). */
 export function yearAfter(deliveredAt: string): string {
   const d = new Date(deliveredAt);
   d.setUTCFullYear(d.getUTCFullYear() + 1);

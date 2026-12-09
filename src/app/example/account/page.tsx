@@ -17,7 +17,7 @@ import "@/components/share/share.css";
 export const metadata: Metadata = withPage("/example/account", {
   title: "Your account after you buy: a sample house",
   description:
-    "What comes with the SPARC Labs Field Kit after you buy: your house's findings for every hazard, a what-if lab to try fixes on your own house, your plan, and Storm Ahead. Shown with Sample A.",
+    "What comes with the SPARC Labs Field Kit after you buy: your house's findings for every hazard, a what-if lab to try fixes on your own house, your plan, and Field Station. Shown with Sample A.",
 });
 
 // The paid account, shown to anyone with Sample A. ?view=building shows the

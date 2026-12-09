@@ -6,13 +6,13 @@ import { Callout, h1, p, small } from "./_components/Steps";
 import { color } from "./_components/tokens";
 import { COMPANY } from "@/lib/brand";
 
-// Storm Ahead (CHI D59, tools/stormahead): an official National Weather
+// Field Station (CHI D59, tools/stormahead): an official National Weather
 // Service product covers the buyer's house, and the report already shows what
 // that kind of storm does there. Sent only to buyers whose profile allows it
 // for that stage (profiles.alert_watching / alert_preparing, migration 0013),
 // once per product (src/lib/lifecycle/schedule.ts stormKey). It never says
 // more than the NWS product and the report: it is a pointer to both.
-// Storm Ahead's voice rules (CHI tools/stormahead/messages.py BANNED) hold for
+// Field Station's voice rules (CHI tools/stormahead/messages.py BANNED) hold for
 // our own words: the NWS product's name appears only in the official line and
 // the subject. storm-words.test.ts checks every hazard and stage.
 
@@ -64,7 +64,7 @@ export default function ReportStormAlert(pr: ReportStormAlertProps) {
         {headline}
       </Callout>
       <Text style={{ margin: "0 0 6px", fontFamily: "monospace", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: TONE[hazard] }}>
-        Storm Ahead · {stage === "preparing" ? "prepare now" : "watching"}
+        Field Station · {stage === "preparing" ? "prepare now" : "watching"}
       </Text>
       <Heading as="h1" style={h1}>
         {HEAD[stage](WORD[hazard])}

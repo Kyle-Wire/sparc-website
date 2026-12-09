@@ -16,7 +16,7 @@
  *   30-day check-in   delivered + 30 days       here                           unless unsubscribed
  *   referral ask      delivered + 45 days       here                           unless unsubscribed or refunded
  *   report updated    by hand (`update`)        report-order.ts                corrections always
- *   storm alert       Storm Ahead stage         scripts/lifecycle.ts storm     per profile alert choice
+ *   storm alert       Field Station stage         scripts/lifecycle.ts storm     per profile alert choice
  *   updates ending    delivered + 335 days      here                           unless unsubscribed or updates stopped
  *
  * Each timed email has a window. Past its end it is never sent, so switching
@@ -112,7 +112,7 @@ export function shortDate(d: Date): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "long", day: "numeric" }).format(d);
 }
 
-/** Storm Ahead stages and the profile choices that allow an email (migration 0013). */
+/** Field Station stages and the profile choices that allow an email (migration 0013). */
 export type AlertStage = "watching" | "preparing";
 export function stormAllowed(stage: AlertStage, prefs: { alert_watching?: string | null; alert_preparing?: string | null } | null): boolean {
   const v = stage === "watching" ? prefs?.alert_watching : prefs?.alert_preparing;

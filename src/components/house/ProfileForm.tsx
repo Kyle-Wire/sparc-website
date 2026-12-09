@@ -25,7 +25,7 @@ export function ProfileForm({ p, email, saved, error, demo }: { p: Profile; emai
             <input className="input" value={email} readOnly aria-readonly />
           </label>
           <label>
-            Phone for storm texts <small>Only Storm Ahead uses it, and only if you choose texts below.</small>
+            Phone for storm texts <small>Only Field Station uses it, and only if you choose texts below.</small>
             <input className="input" name="phone" defaultValue={p.phone ?? ""} inputMode="tel" autoComplete="tel" maxLength={24} />
           </label>
           <div>
@@ -57,7 +57,7 @@ export function ProfileForm({ p, email, saved, error, demo }: { p: Profile; emai
         </fieldset>
 
         <fieldset>
-          <legend>Storm Ahead alerts</legend>
+          <legend>Field Station alerts</legend>
           {(
             [
               ["alert_watching", "When a storm might reach you (Watching)", p.alert_watching],

@@ -40,7 +40,7 @@ for (const env of [offEnv, onEnv]) {
         "/terms/report": new Set(parseLegal(all.agreement).flatMap((b) => (b.id ? [b.id] : []))),
         "/refunds": new Set(parseLegal(all.refunds).flatMap((b) => (b.id ? [b.id] : []))),
       };
-      const pages = new Set([...Object.keys(ids), "/terms", "/privacy", "/data"]);
+      const pages = new Set([...Object.keys(ids), "/terms", "/privacy", "/data", "/field-station"]);
       for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
         const href = m[1];
         if (href.startsWith("mailto:")) continue;
@@ -72,7 +72,7 @@ test("the tick box sentence is the one the agreement quotes, and names screening
   assert.match(AGREE_STATEMENT, /environmental screening report/);
   assert.match(AGREE_STATEMENT, /not a home inspection, engineering, geology, surveying or a design/);
   assert.match(AGREE_STATEMENT, /read the Report Purchase Agreement and the Terms of Service/);
-  assert.equal(REPORT_TERMS_VERSION, "2026-12-08-draft");
+  assert.equal(REPORT_TERMS_VERSION, "2026-12-09-draft");
 });
 
 test("no physical box anywhere in the legal text (Kyle, 3 December 2026)", () => {

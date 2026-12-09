@@ -69,7 +69,7 @@ test("tiles keep their quantities apart and say when a source is down", () => {
   assert.match(groundTile(SAMPLE_HOUSE).text, /\S/);
 });
 
-test("Storm Ahead: the record's stage, with official alerts beside it and first", () => {
+test("Field Station: the record's stage, with official alerts beside it and first", () => {
   const quiet = stormTile(null, { ok: true, data: [] });
   assert.equal(quiet.big, "Quiet");
   assert.equal(quiet.tone, "quiet");

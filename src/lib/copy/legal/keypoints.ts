@@ -67,10 +67,11 @@ export function keyPoints(c: LegalContext): KeyPoint[] {
     },
     {
       id: "storm-ahead",
-      title: "Storm Ahead",
+      title: "Field Station",
       points: [
         `Free for the first year with a report. After that ${STORM_AHEAD_YEAR} a year, only if you choose it. Nothing renews on its own.`,
-        "Extra information, not an emergency alert. It can miss a storm or be late. Official warnings always come first.",
+        "The home hub after your report: it watches storms and flooding, heat, winter weather, wildfire and ground movement around your home.",
+        "Extra information, not an emergency alert. It can miss an event or be late. Official warnings and evacuation orders always come first, in their own words.",
       ],
       more: { label: "Terms, section 4A", href: "/terms/full#storm-ahead" },
     },

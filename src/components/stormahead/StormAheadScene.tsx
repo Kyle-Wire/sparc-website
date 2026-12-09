@@ -7,8 +7,8 @@ import { ModelScene } from "@/components/models/ModelScene";
 import { STORM_AHEAD_STAGES } from "@/lib/model-scenes/engine";
 
 /**
- * Storm Ahead's picture as an architect's model (Kyle, 2 Dec 2026: "bring the
- * same architectural design style to the Storm Ahead animation and remove the
+ * Field Station's picture as an architect's model (Kyle, 2 Dec 2026: "bring the
+ * same architectural design style to the Field Station animation and remove the
  * storm cone"). It is the look of the What If playground (Lot3D): warm white
  * row houses with gable roofs on a slab, soft sun and contact shadows, and
  * colour only where it means something. Here that is the radar: a squall line
@@ -16,7 +16,7 @@ import { STORM_AHEAD_STAGES } from "@/lib/model-scenes/engine";
  * wind across the neighbourhood toward one house. The radar is painted on the
  * ground and on the roofs it passes over, rain falls under the heavy cells,
  * the sun dims while the storm is overhead, and the rain that fell stays on
- * the ground for the After stage. Storm Ahead's five stages light in turn
+ * the ground for the After stage. Field Station's five stages light in turn
  * below the model. There is no forecast cone. Seen bird's-eye, straight
  * down, and framed so the model fills the whole box (Kyle, 2 Dec 2026).
  *
@@ -159,7 +159,19 @@ interface Api {
   pause: () => void;
 }
 
-export function StormAheadScene({ label }: { label: string }) {
+/** Words drawn on the scene, so the Spanish page can pass its own. English is the default. */
+export type StormSceneWords = {
+  house: string; heavy: string; fell: string; chip: string; models: string;
+  runs: [string, string, string]; legend: [string, string]; play: string; pause: string;
+  stages: readonly string[]; lines: readonly string[];
+};
+export const STORM_SCENE_EN: StormSceneWords = {
+  house: "your house", heavy: "heaviest rain", fell: "the rain that fell", chip: "A storm on course for one house",
+  models: "Your house's models", runs: ["lighter", "middle", "heavier"], legend: ["radar: light rain", "heavy"],
+  play: "Play", pause: "Pause", stages: STORM_AHEAD_STAGES, lines: STAGE_LINE,
+};
+
+export function StormAheadScene({ label, words = STORM_SCENE_EN }: { label: string; words?: StormSceneWords }) {
   const host = React.useRef<HTMLDivElement>(null);
   const svg = React.useRef<SVGSVGElement>(null);
   const bars = React.useRef<(HTMLSpanElement | null)[]>([]);
@@ -673,9 +685,9 @@ export function StormAheadScene({ label }: { label: string }) {
       <div ref={host} className="sa3d-stage" role="img" aria-label={label}>
         <svg ref={svg} className="sa3d-labels" aria-hidden>
           {[
-            ["house", "your house"],
-            ["heavy", "heaviest rain"],
-            ["fell", "the rain that fell"],
+            ["house", words.house],
+            ["heavy", words.heavy],
+            ["fell", words.fell],
           ].map(([id, text]) => (
             <g key={id} data-l={id} style={{ display: "none" }}>
               <line className="ma-leader" />
@@ -685,12 +697,12 @@ export function StormAheadScene({ label }: { label: string }) {
           ))}
         </svg>
         <div className="sa3d-chip" aria-hidden>
-          <b>A storm on course for one house</b>
-          <span>{STAGE_LINE[stage]}</span>
+          <b>{words.chip}</b>
+          <span>{words.lines[stage]}</span>
         </div>
         <div className="sa3d-runs" aria-hidden data-on={runs ? "" : undefined}>
-          <b>Your house&apos;s models</b>
-          {["lighter", "middle", "heavier"].map((n, q) => (
+          <b>{words.models}</b>
+          {words.runs.map((n, q) => (
             <div key={n} className="sa3d-run">
               <span>{n}</span>
               <i>
@@ -700,18 +712,18 @@ export function StormAheadScene({ label }: { label: string }) {
           ))}
         </div>
         <div className="sa3d-legend" aria-hidden>
-          <span>radar: light rain</span>
+          <span>{words.legend[0]}</span>
           <i />
-          <span>heavy</span>
+          <span>{words.legend[1]}</span>
         </div>
         {!reduced && ok && (
           <button type="button" className="model-scene-btn" onClick={toggle} aria-pressed={!playing}>
-            {playing ? "Pause" : "Play"}
+            {playing ? words.pause : words.play}
           </button>
         )}
       </div>
       <ol className="sa3d-stages" aria-hidden>
-        {STORM_AHEAD_STAGES.map((s, q) => (
+        {words.stages.map((s, q) => (
           <li key={s} data-on={q === stage ? "" : undefined} data-past={q < stage ? "" : undefined} style={{ ["--sc" as string]: STAGE_COL[q] } as React.CSSProperties}>
             {s}
           </li>

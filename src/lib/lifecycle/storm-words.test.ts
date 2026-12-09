@@ -8,7 +8,7 @@ import { inBox } from "./run";
 const BANNED = [/\bsafe\b/i, /\ball[- ]clear\b/i, /\bstay\b/i, /\bleave\b/i, /\bevacuate\b/i, /\bvalidated\b/i, /\baccurate\b/i, /\bguarantee/i, /\bwarning\b/i, /\bwatch\b/i, /\badvisory\b/i, /\bwon't flood\b/i];
 const HEADLINE = "OFFICIAL-HEADLINE-PLACEHOLDER";
 
-test("storm alert emails keep Storm Ahead's voice rules for every hazard and stage, official line first", async () => {
+test("storm alert emails keep Field Station's voice rules for every hazard and stage, official line first", async () => {
   for (const hazard of ["flood", "wind", "heat", "winter"] as const) {
     for (const stage of ["watching", "preparing"] as const) {
       const r = await renderEmail({

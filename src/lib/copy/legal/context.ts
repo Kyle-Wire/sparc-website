@@ -8,7 +8,7 @@ import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled } fr
 /** Shown as "Last updated ..." on each legal page. Change it with the text. */
 export const LEGAL_UPDATED = "8 December 2026";
 
-/** Storm Ahead after the free year (Kyle, 25 November 2026). Also on /pricing and /storm-ahead. */
+/** Field Station after the free year (Kyle, 25 November 2026). Also on /pricing and /field-station. */
 export const STORM_AHEAD_YEAR = "$79";
 
 export interface LegalContext {

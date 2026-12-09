@@ -5,7 +5,7 @@ import { STORM_AHEAD_YEAR, type LegalContext } from "./context";
 // bracketed options taken out. Choices made for publishing, each on Kyle's
 // approve list (legal/15): the liability cap is $1,500 or the price paid if
 // more (about ten times the report price); the postal address is the city and
-// the email until the LLC's mailing address is confirmed; Storm Ahead has no
+// the email until the LLC's mailing address is confirmed; Field Station has no
 // separate, lower limit. A licensed Pennsylvania attorney has not yet read
 // this text; the site does not say otherwise.
 
@@ -31,21 +31,23 @@ The place lookup and block maps on the site are free. They show public records a
 
 A SPARC Labs Field Kit report is made to order for one property and costs ${c.price} plus any sales tax. The price, what you get, timing, cancellation, refunds, corrections and updates are in the [Report Purchase Agreement](/terms/report) and the [Refund and Correction Policy](/refunds). You accept that agreement when you tick the box and place an order, and we keep a record of the version you accepted and when.
 
-## 4A. Storm Ahead {#storm-ahead}
+## 4A. Field Station {#storm-ahead}
 
-Storm Ahead reads official weather and water feeds and sends you a message when our system judges that a coming storm may matter for the home in your report. It is extra information. It can miss a storm, and it can be late. We run the service with reasonable care, and we will publish how it does, misses and false alarms included.
+Field Station is the home hub that follows your report. It keeps the report's readings for your home in one place and watches the hazards we cover for that home: storms and flooding, heat, winter weather, wildfire and ground movement. It reads official feeds (the National Weather Service, the National Hurricane Center, river gauges, and the public wildfire and smoke feeds) and sends you a message when our system judges that something on the way may matter for the home in your report. It is extra information. It can miss an event, and it can be late. Which hazards it watches for your area is listed on the [Field Station page](/field-station), and a hazard is added there only when it is running. We run the service with reasonable care, and we will publish how it does, misses and false alarms included.
 
-- **Free for the first year.** Every report comes with Storm Ahead for 12 months from the day your report is delivered, or from the day Storm Ahead starts for your area, if that is later. We do not ask for a card for it.
-- **After that, ${STORM_AHEAD_YEAR} a year, only if you choose it.** Before your free year ends we email you. If you want to continue, you pay ${STORM_AHEAD_YEAR} plus any sales tax for the next 12 months. If you do nothing, Storm Ahead stops and you owe nothing.
-- **Nothing renews unless you choose it.** Each paid year ends on its own. We remind you by email about 30 days before, and it continues only if you choose to pay for another year. We do not charge a saved card for Storm Ahead without that choice.
-- **Stopping.** You can turn Storm Ahead off at any time. Refunds for a paid year are in the [Refund and Correction Policy](/refunds#storm-ahead).
+- **Free for the first year.** Every report comes with Field Station for 12 months from the day your report is delivered, or from the day Field Station starts for your area, if that is later. We do not ask for a card for it.
+- **After that, ${STORM_AHEAD_YEAR} a year, only if you choose it.** Before your free year ends we email you. If you want to continue, you pay ${STORM_AHEAD_YEAR} plus any sales tax for the next 12 months. If you do nothing, Field Station stops and you owe nothing.
+- **Nothing renews unless you choose it.** Each paid year ends on its own. We remind you by email about 30 days before, and it continues only if you choose to pay for another year. We do not charge a saved card for Field Station without that choice.
+- **Stopping.** You can turn Field Station off at any time. Refunds for a paid year are in the [Refund and Correction Policy](/refunds#storm-ahead).
 - **The price.** If the price changes, the new price applies only to a year you have not yet chosen, and the reminder email states it.
-- **Text messages.** We send texts only if you give us a mobile number and tick a separate box for them. Reply STOP to end them at any time. Texts are about storms and your home. We do not sell by text.
-- **Outages.** If Storm Ahead stops working for your area, or a feed it reads goes quiet, we say so on the Storm Ahead page and email you as soon as we know, so you do not take silence for calm. We email you again when it is back.
-- **The free year is covered too.** These terms apply to Storm Ahead whether you paid for it or got it free with a report.
-- **What it is not.** Storm Ahead is not an emergency warning service or an emergency alert service and does not replace the National Weather Service, your local emergency managers or an evacuation order. Follow official warnings first, always. Messages can be late or fail to arrive because of phone networks, email filters or outages, and a storm can do harm without our sending anything. Do not make a decision about your safety on the strength of a message from us, or the lack of one.
+- **Text messages.** We send texts only if you give us a mobile number and tick a separate box for them. Reply STOP to end them at any time. Texts are about hazards near your home. We do not sell by text.
+- **Outages.** If Field Station stops working for your area, or a feed it reads goes quiet, we say so on the Field Station page and email you as soon as we know, so you do not take silence for calm. We email you again when it is back.
+- **The free year is covered too.** These terms apply to Field Station whether you paid for it or got it free with a report.
+- **Official orders come first.** Every message opens with the official status and a link to it. When an evacuation order or warning from an official source covers your home, we show that order in the official's own words and add nothing of our own. We never tell you to stay, to leave later, or that an order does not apply to you. We do not carry every county's evacuation zones, so check your county's emergency page and sign up for its alerts; do not wait for us.
+- **Wildfire.** Field Station shows where public feeds place a fire or satellite heat detections near your home, and the official fire weather products for your area. Those feeds can be hours old, a fire can move faster than any feed, and smoke or cloud can hide it from a satellite. Distance on our map is not safety. Any figure for the chance of a fire spreading is shown only after the model that makes it has passed its test, and it is labelled as our model's estimate.
+- **What it is not.** Field Station is not an emergency warning service or an emergency alert service and does not replace the National Weather Service, your local emergency managers or an evacuation order. Follow official warnings first, always. Messages can be late or fail to arrive because of phone networks, email filters or outages, and a storm, a flood or a fire can do harm without our sending anything. Do not make a decision about your safety on the strength of a message from us, or the lack of one.
 
-Section 5 applies to Storm Ahead as it does to reports: it is screening from our models and public feeds.
+Section 5 applies to Field Station as it does to reports: it is screening from our models and public feeds.
 
 ## 4B. What If, the sketch tool {#what-if}
 
@@ -70,7 +72,7 @@ It is not a home inspection under Pennsylvania's Home Inspection Law or any othe
 - **Flood depths** are our model's results for the storms the report names. They are not a drainage design, a flood study for a permit, a base flood elevation or a finding about the building.
 - **Heat and wind** results describe the street and the air around the home. They are not a building energy assessment, a structural or wind-load analysis, or an ASCE 7 calculation.
 
-**What you agree.** When you use a report, Storm Ahead or What If, you agree that you understand what our work is and is not, that you will not use it or present it as any of the services listed in this section, and that where the report says a licensed professional should look at something, you will ask one before acting on it.
+**What you agree.** When you use a report, Field Station or What If, you agree that you understand what our work is and is not, that you will not use it or present it as any of the services listed in this section, and that where the report says a licensed professional should look at something, you will ask one before acting on it.
 
 **No one pays us to be recommended, and we pay no one.** SPARC Labs pays no referral fees, commissions or gifts to real estate agents, home inspectors, lenders, insurers or contractors, and accepts none.
 

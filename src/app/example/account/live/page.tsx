@@ -10,7 +10,7 @@ import { DemoShell } from "../DemoShell";
 export const metadata: Metadata = withPage("/example/account/live", {
   title: "Your home, live: a sample house",
   description:
-    "Today's official forecasts for a sample Philadelphia row house: what it feels like outside, the rivers and tides nearby, Storm Ahead, the ground under the block, and the house's own record.",
+    "Today's official forecasts for a sample Philadelphia row house: what it feels like outside, the rivers and tides nearby, Field Station, the ground under the block, and the house's own record.",
 });
 
 // Refreshed every ten minutes, like the feeds it reads.

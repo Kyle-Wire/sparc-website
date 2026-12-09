@@ -42,7 +42,7 @@ export function HomeLive(p: HomeLiveProps) {
         </div>
         <div className="lv-chips">
           {p.tiles.filter((t) => t.key === "storm").map((t) => (
-            <span key={t.key} className={`lv-chip ${t.tone}`}><i aria-hidden />Storm Ahead: {t.big}</span>
+            <span key={t.key} className={`lv-chip ${t.tone}`}><i aria-hidden />Field Station: {t.big}</span>
           ))}
           {p.report && <span className="lv-chip plain">Report {p.report}</span>}
         </div>

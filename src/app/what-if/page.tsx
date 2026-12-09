@@ -7,7 +7,7 @@ import { SamplePlayground } from "@/components/playground/SamplePlayground";
 
 // What If: the sample playground on its own page (Kyle, 2 Dec 2026: "im
 // starting to think we just have a 'What If' page", in the bar between Field
-// Kit and Storm Ahead). It was a section of /models (PRs 124 to 126); /models
+// Kit and Field Station). It was a section of /models (PRs 124 to 126); /models
 // now links here. Since 8 Dec the lot is a real patch of our
 // Philadelphia sample block (lidar ground, mapped buildings, the full models' maps), and every number shown in
 // the panel names its source, and a buyer gets the same tools on their own lot.

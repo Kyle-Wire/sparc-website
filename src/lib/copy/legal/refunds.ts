@@ -1,13 +1,13 @@
-import { STORM_AHEAD_YEAR, type LegalContext } from "./context";
+import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, type LegalContext } from "./context";
 
 // Refund and Correction Policy. From the legal pack's draft (project files
 // legal/04-refund-and-correction-policy.md), on Kyle's decisions of 25
 // November 2026: full refund when a report is materially wrong, a refund when
-// we are unsure, corrections forever, updates for 12 months, Storm Ahead free
+// we are unsure, corrections forever, updates for 12 months, Field Station free
 // for a year and then only by choice. The internal steps and attorney notes
 // are not published. The draft's 30-day "changed your mind" refund for a paid
-// Storm Ahead year is a proposal Kyle has not approved, so it is left out
-// (legal/15); no paid Storm Ahead year can be bought before late 2027.
+// Field Station year is a proposal Kyle has not approved, so it is left out
+// (legal/15); no paid Field Station year can be bought before late 2027.
 
 export function refundsText(c: LegalContext): string {
   return `
@@ -67,17 +67,18 @@ For 12 months after delivery, you get a new version at no charge when any of the
 
 After 12 months, corrections continue. Updates may be offered as a paid option that you would have to choose. Nothing renews or converts on its own.
 
-## Storm Ahead: free for a year, then your choice {#storm-ahead}
+## Field Station: free for 3 months, then your choice {#storm-ahead}
 
-Storm Ahead is the storm watch for the home in your report. The full terms are in [section 4A of the Terms of Service](/terms/full#storm-ahead).
+Field Station is the home hub that follows your report. It watches the hazards we cover for that home: storms and flooding, heat, winter weather, wildfire and ground movement. The full terms are in [section 4A of the Terms of Service](/terms/full#storm-ahead).
 
-- **The first year is free** with your report. We take no card for it, so there is nothing to refund and nothing to cancel.
-- **After the first year it is ${STORM_AHEAD_YEAR} a year, plus any sales tax, only if you choose it.** We email you before the free year ends. If you do nothing, it stops and you owe nothing.
-- **Nothing renews unless you choose it.** A paid year ends on its own. We remind you about 30 days before, and you decide whether to pay for another.
-- **If we let you down.** If Storm Ahead missed a storm it should have told you about, or we cannot tell whether it did, we refund that year in full. The same rule as reports: when we are unsure, you get the refund.
-- **Refunding your report does not end your free year**, unless you ask us to close your account.
+- **The first 3 months are free** with your report. We take no card for them, so there is nothing to refund and nothing to cancel.
+- **After that it is ${FIELD_STATION_MONTH} a month or ${FIELD_STATION_YEAR} a year, plus any sales tax, only if you choose it.** We email you before the free months end. If you do nothing, it stops and you owe nothing.
+- **A plan you choose renews until you cancel, and you can cancel in one click** in your account at any time. It then runs to the end of the period you paid for.
+- **Changed your mind on a yearly plan?** Cancel within 30 days of a yearly charge and we refund it in full. After that, we refund the full months you have not used.
+- **If we let you down.** If Field Station missed a storm, a fire or another event it should have told you about, or we cannot tell whether it did, we refund what you paid for that period in full. The same rule as reports: when we are unsure, you get the refund.
+- **Refunding your report does not end your free months**, unless you ask us to close your account.
 
-Storm Ahead is separate from report updates above. Updates change your report. Storm Ahead sends you messages before a storm.
+Field Station is separate from report updates above. Updates change your report. Field Station keeps watch after the report and sends you messages when something is on the way.
 
 ## Versions {#versions}
 

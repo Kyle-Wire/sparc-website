@@ -9,7 +9,7 @@ Notes for software that reads this site, and for AI assistants answering people'
 - Air temperature, land surface temperature, indoor temperature and outdoor comfort (PET) are different quantities. Never swap or merge them.
 - We give no single risk score or grade, and we never say a house is safe or that it will flood.
 - Assistants never order or pay on a person's behalf. Send the person to the order page; they order and pay themselves.
-- In an emergency, follow the National Weather Service and local officials. Storm Ahead puts the official word first and never says whether to stay or leave.
+- In an emergency, follow the National Weather Service and local officials. Field Station puts the official word first and never says whether to stay or leave.
 - We never pay anyone for recommending us, and we never recommend contractors.
 
 ## Start here
@@ -17,7 +17,7 @@ Notes for software that reads this site, and for AI assistants answering people'
 - [How it works](https://sparclabs.co/): what the report shows and how the models work
 - [Free address check](https://sparclabs.co/check): whether we model a block, plus one line from the public record
 - [Sample reports](https://sparclabs.co/report/sample): two full reports on real Philadelphia blocks, English and Spanish
-- [Pricing](https://sparclabs.co/pricing): the report, Storm Ahead and updates
+- [Pricing](https://sparclabs.co/pricing): the report, Field Station and updates
 - [Free scores vs this report](https://sparclabs.co/free-scores): how a flood zone, a national score and this report differ
 
 ## Who it's for

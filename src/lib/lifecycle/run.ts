@@ -61,8 +61,8 @@ const TEMPLATE: Record<TimedKind, EmailTemplate["template"]> = {
 
 /**
  * Storm alerts have a second switch. CHI D59 (Kyle, 24 Nov 2026): nothing from
- * Storm Ahead goes to a buyer until a season of the silent log has been read,
- * the lawyer has answered the Storm Ahead questions, and Kyle says so. So the
+ * Field Station goes to a buyer until a season of the silent log has been read,
+ * the lawyer has answered the Field Station questions, and Kyle says so. So the
  * buyer emails (LIFECYCLE_SEND) can go live without storm alerts going live.
  */
 export function stormSendingOn(opts: RunOpts): boolean {
@@ -228,7 +228,7 @@ export interface StormInput {
   reportLine?: string;
 }
 
-/** A Storm Ahead alert for one delivered order, if the buyer's profile allows that stage. */
+/** A Field Station alert for one delivered order, if the buyer's profile allows that stage. */
 export async function sendStorm(db: SupabaseClient, s: StormInput, opts: RunOpts = {}): Promise<Planned | { skipped: string }> {
   const { data: o } = await db.from("report_orders").select(COLS).eq("id", s.orderId).maybeSingle<Row>();
   if (!o) return { skipped: `no order ${s.orderId}` };
@@ -270,7 +270,7 @@ export function inBox(placeSlug: string | null, box: Box): boolean {
 }
 
 /**
- * Storm Ahead, automatic: a stage rose for a modelled place (CHI
+ * Field Station, automatic: a stage rose for a modelled place (CHI
  * tools/stormahead/watch.py once --dispatch). Alert every delivered order
  * whose house lies in that place's box, each once per product and stage, each
  * only if their profile allows that stage.

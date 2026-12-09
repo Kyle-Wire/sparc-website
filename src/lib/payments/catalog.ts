@@ -291,7 +291,8 @@ export const AGREE_STATEMENT =
 // Pennsylvania attorney has read them.
 // 8 December 2026: late orders (cancel and pay nothing; the late email goes
 // by the next working day) reworded in the agreement and the refund policy.
-export const REPORT_TERMS_VERSION = "2026-12-08-draft";
+// 9 December 2026: Storm Ahead renamed Field Station (Kyle); name only, scope words unchanged.
+export const REPORT_TERMS_VERSION = "2026-12-09-draft";
 
 /** The cap when nothing is set: Kyle, 24 November 2026, "we cap it at 10". */
 export const DEFAULT_WEEKLY_CAP = 10;

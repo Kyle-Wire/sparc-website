@@ -1,4 +1,4 @@
-export { LEGAL_UPDATED, STORM_AHEAD_YEAR, legalContext, type LegalContext } from "./context";
+export { LEGAL_UPDATED, STORM_AHEAD_YEAR, FIELD_STATION_MONTH, FIELD_STATION_YEAR, FIELD_STATION_FREE_MONTHS, legalContext, type LegalContext } from "./context";
 export { termsText, LIABILITY_CAP } from "./terms";
 export { agreementText } from "./agreement";
 export { refundsText } from "./refunds";

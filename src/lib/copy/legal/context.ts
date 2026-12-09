@@ -6,10 +6,18 @@ import { LOT_BANDS, REPORT, RUSH, formatPrice, lotSizesEnabled, rushEnabled } fr
 // Terms, the purchase agreement and the refund policy in the same deploy.
 
 /** Shown as "Last updated ..." on each legal page. Change it with the text. */
-export const LEGAL_UPDATED = "8 December 2026";
+export const LEGAL_UPDATED = "9 December 2026";
 
-/** Storm Ahead after the free year (Kyle, 25 November 2026). Also on /pricing and /storm-ahead. */
-export const STORM_AHEAD_YEAR = "$79";
+/**
+ * Field Station's price (Kyle, 9 December 2026; was free for a year then $79 a year): the first
+ * FIELD_STATION_FREE_MONTHS free with a report, then $10 a month, or $96 a year (20% off). Also on /pricing and
+ * /field-station (src/lib/copy/hub.ts).
+ */
+export const FIELD_STATION_MONTH = "$10";
+export const FIELD_STATION_YEAR = "$96";
+export const FIELD_STATION_FREE_MONTHS = 3;
+/** @deprecated old name, kept so imports keep working: the yearly price. */
+export const STORM_AHEAD_YEAR = FIELD_STATION_YEAR;
 
 export interface LegalContext {
   price: string;

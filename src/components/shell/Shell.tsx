@@ -18,13 +18,13 @@ const NAV_BEFORE: { href: Route; label: string; key: NavKey }[] = [
   { href: "/", label: "How it works", key: "how" },
   { href: "/map", label: "Look up a home", key: "home" },
 ];
-// Kyle, 2 Dec 2026: "Models - Field Kit - What If - Storm Ahead - Pricing -
+// Kyle, 2 Dec 2026: "Models - Field Kit - What If - Field Station - Pricing -
 // About". Field Kit opens the worked example (/example), the whole Field Kit
 // on one sample block; What If is the sample playground on its own page.
 const NAV_AFTER: { href: Route; label: string; key: NavKey }[] = [
   { href: "/example", label: "Field Kit", key: "example" },
+  { href: "/field-station" as Route, label: "Field Station", key: "storm" },
   { href: "/what-if" as Route, label: "What If", key: "whatif" },
-  { href: "/storm-ahead", label: "Storm Ahead", key: "storm" },
   { href: "/pricing", label: "Pricing", key: "pricing" },
   { href: "/about", label: "About", key: "about" },
 ];
@@ -57,15 +57,16 @@ function LogoLockup({ height = 56 }: { height?: number }) {
 // 30 Nov 2026 (Kyle: the language link stacked above the account button "just looks a bit odd"): on a
 // wide screen it is a quiet pill the same height as the button, centred beside it; below 1100 px it moves
 // into the menu drawer, so the bar holds only the logo, "Get a report" and the menu button.
-function LanguageLink({ lang }: { lang: "en" | "es" }) {
+// `alt` is the same page in the other language, where one exists (e.g. /field-station and /es/field-station).
+function LanguageLink({ lang, alt }: { lang: "en" | "es"; alt?: Route }) {
   return lang === "es" ? (
-    <Link href="/" lang="en" hrefLang="en" className="lang-link">English</Link>
+    <Link href={alt ?? "/"} lang="en" hrefLang="en" className="lang-link">English</Link>
   ) : (
-    <Link href={"/es" as Route} lang="es" hrefLang="es" className="lang-link">Español</Link>
+    <Link href={alt ?? ("/es" as Route)} lang="es" hrefLang="es" className="lang-link">Español</Link>
   );
 }
 
-export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "es" }) {
+export function Nav({ active, lang = "en", alt }: { active?: NavKey; lang?: "en" | "es"; alt?: Route }) {
   return (
     <header className="nav">
       <a className="skip-link" href="#main">{lang === "es" ? "Saltar al contenido" : "Skip to content"}</a>
@@ -88,7 +89,7 @@ export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "e
           ))}
         </nav>
         <div className="nav-cta nav-cta-desk">
-          <LanguageLink lang={lang} />
+          <LanguageLink lang={lang} alt={alt} />
           <NavUserStatus />
         </div>
         <div className="nav-cta nav-cta-mob">
@@ -99,7 +100,7 @@ export function Nav({ active, lang = "en" }: { active?: NavKey; lang?: "en" | "e
             links={DRAWER_TOP}
             groups={[{ head: "Models", links: DRAWER_MODELS }]}
             extraLinks={DRAWER_BOTTOM}
-            langLink={lang === "es" ? { href: "/", label: "English", lang: "en" } : { href: "/es" as Route, label: "Español", lang: "es" }}
+            langLink={lang === "es" ? { href: alt ?? "/", label: "English", lang: "en" } : { href: alt ?? ("/es" as Route), label: "Español", lang: "es" }}
           />
         </div>
       </div>
@@ -121,7 +122,7 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
       { href: "/example", label: "The Field Kit, worked through" },
       { href: "/what-if" as Route, label: "What If" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/storm-ahead", label: "Storm Ahead" },
+      { href: "/field-station", label: "Field Station" },
     ],
   },
   {

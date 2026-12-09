@@ -6,10 +6,10 @@
  *   npx tsx scripts/lifecycle.ts due [--send] [--order <id>]       # every timed email due now (late, feedback, check-in, referral, updates ending)
  *   npx tsx scripts/lifecycle.ts late <order-id> ["Thursday, December 3"] ["why, one sentence"] [--send]
  *   npx tsx scripts/lifecycle.ts storm-place <w,s,e,n> <watching|preparing> <hazard> "<headline>" "<issued by>" <url> <product-id> [--send]
- *       every delivered order whose house lies in the box: what Storm Ahead's watcher calls (CHI watch.py once --dispatch)
+ *       every delivered order whose house lies in the box: what Field Station's watcher calls (CHI watch.py once --dispatch)
  *   npx tsx scripts/lifecycle.ts storm <order-id> <watching|preparing> <flood|wind|heat|winter> "<NWS headline>" "<issued by>" <weather.gov url> <product-id> ["what the report shows"] [--send]
  *
- * Storm Ahead (CHI tools/stormahead) finds the product and the stage; this
+ * Field Station (CHI tools/stormahead) finds the product and the stage; this
  * sends it to buyers whose profile allows that stage, once per product and
  * stage. Storm alerts also need STORM_ALERTS_SEND=true (CHI D59: not before
  * the silent season is read, the lawyer has answered, and Kyle says so). Schedule and rules: src/lib/lifecycle/schedule.ts.

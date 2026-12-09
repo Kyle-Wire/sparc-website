@@ -208,7 +208,10 @@ export default function PrivacyPage() {
                 If you add projects you built or things you saw at your house, we keep them with your order, and only
                 you (signed in) and the person making your report can read them. A share link you make for your report
                 can be opened by anyone who has the link, until it runs out or you turn it off from your account. Your
-                Storm Ahead alert settings, and a phone number if you give one for texts, are kept with your account.
+                Field Station alert settings, and a phone number if you give one for texts, are kept with your account.
+                To watch for storms, floods, heat, winter weather, wildfire and ground movement at your home, Field
+                Station compares its location with public feeds on our own systems; we do not send your address to
+                those feeds. We keep a log of the messages it sent you and when, so we can show what it did.
                 You can delete your account from account settings; a report you paid for stays as a payment record
                 (amount, tax, date), and its address and report files are erased 120 days after you paid.
               </p>

@@ -76,7 +76,7 @@ export function waterTile(g: Lookup<Gauge[]>, tz: string | null): Tile {
   };
 }
 
-/** Storm Ahead's stage from the record, with any official NWS alert for the area beside it. Official warnings first. */
+/** Field Station's stage from the record, with any official NWS alert for the area beside it. Official warnings first. */
 export function stormTile(state: HomeState | null, alerts: Lookup<Alert[]>): Tile {
   const stage = state?.storm_ahead?.stage ?? "quiet";
   const word = stage === "preparing" ? "Preparing" : stage === "watching" ? "Watching" : "Quiet";
@@ -93,12 +93,12 @@ export function stormTile(state: HomeState | null, alerts: Lookup<Alert[]>): Til
       : state?.storm_ahead?.why ?? "A storm in the official forecasts could reach your house; we are running your house's models on it.";
   return {
     key: "storm",
-    title: "Storm Ahead",
+    title: "Field Station",
     big: word,
     unit: "",
     side: state?.storm_ahead?.at ? `since ${new Date(state.storm_ahead.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "",
     text: `${stageText} ${alertText}`,
-    source: "Storm Ahead (official feeds) · NWS active alerts",
+    source: "Field Station (official feeds) · NWS active alerts",
     tone: warn.length || word === "Preparing" ? "act" : live.length || word === "Watching" ? "watch" : "quiet",
   };
 }

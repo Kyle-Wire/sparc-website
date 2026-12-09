@@ -21,8 +21,8 @@
  *              time and every number a term explains drops out, until only
  *              the surprises are left (2 Dec 2026, replacing tree rings)
  *   stormahead a squall line of rain cells, each growing and dying, carried by
- *              the steering wind toward one house, with Storm Ahead's five
- *              stages lit as it comes (added 30 Nov 2026 for the Storm Ahead
+ *              the steering wind toward one house, with Field Station's five
+ *              stages lit as it comes (added 30 Nov 2026 for the Field Station
  *              page; the forecast cone came out 2 Dec 2026, Kyle). The page
  *              now shows it as a 3D model (components/stormahead); this flat
  *              version is the fallback where WebGL is missing.
@@ -1518,7 +1518,7 @@ function bristleScene(opts: SceneOpts = {}): Scene {
   };
 }
 
-/* ---- Storm Ahead: a storm on course for one house ---- */
+/* ---- Field Station: a storm on course for one house ---- */
 export const STORM_AHEAD_STAGES = ["Quiet", "Watching", "Preparing", "Storm here", "After"] as const;
 function stormAheadScene(): Scene {
   const r = rng(11);
@@ -1718,7 +1718,7 @@ function stormAheadScene(): Scene {
         g.fillStyle = `rgba(245,245,244,${cover})`;
         g.fillRect(0, 0, W, H);
       }
-      chip(f, "A storm on course for one house, and what Storm Ahead does at each stage", "#0b6a88", false, "A storm on course for one house");
+      chip(f, "A storm on course for one house, and what Field Station does at each stage", "#0b6a88", false, "A storm on course for one house");
       if (grow > 0.3 && u < 300 && c.x > 200 && c.x < W - 40) label(f, "heaviest rain", c.x - 34, c.y - 78 < 70 ? c.y + 78 : c.y - 78, { align: "right", minW: 560, to: { x: c.x, y: c.y } });
       label(f, STAGE_LINE[stage], 12 / f.s + 2, 58 / f.s + 4, { minW: 520 });
     },

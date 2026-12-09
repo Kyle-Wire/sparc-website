@@ -9,7 +9,7 @@ import { LEGAL_UPDATED, keyPoints, legalContext } from "@/lib/copy/legal";
 
 export const metadata: Metadata = withPage("/terms", {
   title: "Terms, in plain words",
-  description: "The key points of SPARC Labs' terms: what a report is and is not, paying, refunds, corrections, sharing, Storm Ahead and the limits. Full documents to read or download.",
+  description: "The key points of SPARC Labs' terms: what a report is and is not, paying, refunds, corrections, sharing, Field Station and the limits. Full documents to read or download.",
 });
 export const dynamic = "force-dynamic";
 

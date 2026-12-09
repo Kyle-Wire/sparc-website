@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AGREE_STATEMENT, REPORT, REPORT_TERMS_VERSION, formatPrice } from "../../payments/catalog";
 import { agreementText } from "./agreement";
-import { legalContext } from "./context";
+import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, legalContext } from "./context";
 import { parseLegal } from "./parse";
 import { refundsText } from "./refunds";
 import { termsText } from "./terms";
@@ -29,7 +29,7 @@ for (const env of [offEnv, onEnv]) {
     });
     test(`${name}: every price is the catalog price, never an old one`, () => {
       for (const m of text.matchAll(/\$\d+(?:,\d{3})*/g)) {
-        const ok = [formatPrice(REPORT.priceCents), "$79", "$1,500", "$99", "$100", "$300"].includes(m[0]);
+        const ok = [formatPrice(REPORT.priceCents), FIELD_STATION_MONTH, FIELD_STATION_YEAR, "$1,500", "$99", "$100", "$300"].includes(m[0]);
         assert.ok(ok, `unexpected figure ${m[0]}`);
       }
     });
@@ -40,7 +40,7 @@ for (const env of [offEnv, onEnv]) {
         "/terms/report": new Set(parseLegal(all.agreement).flatMap((b) => (b.id ? [b.id] : []))),
         "/refunds": new Set(parseLegal(all.refunds).flatMap((b) => (b.id ? [b.id] : []))),
       };
-      const pages = new Set([...Object.keys(ids), "/terms", "/privacy", "/data"]);
+      const pages = new Set([...Object.keys(ids), "/terms", "/privacy", "/data", "/field-station"]);
       for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
         const href = m[1];
         if (href.startsWith("mailto:")) continue;
@@ -72,7 +72,7 @@ test("the tick box sentence is the one the agreement quotes, and names screening
   assert.match(AGREE_STATEMENT, /environmental screening report/);
   assert.match(AGREE_STATEMENT, /not a home inspection, engineering, geology, surveying or a design/);
   assert.match(AGREE_STATEMENT, /read the Report Purchase Agreement and the Terms of Service/);
-  assert.equal(REPORT_TERMS_VERSION, "2026-12-08-draft");
+  assert.equal(REPORT_TERMS_VERSION, "2026-12-09-draft");
 });
 
 test("no physical box anywhere in the legal text (Kyle, 3 December 2026)", () => {

@@ -6,15 +6,20 @@ import type * as THREEtypes from "three";
 // small canvas (rw x rh cells over the slab) over the ground and roofs for each hazard to paint.
 
 /* ---------------- the made-up town, in metres (x east, z south) ---------------- */
+// Round 4 (Kyle, 9 Dec 2026): a suburban street at the wildland edge, so wildfire is plausible, and the same house in
+// every hazard. West of the edge road is open hillside (dry grass, brush and oak); east of it, detached houses on lots.
 export const SX = 380, SZ = 206;
 export const BW = 62, BD = 40, ST = 12; // block width and depth, street width
 export const NBX = 5, NBZ = 4;
 export const BX0 = -(NBX * BW + (NBX - 1) * ST) / 2, BZ0 = -(NBZ * BD + (NBZ - 1) * ST) / 2;
-export const PARK = { kx: 1, kz: 2 };
-export const MINE = { kx: 3, kz: 1, x: 72 }; // your house: south row of this block, nearest this x
+/** Everything west of this x (the first two columns of blocks) is wildland; the edge road runs just east of it. */
+export const WILD_X = BX0 + 2 * BW + ST;
+export const PARK = { kx: 3, kz: 2 };
+export const MINE = { kx: 2, kz: 1 }; // your house: the west end of the south row of the first block past the edge road
+export const YARD = 16; // houses sit within this many metres of their street; the strip between the rows is back yard
 
 export type House = { x: number; z: number; w: number; d: number; h: number; pitch: number };
-export type Tree = { x: number; z: number; r: number };
+export type Tree = { x: number; z: number; r: number; wild?: boolean };
 
 export function seeded(seed: number) {
   let h = seed >>> 0;
@@ -31,48 +36,43 @@ export function makeTown() {
   const houses: House[] = [];
   const trees: Tree[] = [];
   let mine = -1;
-  for (let kx = 0; kx < NBX; kx++)
+  for (let kx = 2; kx < NBX; kx++)
     for (let kz = 0; kz < NBZ; kz++) {
       const x0 = BX0 + kx * (BW + ST), z0 = BZ0 + kz * (BD + ST);
       if (kx === PARK.kx && kz === PARK.kz) {
-        for (let q = 0; q < 16; q++) trees.push({ x: x0 + 5 + r() * (BW - 10), z: z0 + 5 + r() * (BD - 10), r: 2.6 + r() * 1.6 });
+        for (let q = 0; q < 12; q++) trees.push({ x: x0 + 5 + r() * (BW - 10), z: z0 + 5 + r() * (BD - 10), r: 2.8 + r() * 1.8 });
         continue;
       }
-      // two rows of row houses, one facing each long street, built in runs of one height
+      // two rows of detached houses on lots, one row facing each long street
       for (const side of [-1, 1]) {
-        let x = x0 + 1.5, runLeft = 0, h = 7, pitch = 0.62;
-        while (x < x0 + BW - 6.5) {
-          if (runLeft <= 0) {
-            runLeft = 3 + Math.floor(r() * 4);
-            h = 5.8 + r() * 2.6;
-            pitch = 0.55 + r() * 0.22;
-            if (r() < 0.18 && x > x0 + 8) x += 2.5; // an alley between runs
-          }
-          const w = Math.min(5.0 + r() * 1.5, x0 + BW - 1.5 - x);
-          const d = 10 + r() * 2;
-          const z = side > 0 ? z0 + BD - 1.5 - d / 2 : z0 + 1.5 + d / 2;
-          if (kx === MINE.kx && kz === MINE.kz && side > 0 && mine < 0 && x + w / 2 > MINE.x) mine = houses.length;
-          houses.push({ x: x + w / 2, z, w, d, h, pitch });
-          x += w;
-          runLeft--;
+        const lots = 4, lw = BW / lots;
+        for (let q = 0; q < lots; q++) {
+          const w = 9.5 + r() * 2.5, d = 8.5 + r() * 2, h = 4.6 + r() * 2.2, pitch = 0.42 + r() * 0.2;
+          const x = x0 + q * lw + lw / 2 + (r() - 0.5) * 1.5;
+          const set = 4.5 + r() * 1.5; // front lawn
+          const z = side > 0 ? z0 + BD - set - d / 2 : z0 + set + d / 2;
+          if (kx === MINE.kx && kz === MINE.kz && side > 0 && q === 0) mine = houses.length;
+          houses.push({ x, z, w, d, h, pitch });
+          // a yard tree or two behind most houses, one by the drive now and then
+          if (r() < 0.8) trees.push({ x: x + (r() - 0.5) * 9, z: z0 + BD / 2 + (r() - 0.5) * 6, r: 2.4 + r() * 1.6 });
+          if (r() < 0.35) trees.push({ x: x + (r() < 0.5 ? -1 : 1) * (w / 2 + 2), z: side > 0 ? z0 + BD - 2.4 : z0 + 2.4, r: 1.8 + r() * 0.9 });
         }
-        // a few trees in the back yards
-        for (let q = 0; q < 3; q++) if (r() < 0.55) trees.push({ x: x0 + 6 + r() * (BW - 12), z: z0 + BD / 2 + (r() - 0.5) * 3, r: 2.2 + r() * 1.3 });
       }
     }
-  // street trees along every street, on both kerbs
+  // the wildland: oak and brush clumps on the open hillside west of the edge road
+  for (let q = 0; q < 120; q++) {
+    const cx = -SX / 2 + 4 + r() * (WILD_X - 6 + SX / 2), cz = -SZ / 2 + 4 + r() * (SZ - 8);
+    const n = 1 + Math.floor(r() * 4);
+    for (let m = 0; m < n; m++) trees.push({ x: cx + (r() - 0.5) * 9, z: cz + (r() - 0.5) * 9, r: 1.8 + r() * 2.2, wild: true });
+  }
+  // a few street trees along the long streets
   for (let kz = 0; kz <= NBZ; kz++) {
     const zs = BZ0 + kz * (BD + ST) - ST / 2;
     for (const off of [-4.4, 4.4])
-      for (let x = -SX / 2 + 8; x < SX / 2 - 6; x += 12 + r() * 4) if (r() < 0.62 && Math.abs(zs + off) < SZ / 2 - 2) trees.push({ x, z: zs + off, r: 1.9 + r() * 1.1 });
-  }
-  for (let kx = 1; kx < NBX; kx++) {
-    const xs = BX0 + kx * (BW + ST) - ST / 2;
-    for (const off of [-4.4, 4.4]) for (let z = -SZ / 2 + 8; z < SZ / 2 - 6; z += 12 + r() * 4) if (r() < 0.55) trees.push({ x: xs + off, z, r: 1.9 + r() * 1.1 });
+      for (let x = WILD_X + ST + 4; x < SX / 2 - 6; x += 16 + r() * 6) if (r() < 0.4 && Math.abs(zs + off) < SZ / 2 - 2) trees.push({ x, z: zs + off, r: 1.8 + r() * 0.9 });
   }
   return { houses, trees, mine: Math.max(0, mine) };
 }
-
 
 export const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -99,6 +99,7 @@ export function buildTown3D(
   scene: THREEtypes.Scene,
   RW: number,
   RH: number,
+  opts: { drapeWild?: boolean } = {},
 ) {
   const town = makeTown();
   const mine = town.houses[town.mine];
@@ -137,13 +138,13 @@ export function buildTown3D(
   const gx = (x: number) => (x + SX / 2) * PPM, gz = (z: number) => (z + SZ / 2) * PPM;
   g.fillStyle = "#d9d3c7";
   g.fillRect(0, 0, gc.width, gc.height);
-  for (let kx = 0; kx < NBX; kx++)
+  for (let kx = 2; kx < NBX; kx++)
     for (let kz = 0; kz < NBZ; kz++) {
       const x0 = BX0 + kx * (BW + ST), z0 = BZ0 + kz * (BD + ST);
       g.fillStyle = "#ebe7de"; // pavement
       g.fillRect(gx(x0 - 2.5), gz(z0 - 2.5), (BW + 5) * PPM, (BD + 5) * PPM);
       const park = kx === PARK.kx && kz === PARK.kz;
-      g.fillStyle = park ? "#d8e2c3" : "#f4f2ec";
+      g.fillStyle = park ? "#d8e2c3" : "#e3e9d2"; // lawns
       g.fillRect(gx(x0), gz(z0), BW * PPM, BD * PPM);
       if (park) {
         g.strokeStyle = "#ebe7de";
@@ -153,10 +154,31 @@ export function buildTown3D(
         g.quadraticCurveTo(gx(x0 + BW * 0.45), gz(z0 + BD * 0.4), gx(x0 + BW), gz(z0));
         g.stroke();
       } else {
-        g.fillStyle = "#dfe7cc"; // back yards
-        g.fillRect(gx(x0 + 1), gz(z0 + 13.5), (BW - 2) * PPM, (BD - 27) * PPM);
+        g.fillStyle = "#d6e0bf"; // back yards
+        g.fillRect(gx(x0 + 1), gz(z0 + YARD), (BW - 2) * PPM, (BD - 2 * YARD) * PPM);
+        g.fillStyle = "#ebe7de"; // driveways
+        for (let q = 0; q < 4; q++) {
+          const dx = x0 + q * (BW / 4) + BW / 8 + 5.2;
+          g.fillRect(gx(dx), gz(z0), 3 * PPM, 5 * PPM);
+          g.fillRect(gx(dx), gz(z0 + BD - 5), 3 * PPM, 5 * PPM);
+        }
       }
     }
+  // the wildland: dry grass with brush, a dirt fire trail, up to the edge road
+  const wx = gx(WILD_X - ST / 2 + 0.5);
+  for (let py = 0; py < gc.height; py += 3)
+    for (let px = 0; px < wx; px += 3) {
+      const x = px / PPM - SX / 2, z = py / PPM - SZ / 2;
+      const n = fbm(x / 22, z / 22), m = fbm(x / 7 + 40, z / 7);
+      g.fillStyle = n > 0.58 ? "#b3b07e" : n > 0.5 ? "#c7c08e" : m > 0.6 ? "#d6cb98" : "#ddd3a5";
+      g.fillRect(px, py, 3, 3);
+    }
+  g.strokeStyle = "#cdbf99";
+  g.lineWidth = 2 * PPM;
+  g.beginPath();
+  g.moveTo(gx(-SX / 2), gz(-SZ / 2 + 30));
+  g.bezierCurveTo(gx(-120), gz(-30), gx(-150), gz(50), gx(WILD_X - ST / 2), gz(SZ / 2 - 24));
+  g.stroke();
   const groundTex = new THREE.CanvasTexture(gc);
   groundTex.colorSpace = THREE.SRGBColorSpace;
   groundTex.anisotropy = 8;
@@ -244,17 +266,21 @@ export function buildTown3D(
   scene.add(pulse);
 
   // trees: low-poly crowns in sage, thin trunks
-  const crowns: THREEtypes.BufferGeometry[] = [], trunks: THREEtypes.BufferGeometry[] = [];
+  const crowns: THREEtypes.BufferGeometry[] = [], wild: THREEtypes.BufferGeometry[] = [], trunks: THREEtypes.BufferGeometry[] = [];
   for (const t of town.trees) {
     const c = new THREE.IcosahedronGeometry(t.r, 1);
-    c.scale(1, 0.92, 1);
-    c.translate(t.x, 2.4 + t.r, t.z);
-    crowns.push(c);
+    c.scale(1, t.wild ? 0.7 : 0.92, 1);
+    c.translate(t.x, (t.wild ? 1.2 : 2.4) + t.r * (t.wild ? 0.7 : 1), t.z);
+    (t.wild ? wild : crowns).push(c);
     const k = new THREE.CylinderGeometry(0.18, 0.24, 2.6, 6);
     k.translate(t.x, 1.3, t.z);
     trunks.push(k);
   }
   addMerged(crowns, new THREE.MeshStandardMaterial({ color: 0x9db384, roughness: 0.95, flatShading: true }), false);
+  // hillside oak and brush take the hazard's paint too (burned ground darkens them), lighter than the roofs
+  const wildM = new THREE.MeshStandardMaterial({ color: 0x7f9064, roughness: 0.95, flatShading: true });
+  if (opts.drapeWild) drape(wildM, 0.6);
+  addMerged(wild, wildM, false);
   addMerged(trunks, new THREE.MeshStandardMaterial({ color: 0x7a6a58, roughness: 0.9 }), false);
   return { town, mine, rc, rg, rimg, radarTex, groundTex, pulse, pulseM, ring, ringM, pinHead, pinStem };
 }

@@ -79,18 +79,9 @@ function HazardPanel({ copy, h, sceneLabel }: { copy: HubCopy; h: HubHazard; sce
         {h.key === "rain" ? (
           <StormAheadScene label={sceneLabel} words={copy.lang === "es" ? SCENE_ES : undefined} />
         ) : (
-          <HazardScene key={h.key} mode={h.key} label={h.alt} words={copy.scene} />
+          <HazardScene key={h.key} mode={h.key} label={h.alt} words={copy.scene} stages={names} colors={STAGE_COLORS} />
         )}
         <p className="fd-key">{h.legend}</p>
-        {h.key !== "rain" && (
-          <ol className="fd-track" aria-label={copy.dash.stagesLabel}>
-            {names.map((n, i) => (
-              <li key={n} data-on={i === h.stage ? "" : undefined} data-past={i < h.stage ? "" : undefined} style={{ ["--sc" as string]: STAGE_COLORS[i] } as React.CSSProperties}>
-                {n}
-              </li>
-            ))}
-          </ol>
-        )}
       </div>
       <div className="fd-side">
         <div className="fd-head">

@@ -431,22 +431,24 @@ footer { padding: 44px 0 28px; }
 }
 
 /* Field Station, the home hub (/field-station, /es/field-station; components/hub/HubPage.tsx + HubDashboard.tsx) */
-.fs-hero { padding-bottom: 28px; }
-.fs-plans { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; margin: 22px 0 0; max-width: 860px; }
+.fs-offer-sec { padding: 28px 0 32px; }
+.fs-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 900px; }
 .fs-plan { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; background: var(--paper); display: grid; gap: 4px; align-content: start; }
 .fs-plan strong { font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
 .fs-plan span { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
-.fs-plan-free { border-color: var(--flood); border-width: 2px; background: #eaf3f6; }
-.fs-plan-free strong { font-size: 26px; color: var(--ink); }
-.fs-promise { margin: 12px 0 0; max-width: 860px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.fs-plan-free { border-color: var(--ink); border-width: 2px; }
+.fs-plan-free strong { font-size: 26px; }
+.fs-promise { margin: 12px 0 0; max-width: 900px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 .fs-promise span { color: var(--muted); }
-/* The sample band: one tint from the top of the sample to the bottom, edge to edge (Kyle, 9 Dec 2026). */
-.fs-dash { background: #dfe8ec; border-top: 1px solid #b9cad2; border-bottom: 1px solid #b9cad2; padding: 34px 0 30px; }
-.fs-band-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-.fs-band-head h2 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); }
-.fs-band-tag { font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 4px; }
-.fs-band-end { display: flex; align-items: center; gap: 12px; margin-top: 18px; font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #4d6470; }
-.fs-band-end::before, .fs-band-end::after { content: ""; flex: 1; height: 1px; background: #b9cad2; }
+/* The sample band: the Field Kit page's charcoal (--ban), edge to edge, from the top of the sample to the bottom
+   (Kyle, 9 Dec 2026). */
+.fs-dash { background: var(--ban); color: var(--ban-ink); padding: 40px 0 34px; }
+.fs-dash .fd { color: var(--ink); }
+.fs-band-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.fs-band-head h2 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); color: var(--ban-ink); }
+.fs-band-tag { font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; background: var(--ban-ink); color: var(--ink); padding: 7px 10px; border-radius: 4px; }
+.fs-band-end { display: flex; align-items: center; gap: 12px; margin-top: 20px; font: 500 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ban-muted); }
+.fs-band-end::before, .fs-band-end::after { content: ""; flex: 1; height: 1px; background: rgba(245, 245, 244, 0.22); }
 .hz-edge { font-weight: 650; }
 @media (max-width: 760px) {
   .fs-plans { grid-template-columns: 1fr; }

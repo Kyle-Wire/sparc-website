@@ -3,10 +3,12 @@ import Link from "next/link";
 import type { Route } from "next";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { HubDashboard } from "@/components/hub/HubDashboard";
+import { PageHero } from "@/components/marketing/page-shell";
 import type { HubCopy } from "@/lib/copy/hub";
 
 // Field Station's page (/field-station and /es/field-station): the continuing service after the report.
-// Round 3 (Kyle, 9 Dec 2026): the prices sit at the top (3 months free, then $10 a month or $96 a year), the sample
+// Round 4 (Kyle, 9 Dec 2026): the same dark page header as every other page (PageHero), no blue, the sample in the
+// Field Kit page's charcoal band, a suburban house at the wildland edge. Round 3: the prices sit at the top (3 months free, then $10 a month or $96 a year), the sample
 // dashboard sits in a full-width tinted band so it reads as "this is the sample" from top to bottom, and below it
 // how it talks to you beside the one reminder email. Words in src/lib/copy/hub.ts.
 
@@ -17,14 +19,10 @@ export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode })
       <Nav active="storm" lang={copy.lang} alt={(es ? "/field-station" : "/es/field-station") as Route} />
       <main id="main">
         {top}
-        <section className="fs-hero">
+        <PageHero kicker={copy.badge} title={copy.h1} lead={copy.lead} accent="var(--amber)" />
+
+        <section className="fs-offer-sec" aria-label={copy.plans.free}>
           <div className="wrap">
-            <div className="mp-badge">
-              <i style={{ background: "var(--flood)" }} aria-hidden />
-              {copy.badge}
-            </div>
-            <h1 className="mp-name" style={{ fontSize: "clamp(36px, 4.6vw, 58px)" }}>{copy.h1}</h1>
-            <p className="mp-lead" style={{ maxWidth: 780 }}>{copy.lead}</p>
             <div className="fs-plans">
               <div className="fs-plan fs-plan-free">
                 <strong>{copy.plans.free}</strong>

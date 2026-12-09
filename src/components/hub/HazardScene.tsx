@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useSyncExternalStore } from "react";
 import type * as THREEtypes from "three";
-import { BW, BD, BX0, BZ0, NBX, NBZ, PARK, ST, SX, SZ, buildTown3D, clamp, fbm, lerp, seeded, smooth } from "@/components/stormahead/town3d";
+import { BW, BD, BX0, BZ0, NBX, NBZ, PARK, ST, SX, SZ, WILD_X, YARD, buildTown3D, clamp, fbm, lerp, seeded, smooth } from "@/components/stormahead/town3d";
 
 /**
  * Field Station's other hazards, drawn exactly like the rain scene (Kyle, 9 Dec 2026: "all of them need to look like
@@ -28,10 +28,12 @@ export type HazardMode = "wind" | "fire" | "heat" | "cold" | "ground";
 
 export type HazardSceneWords = {
   house: string;
-  fireEdge: string;
+  /** The label at the map's west edge in each of the five stages ("" hides it). */
+  fireEdge: string[];
   play: string;
   pause: string;
   chip: Record<HazardMode, string>;
+  /** One line per stage, five each. */
   line: Record<HazardMode, string[]>;
   legend: Record<HazardMode, [string, string]>;
 };
@@ -56,8 +58,23 @@ export const RAMPS: Record<HazardMode, [number, string][]> = {
   cold: [[0, "#dbe8f3"], [0.45, "#8fb3d1"], [0.75, "#4f7fb0"], [1, "#25507f"]],
   ground: [[0, "#f3ead8"], [0.5, "#c9a06a"], [1, "#7a4f12"]],
 };
-const LOOP: Record<HazardMode, number> = { wind: 16, fire: 22, heat: 20, cold: 20, ground: 18 };
-const STILL: Record<HazardMode, number> = { wind: 0.4, fire: 0.6, heat: 0.35, cold: 0.7, ground: 0.95 };
+// Round 4 (Kyle, 9 Dec 2026): every hazard plays through the five stages, like the rain scene. One loop = five stages.
+const LOOP: Record<HazardMode, number> = { wind: 25, fire: 30, heat: 25, cold: 28, ground: 25 };
+const STILL: Record<HazardMode, number> = { wind: 0.7, fire: 0.72, heat: 0.7, cold: 0.9, ground: 0.95 };
+/** How strong each hazard is drawn in each stage (Quiet, Watching, Preparing, Here, After). */
+const LEVEL: Record<HazardMode, number[]> = {
+  wind: [0.12, 0.35, 0.62, 1, 0.3],
+  fire: [0, 0.22, 0.55, 1, 0.08],
+  heat: [0.3, 0.55, 0.8, 1, 0.42],
+  cold: [0.25, 0.45, 0.7, 1, 0.55],
+  ground: [0.05, 0.3, 0.55, 0.85, 0.9],
+};
+/** The level at loop phase f, easing from one stage's level to the next over the last quarter of each stage. */
+const levelAt = (mode: HazardMode, f: number) => {
+  const L = LEVEL[mode], x = f * 5, s = Math.min(4, Math.floor(x)), g = x - s;
+  const next = s < 4 ? L[s + 1] : L[0];
+  return lerp(L[s], next, smooth(0.75, 1, g));
+};
 
 const RW = 190, RH = 103;
 const RM = "(prefers-reduced-motion: reduce)";
@@ -67,22 +84,22 @@ const subscribeRM = (cb: () => void) => {
   return () => mq.removeEventListener("change", cb);
 };
 
-/** What each drape cell is: 0 street, 1 pavement, 2 back yard, 3 front lot, 4 park; plus tree cover and house. */
+/** What each drape cell is: 0 street, 1 pavement, 2 back yard, 3 front lot, 4 park, 5 wildland; plus tree cover and house. */
 function classify(town: ReturnType<typeof buildTown3D>["town"]) {
   const kind = new Uint8Array(RW * RH), tree = new Float32Array(RW * RH), house = new Uint8Array(RW * RH), leeS = new Float32Array(RW * RH);
   for (let j = 0; j < RH; j++) {
     const z = -SZ / 2 + (j + 0.5) * (SZ / RH);
     for (let i = 0; i < RW; i++) {
       const x = -SX / 2 + (i + 0.5) * (SX / RW);
-      let k = 0;
-      for (let kx = 0; kx < NBX && !k; kx++)
+      let k = x < WILD_X - ST / 2 ? 5 : 0;
+      for (let kx = 2; kx < NBX && !k; kx++)
         for (let kz = 0; kz < NBZ; kz++) {
           const x0 = BX0 + kx * (BW + ST), z0 = BZ0 + kz * (BD + ST);
           if (x >= x0 - 2.5 && x <= x0 + BW + 2.5 && z >= z0 - 2.5 && z <= z0 + BD + 2.5) {
             const inside = x >= x0 && x <= x0 + BW && z >= z0 && z <= z0 + BD;
             if (!inside) k = 1;
             else if (kx === PARK.kx && kz === PARK.kz) k = 4;
-            else k = z > z0 + 13.5 && z < z0 + BD - 13.5 ? 2 : 3;
+            else k = z > z0 + YARD && z < z0 + BD - YARD ? 2 : 3;
             break;
           }
         }
@@ -112,8 +129,10 @@ function classify(town: ReturnType<typeof buildTown3D>["town"]) {
   return { kind, tree, house, leeS };
 }
 
-export function HazardScene({ mode, label, words }: { mode: HazardMode; label: string; words: HazardSceneWords }) {
+export function HazardScene({ mode, label, words, stages, colors }: { mode: HazardMode; label: string; words: HazardSceneWords; stages: string[]; colors: string[] }) {
   const host = React.useRef<HTMLDivElement>(null);
+  const trackRef = React.useRef<HTMLOListElement>(null);
+  const edgeRef = React.useRef<SVGTextElement>(null);
   const svg = React.useRef<SVGSVGElement>(null);
   const lineRef = React.useRef<HTMLSpanElement>(null);
   const api = React.useRef<{ play: () => void; pause: () => void } | null>(null);
@@ -171,7 +190,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
       sunL.shadow.normalBias = 0.4;
       scene.add(sunL, sunL.target);
 
-      const T = buildTown3D(THREE, merge, scene, RW, RH);
+      const T = buildTown3D(THREE, merge, scene, RW, RH, { drapeWild: mode === "fire" });
       const { mine, rg, rimg, radarTex, groundTex, pulse, pulseM } = T;
       const C = classify(T.town);
       const col = ramp(RAMPS[mode]);
@@ -185,7 +204,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
       const CD = { x: Math.cos(0.6), z: Math.sin(0.6) };
       const windAt = (i: number, j: number, t: number) => {
         const k = C.kind[idx(i, j)];
-        const base = k === 0 ? 0.92 : k === 1 ? 0.7 : k === 4 ? 0.62 : k === 3 ? 0.42 : 0.28;
+        const base = k === 0 ? 0.92 : k === 1 ? 0.7 : k === 5 ? 0.86 : k === 4 ? 0.62 : k === 3 ? 0.42 : 0.28;
         const roof = C.house[idx(i, j)] ? 0.66 : base;
         const x = X(i), z = Zc(j);
         const gust = 0.72 + 0.45 * fbm((x - t * 34) / 46, (z - t * 10) / 30);
@@ -212,18 +231,22 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
       // the settling bowl for the ground scene: a little more under one corner of the block east of the house
       const bowl = { x: mine.x + 46, z: mine.z - 22, r: 70 };
 
+      // the fire's front in the Order stage: official perimeter crossing the hillside from the west, stopping short of the road
+      const FRONT0 = -SX / 2 - 10, FRONT1 = WILD_X - ST / 2 - 16;
       const paint = (f: number, t: number, dt: number) => {
         const d = rimg.data;
+        const lev = levelAt(mode, f), stg = Math.min(4, Math.floor(f * 5)), g = f * 5 - stg;
+        const front = stg === 3 ? lerp(FRONT0, FRONT1, smooth(0, 0.85, g)) : stg === 4 ? FRONT1 : FRONT0;
         if (mode === "cold" && f < 0.02) ACC.fill(0);
         const pass = Math.floor(f * 10);
-        const sweepX = -SX / 2 - 30 + ((f * 10) % 1) * (SX + 60);
+        const sweepX = -SX / 2 - 30 + ((f * 10) % 1) * (SX + 60); // two radar passes per stage
         for (let j = 0; j < RH; j++) {
           const z = Zc(j);
           for (let i = 0; i < RW; i++) {
             const x = X(i), k = idx(i, j), kind = C.kind[k], tr = C.tree[k], hs = C.house[k];
             let v = 0, a = 0.78;
             if (mode === "wind") {
-              v = windAt(i, j, t);
+              v = clamp(windAt(i, j, t) * (0.18 + 0.9 * lev));
             } else if (mode === "fire") {
               // smoke drifting in from the west-southwest, thicker on the west side
               const s = smooth(0.3, 0.7, fbm((x - t * 16) / 58, (z + t * 4) / 46)) * (0.45 + 0.55 * smooth(SX / 2, -SX / 2, x));
@@ -236,7 +259,17 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
               // smoke over everything
               const o = k * 4;
               const c = col(v);
-              const sa = 0.88 * s;
+              const sa = 0.88 * s * lev;
+              // the burning edge and what has burned, on the hillside only
+              if (kind === 5 && x < front + 6 && stg >= 3) {
+                const o2 = k * 4, edgeB = x > front - 5 && stg === 3;
+                const fl = edgeB ? 0.6 + 0.4 * fbm(x / 3 + t * 3, z / 3) : 0;
+                d[o2] = edgeB ? lerp(214, 250, fl) : 74;
+                d[o2 + 1] = edgeB ? lerp(70, 160, fl) : 66;
+                d[o2 + 2] = edgeB ? 30 : 60;
+                d[o2 + 3] = 255 * (edgeB ? 0.95 : 0.82);
+                continue;
+              }
               const al = a + sa * (1 - a);
               if (al < 0.01) {
                 d[o + 3] = 0;
@@ -249,14 +282,14 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
               d[o + 3] = 255 * al;
               continue;
             } else if (mode === "heat") {
-              const base = kind === 0 ? 0.95 : kind === 1 ? 0.82 : kind === 4 ? 0.42 : kind === 3 ? 0.62 : 0.5;
+              const base = kind === 0 ? 0.95 : kind === 1 ? 0.82 : kind === 5 ? 0.86 : kind === 4 ? 0.42 : kind === 3 ? 0.62 : 0.5;
               const roof = hs ? 0.7 : base;
-              const day = 0.55 + 0.45 * Math.sin(Math.PI * clamp(f * 1.1));
+              const day = 0.25 + 0.75 * lev;
               v = clamp(roof * (1 - 0.75 * tr) * day + 0.04 * (fbm(x / 9 + t * 0.6, z / 9) - 0.5));
             } else if (mode === "cold") {
-              const exposed = kind === 0 ? 0.9 : kind === 1 ? 0.75 : kind === 4 ? 0.7 : kind === 3 ? 0.55 : 0.4;
-              v = clamp((hs ? 0.6 : exposed) * (1 - 0.5 * C.leeS[k]) * (1 - 0.3 * tr) * (0.85 + 0.25 * fbm((x - t * 22 * CD.x) / 40, (z - t * 22 * CD.z) / 40)));
-              if (!hs && C.leeS[k] > 0.15) ACC[k] = Math.min(1, ACC[k] + dt * 0.09 * C.leeS[k]);
+              const exposed = kind === 0 ? 0.9 : kind === 1 ? 0.75 : kind === 5 ? 0.88 : kind === 4 ? 0.7 : kind === 3 ? 0.55 : 0.4;
+              v = clamp((0.3 + 0.75 * lev) * (hs ? 0.6 : exposed) * (1 - 0.5 * C.leeS[k]) * (1 - 0.3 * tr) * (0.85 + 0.25 * fbm((x - t * 22 * CD.x) / 40, (z - t * 22 * CD.z) / 40)));
+              if (!hs && stg === 3) ACC[k] = Math.min(1, ACC[k] + dt * (0.03 + 0.12 * C.leeS[k]));
               const o = k * 4, c = col(v), sn = ACC[k];
               d[o] = lerp(c[0], 250, sn);
               d[o + 1] = lerp(c[1], 252, sn);
@@ -265,7 +298,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
               continue;
             } else {
               const r = Math.hypot(x - bowl.x, (z - bowl.z) * 1.4);
-              const deep = Math.exp(-((r / bowl.r) ** 2)) * Math.sqrt(f);
+              const deep = Math.exp(-((r / bowl.r) ** 2)) * lev;
               v = clamp(deep * 0.95 + 0.06 * (fbm(x / 6 + pass * 3.1, z / 6) - 0.5));
               const sw = Math.abs(x - sweepX - (z / SZ) * 40);
               const o = k * 4, c = col(v);
@@ -287,9 +320,18 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
         radarTex.needsUpdate = true;
       };
 
-      const moveParts = (t: number, dt: number) => {
+      const moveParts = (t: number, dt: number, f: number) => {
+        const lev = levelAt(mode, f), stg = Math.min(4, Math.floor(f * 5));
+        const vis = mode === "cold" ? (stg === 3 ? 1 : stg === 2 ? 0.12 : 0) : lev;
         for (let q = 0; q < N; q++) {
           const p = parts[q];
+          if (q / N >= vis) {
+            const o = q * 6;
+            pPos[o] = pPos[o + 3] = 9999;
+            pPos[o + 1] = pPos[o + 4] = -50;
+            pPos[o + 2] = pPos[o + 5] = 0;
+            continue;
+          }
           let ax = 0, az = 0, ay = 0, len = 0;
           if (mode === "cold") {
             ax = CD.x * 7 * p.v;
@@ -307,7 +349,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
           } else {
             const i = clamp(Math.floor((p.x + SX / 2) / (SX / RW)), 0, RW - 1), j = clamp(Math.floor((p.z + SZ / 2) / (SZ / RH)), 0, RH - 1);
             const s = mode === "wind" ? windAt(i, j, t) : 0.7;
-            const sp = (18 + 70 * s) * p.v;
+            const sp = (18 + 70 * s) * p.v * (0.4 + 0.6 * lev);
             p.x += WD.x * sp * dt;
             p.z += WD.z * sp * dt;
             len = 3 + 9 * s;
@@ -379,9 +421,17 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
           sunL.position.set(Math.cos(az) * 260 * Math.cos(el2), 260 * Math.sin(el2), -Math.sin(az) * 260 * Math.cos(el2) * 0.6 + 60);
         }
         paint(f, t, dt);
-        if (N) moveParts(t, dt);
-        // your house: a slow ring while the fire is in Preparing
-        if (mode === "fire") {
+        if (N) moveParts(t, dt, f);
+        const stg = Math.min(4, Math.floor(f * 5));
+        if (trackRef.current && trackRef.current.dataset.s !== String(stg)) {
+          trackRef.current.dataset.s = String(stg);
+          trackRef.current.querySelectorAll("li").forEach((li, n) => {
+            li.toggleAttribute("data-on", n === stg);
+            li.toggleAttribute("data-past", n < stg);
+          });
+        }
+        // your house: a slow ring while the fire is in Preparing or the order is in effect
+        if (mode === "fire" && (stg === 2 || stg === 3)) {
           const ph = (t * 0.6) % 1;
           pulse.scale.setScalar(10 + ph * 30);
           pulseM.color.set(0xb8481f);
@@ -393,8 +443,12 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
         if (w < 520) setLabel("house", true, hp, 22, 46);
         else setLabel("house", true, hp, 26, -40);
         if (mode === "fire") {
-          const e = toScreen(-SX / 2 + 4, 0, mine.z + 30);
-          setLabel("edge", true, { x: Math.max(8, e.x), y: Math.min(el.clientHeight - 60, Math.max(70, e.y)) }, 0, 0);
+          const txt = wordsRef.current.fireEdge[stg] ?? "";
+          if (edgeRef.current && edgeRef.current.textContent !== txt) edgeRef.current.textContent = txt;
+          const g = f * 5 - stg;
+          const fx = stg === 3 ? lerp(FRONT0, FRONT1, smooth(0, 0.85, g)) - 50 : stg === 4 ? -SX / 2 + 30 : -SX / 2 + 4;
+          const e = toScreen(Math.max(-SX / 2 + 4, fx), 0, mine.z + 46);
+          setLabel("edge", !!txt, { x: Math.max(8, e.x), y: Math.min(el.clientHeight - 70, Math.max(70, e.y)) }, 0, 0);
         }
         if (lineRef.current) lineRef.current.textContent = (() => { const a = wordsRef.current.line[mode]; return a[Math.min(a.length - 1, Math.floor(f * a.length))] ?? ""; })();
       };
@@ -403,7 +457,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
       // a still for reduced motion: settle the snow first, so the still shows the drifts
       const still = () => {
         t = STILL[mode] * L;
-        if (mode === "cold") for (let q = 0; q < 40; q++) paint((q / 40) * STILL[mode], q * 0.35, 0.35);
+        if (mode === "cold") for (let q = 0; q < 40; q++) paint(0.6 + (q / 40) * (STILL[mode] - 0.6), q * 0.35, 0.35);
         frame(t, 0);
       };
       const loop = (now: number) => {
@@ -508,7 +562,7 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
           </g>
           {mode === "fire" && (
             <g data-l="edge" style={{ display: "none" }}>
-              <text className="ma-label hz-edge">← {words.fireEdge}</text>
+              <text ref={edgeRef} className="ma-label hz-edge" />
             </g>
           )}
         </svg>
@@ -527,6 +581,13 @@ export function HazardScene({ mode, label, words }: { mode: HazardMode; label: s
           </button>
         )}
       </div>
+      <ol className="sa3d-stages" ref={trackRef} aria-hidden>
+        {stages.map((n, i) => (
+          <li key={n} style={{ ["--sc" as string]: colors[i] } as React.CSSProperties}>
+            {n}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useSyncExternalStore } from "react";
 import type * as THREEtypes from "three";
 import { BW, BD, BX0, BZ0, NBX, NBZ, PARK, ST, SX, SZ, WILD_X, YARD, buildTown3D, clamp, seeded, smooth } from "@/components/stormahead/town3d";
-import { CD as CDIR, SCALES, makeField } from "@/components/hub/fields";
+import { CD as CDIR, SCALES, blend, makeField, stageVal } from "@/components/hub/fields";
 
 /**
  * Field Station's other hazards, drawn exactly like the rain scene (Kyle, 9 Dec 2026: "all of them need to look like
@@ -161,6 +161,9 @@ export function HazardScene({ mode, label, words, stages, colors }: { mode: Haza
       const F = makeField(mode, C, T.town.houses, T.town.trees, mine, RW, RH);
       const paint = (f: number, t: number, dt: number) => {
         F.paint(rimg.data, f, t, dt);
+        // the loop fades out at its end and back in at its start, so it never cuts from the last stage to the first
+        const fade = smooth(0, 0.02, f) * (1 - smooth(mode === "ground" ? 0.99 : 0.975, 1, f));
+        if (fade < 0.999) for (let q = 3; q < rimg.data.length; q += 4) rimg.data[q] *= fade;
         rg.putImageData(rimg, 0, 0);
         radarTex.needsUpdate = true;
       };
@@ -210,7 +213,8 @@ export function HazardScene({ mode, label, words, stages, colors }: { mode: Haza
 
       const moveParts = (t: number, dt: number, f: number) => {
         const stg = Math.min(4, Math.floor(f * 5));
-        const vis = mode === "cold" ? (stg === 3 ? 1 : stg === 2 ? 0.1 : 0) : mode === "fire" ? (stg === 3 ? 1 : stg === 2 ? 0.25 : 0) : 1;
+        const vis = mode === "cold" ? stageVal([0, 0, 0.15, 1, 0], f) : mode === "fire" ? stageVal([0, 0, 0.25, 1, 0], f) : 1;
+        void stg;
         const gust = F.gust ? F.gust(f) : 0;
         for (let q = 0; q < N; q++) {
           const p = parts[q];
@@ -267,6 +271,7 @@ export function HazardScene({ mode, label, words, stages, colors }: { mode: Haza
         if (!gEl) return;
         gEl.style.display = on && at ? "" : "none";
         if (!on || !at) return;
+        at = { x: clamp(at.x, 12 - Math.min(0, dx), el.clientWidth - 12 - Math.max(0, dx)), y: at.y };
         const line = gEl.querySelector("line"), text = gEl.querySelector("text")!, dot = gEl.querySelector("circle");
         line?.setAttribute("x1", String(at.x));
         line?.setAttribute("y1", String(at.y));
@@ -285,7 +290,7 @@ export function HazardScene({ mode, label, words, stages, colors }: { mode: Haza
         const halfV = (camera.fov / 2) * (Math.PI / 180), halfH = Math.atan(Math.tan(halfV) * camera.aspect);
         const dist = Math.min(SX / 2 / Math.tan(halfH), SZ / 2 / Math.tan(halfV)) * 0.97;
         const halfW = dist * Math.tan(halfH), halfD = dist * Math.tan(halfV);
-        const cx = clamp(mine.x - 12, -SX / 2 + halfW, SX / 2 - halfW);
+        const cx = clamp(mine.x - 30, -SX / 2 + halfW, SX / 2 - halfW);
         const cz = clamp(mine.z - 16, -SZ / 2 + halfD, SZ / 2 - halfD);
         camera.up.set(0, 0, -1);
         camera.position.set(cx, dist, cz + 0.001);
@@ -299,8 +304,9 @@ export function HazardScene({ mode, label, words, stages, colors }: { mode: Haza
         place();
         if (mode === "heat" && F.sun) {
           // the light follows the same sun as the shade in the PET field
-          const sn = F.sun[Math.min(4, Math.floor(f * 5))];
-          const a = (sn.az * Math.PI) / 180, e = (sn.el * Math.PI) / 180;
+          const { s: si, w: sw } = blend(f);
+          const s0 = F.sun[si], s1 = F.sun[Math.min(4, si + 1)];
+          const a = ((s0.az + (s1.az - s0.az) * sw) * Math.PI) / 180, e = ((s0.el + (s1.el - s0.el) * sw) * Math.PI) / 180;
           sunL.position.set(Math.sin(a) * Math.cos(e) * 300, Math.sin(e) * 300, -Math.cos(a) * Math.cos(e) * 300);
         }
         paint(f, t, dt);

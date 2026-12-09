@@ -87,6 +87,7 @@ export type HubCopy = {
   };
   stages: string[];
   fireStages: string[];
+  hazStages: Record<HubKey, string[]>;
   stageLines: string[];
   hazards: HubHazard[];
   voice: { kicker: string; h2: string; tells: string[]; neverKicker: string; never: string[] };
@@ -119,11 +120,11 @@ export const HUB_EN: HubCopy = {
     play: "Play", pause: "Pause",
     chip: { wind: "Gusts across the street, as the wind model draws them", fire: "A fire's spread map, as the fire model draws it", heat: "How it feels outdoors (PET), as the heat model draws it", cold: "Wind chill and snow, as the winter model draws them", ground: "Ground movement, as the satellite radar reads it" },
     line: {
-      wind: ["Quiet · a breeze, about 15 mph", "Watching · gusts to 45 mph forecast for Thursday", "Preparing · gusts building to about 55 mph", "Here · gusts over 74 mph, hurricane force, on the hillside and down the street", "After · gusts easing; check the fence and the trees"],
-      fire: ["Quiet · no fire; the hillside grass is drying", "Watching · a new start on the hillside: a satellite heat spot, a Red Flag Warning", "Preparing · the fire runs east-northeast with the wind", "Order in effect · your county's evacuation order, word for word; embers reach the yards", "After · out: the map shows when each place burned"],
-      heat: ["Quiet · 1 PM, a warm afternoon", "Watching · 2 PM, a heat advisory is forecast", "Preparing · 3 PM, hottest on the street and the dry hillside", "Here · 4 PM, heat warning: coolest in the shade of the houses and trees", "After · 7 PM, cooling off"],
-      cold: ["Quiet · a cold, clear night", "Watching · winter storm watch issued", "Preparing · the cold wind picks up from the north-west", "Here · snow falling and drifting behind the houses", "After · snow lying in the lee"],
-      ground: ["Quiet · each sweep is one radar pass, about every six days", "Watching · one pass reads a little more settling east of the house", "Preparing · the next passes agree", "Here · settling faster than your report showed: we note it on your dashboard", "After · back to a slow rate"],
+      wind: ["Calm · a breeze, about 15 mph", "Wind watch · gusts to 45 mph forecast for Thursday", "Gusts building · gusts near 55 mph, stronger on the open hillside", "Peak gusts · gusts over 74 mph, hurricane force, on the hillside and down the street", "Easing · gusts easing; check the fence and the trees"],
+      fire: ["Quiet · no fire; the hillside grass is drying", "New fire · a new start on the hillside: a satellite heat spot, a Red Flag Warning", "Spreading · the fire runs east-northeast with the wind", "Order in effect · your county's evacuation order, word for word; embers reach the yards", "Contained · the map shows when each place burned; follow official word on returning"],
+      heat: ["Warm · 1 PM, a warm afternoon", "Heat advisory · 2 PM, the heat advisory is in effect", "Heating up · 3 PM, hottest on the street and the dry hillside", "Heat warning · 4 PM, heat warning: coolest in the shade of the houses and trees", "Evening · 7 PM, cooling off"],
+      cold: ["Clear · a cold, clear night", "Storm watch · winter storm watch issued", "Cold wind · the cold wind picks up from the north-west", "Snow · snow falling and drifting behind the houses", "Snow on the ground · snow lying in the lee"],
+      ground: ["Steady · each sweep is one radar pass, about every six days", "A small change · one pass reads a little more settling east of the house", "Confirmed · the next passes agree", "Settling faster · settling faster than your report showed: we note it on your dashboard", "Still settling · ground does not spring back: each new pass, about every six days, adds to the record"],
     },
     legend: {
       wind: { title: "Gust at head height, mph", labels: ["under 20", "20-40", "40-58", "58-74", "74+ hurricane force"] },
@@ -151,8 +152,8 @@ export const HUB_EN: HubCopy = {
     overview: "Overview",
     changedTitle: "What changed",
     changed: [
-      { t: "2:10 PM", b: "Fire moved to Preparing. Ridge Fire inside 10 miles, and Thursday's forecast wind blows from it toward the house.", src: "NIFC perimeter · NWS forecast" },
-      { t: "1:55 PM", b: "Wind moved to Watching. Gusts to 45 mph forecast Thursday afternoon.", src: "NWS forecast grid" },
+      { t: "2:10 PM", b: "Wildfire moved to Spreading. The Ridge Fire is inside 10 miles, and Thursday's forecast wind blows from it toward the house.", src: "NIFC perimeter · NWS forecast" },
+      { t: "1:55 PM", b: "Wind moved to Wind watch. Gusts to 45 mph forecast Thursday afternoon.", src: "NWS forecast grid" },
       { t: "10:12 AM", b: "Official: NWS Red Flag Warning issued for this area, until Thu 8 PM.", src: "api.weather.gov" },
       { t: "Tue 9 AM", b: "Season: plants around the block are drier than 9 years in 10 for early December.", src: "gridMET fuel moisture" },
     ],
@@ -168,6 +169,7 @@ export const HUB_EN: HubCopy = {
   },
   stages: ["Quiet", "Watching", "Preparing", "Here", "After"],
   fireStages: ["Quiet", "Watching", "Preparing", "Order in effect", "After"],
+  hazStages: { rain: ["Quiet", "Watching", "Preparing", "Here", "After"], wind: ["Calm", "Wind watch", "Gusts building", "Peak gusts", "Easing"], fire: ["Quiet", "New fire", "Spreading", "Order in effect", "Contained"], heat: ["Warm", "Heat advisory", "Heating up", "Heat warning", "Evening"], cold: ["Clear", "Storm watch", "Cold wind", "Snow", "Snow on the ground"], ground: ["Steady", "A small change", "Confirmed", "Settling faster", "Still settling"] },
   stageLines: [
     "Nothing on course. We keep reading the official feeds.",
     "An official forecast, a nearby fire or a new reading puts your area in the way.",
@@ -302,11 +304,11 @@ export const HUB_ES: HubCopy = {
     play: "Reproducir", pause: "Pausa",
     chip: { wind: "Ráfagas sobre la calle, como las dibuja el modelo de viento", fire: "El mapa de avance de un incendio, como lo dibuja el modelo de incendios", heat: "Cómo se siente afuera (PET), como lo dibuja el modelo de calor", cold: "Sensación térmica y nieve, como las dibuja el modelo de invierno", ground: "El movimiento del suelo, como lo lee el radar satelital" },
     line: {
-      wind: ["Calma · una brisa, unas 15 mph", "Vigilancia · ráfagas de 45 mph pronosticadas para el jueves", "Preparación · ráfagas que suben a unas 55 mph", "Aquí · ráfagas de más de 74 mph, fuerza de huracán, en la ladera y por la calle", "Después · bajan las ráfagas; revise la cerca y los árboles"],
-      fire: ["Calma · sin incendio; el pasto de la ladera se seca", "Vigilancia · un nuevo foco en la ladera: un punto de calor satelital, aviso de bandera roja", "Preparación · el fuego avanza al este-noreste con el viento", "Orden vigente · la orden de evacuación del condado, palabra por palabra; las brasas llegan a los patios", "Después · apagado: el mapa muestra cuándo ardió cada lugar"],
-      heat: ["Calma · 1 p. m., una tarde templada", "Vigilancia · 2 p. m., se pronostica un aviso de calor", "Preparación · 3 p. m., más caliente en la calle y la ladera seca", "Aquí · 4 p. m., advertencia de calor: más fresco a la sombra de casas y árboles", "Después · 7 p. m., refresca"],
-      cold: ["Calma · una noche fría y despejada", "Vigilancia · vigilancia de tormenta invernal", "Preparación · sube el viento frío del noroeste", "Aquí · nieva y la nieve se acumula detrás de las casas", "Después · nieve al resguardo"],
-      ground: ["Calma · cada barrido es una pasada de radar, cada seis días", "Vigilancia · una pasada lee un poco más de asentamiento al este de la casa", "Preparación · las pasadas siguientes coinciden", "Aquí · se asienta más rápido de lo que mostró su informe: lo anotamos en su panel", "Después · vuelve a un ritmo lento"],
+      wind: ["Calma · una brisa, unas 15 mph", "Vigilancia de viento · ráfagas de 45 mph pronosticadas para el jueves", "Suben las ráfagas · ráfagas de unas 55 mph, más fuertes en la ladera abierta", "Ráfagas máximas · ráfagas de más de 74 mph, fuerza de huracán, en la ladera y por la calle", "Amaina · bajan las ráfagas; revise la cerca y los árboles"],
+      fire: ["Calma · sin incendio; el pasto de la ladera se seca", "Nuevo incendio · un nuevo foco en la ladera: un punto de calor satelital, aviso de bandera roja", "Avanza · el fuego avanza al este-noreste con el viento", "Orden vigente · la orden de evacuación del condado, palabra por palabra; las brasas llegan a los patios", "Contenido · el mapa muestra cuándo ardió cada lugar; siga el aviso oficial para regresar"],
+      heat: ["Templado · 1 p. m., una tarde templada", "Aviso de calor · 2 p. m., el aviso de calor está vigente", "Sube el calor · 3 p. m., más caliente en la calle y la ladera seca", "Advertencia de calor · 4 p. m., advertencia de calor: más fresco a la sombra de casas y árboles", "Anochecer · 7 p. m., refresca"],
+      cold: ["Despejado · una noche fría y despejada", "Vigilancia de tormenta · vigilancia de tormenta invernal", "Viento frío · sube el viento frío del noroeste", "Nieve · nieva y la nieve se acumula detrás de las casas", "Nieve en el suelo · nieve al resguardo"],
+      ground: ["Estable · cada barrido es una pasada de radar, cada seis días", "Un pequeño cambio · una pasada lee un poco más de asentamiento al este de la casa", "Confirmado · las pasadas siguientes coinciden", "Se asienta más rápido · se asienta más rápido de lo que mostró su informe: lo anotamos en su panel", "Sigue asentándose · el suelo no vuelve atrás: cada pasada nueva, cada seis días, se suma al registro"],
     },
     legend: {
       wind: { title: "Ráfaga a la altura de una persona, mph", labels: ["menos de 20", "20-40", "40-58", "58-74", "74+ fuerza de huracán"] },
@@ -334,8 +336,8 @@ export const HUB_ES: HubCopy = {
     overview: "Resumen",
     changedTitle: "Qué cambió",
     changed: [
-      { t: "2:10 p. m.", b: "Incendio pasó a Preparación. El incendio Ridge está a menos de 10 millas y el viento del jueves sopla desde él hacia la casa.", src: "Perímetro NIFC · pronóstico NWS" },
-      { t: "1:55 p. m.", b: "Viento pasó a Vigilancia. Ráfagas de hasta 45 mph el jueves por la tarde.", src: "Pronóstico NWS" },
+      { t: "2:10 p. m.", b: "Incendio pasó a Avanza. El incendio Ridge está a menos de 10 millas y el viento del jueves sopla desde él hacia la casa.", src: "Perímetro NIFC · pronóstico NWS" },
+      { t: "1:55 p. m.", b: "Viento pasó a Vigilancia de viento. Ráfagas de hasta 45 mph el jueves por la tarde.", src: "Pronóstico NWS" },
       { t: "10:12 a. m.", b: "Oficial: el NWS emitió un aviso de bandera roja para esta zona, hasta el jue a las 8 p. m.", src: "api.weather.gov" },
       { t: "mar 9 a. m.", b: "Temporada: las plantas de la cuadra están más secas que 9 de cada 10 años a principios de diciembre.", src: "Humedad de combustible gridMET" },
     ],
@@ -351,6 +353,7 @@ export const HUB_ES: HubCopy = {
   },
   stages: ["Calma", "Vigilancia", "Preparación", "Aquí", "Después"],
   fireStages: ["Calma", "Vigilancia", "Preparación", "Orden vigente", "Después"],
+  hazStages: { rain: ["Calma", "Vigilancia", "Preparación", "Aquí", "Después"], wind: ["Calma", "Vigilancia de viento", "Suben las ráfagas", "Ráfagas máximas", "Amaina"], fire: ["Calma", "Nuevo incendio", "Avanza", "Orden vigente", "Contenido"], heat: ["Templado", "Aviso de calor", "Sube el calor", "Advertencia de calor", "Anochecer"], cold: ["Despejado", "Vigilancia de tormenta", "Viento frío", "Nieve", "Nieve en el suelo"], ground: ["Estable", "Un pequeño cambio", "Confirmado", "Se asienta más rápido", "Sigue asentándose"] },
   stageLines: [
     "Nada en camino. Seguimos leyendo las fuentes oficiales.",
     "Un pronóstico oficial, un incendio cercano o una nueva lectura pone su zona en el camino.",

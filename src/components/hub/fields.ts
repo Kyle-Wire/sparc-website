@@ -42,10 +42,15 @@ const cls = (v: number, edges: number[]) => {
   return c;
 };
 
-/** Stage values (Quiet, Watching, Preparing, Here, After), eased into the next stage over the last quarter. */
-const stageVal = (vals: number[], f: number) => {
+/** How far into the move toward the next stage (round 6, Kyle: "gradual change", not cuts): it starts a third of the
+ *  way into each stage and eases all the way to the next. The last stage holds; the loop fades out and back in. */
+export const blend = (f: number) => {
   const x = f * 5, s = Math.min(4, Math.floor(x)), g = x - s;
-  return lerp(vals[s], s < 4 ? vals[s + 1] : vals[0], smooth(0.75, 1, g));
+  return { s, w: s < 4 ? smooth(0.3, 1, g) : 0 };
+};
+export const stageVal = (vals: number[], f: number) => {
+  const { s, w } = blend(f);
+  return lerp(vals[s], vals[Math.min(4, s + 1)], w);
 };
 
 // the wind and the fire's wind: from the west-southwest toward the east-north-east; the cold wind from the north-west
@@ -263,12 +268,12 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
     return {
       sun,
       paint: (d, f, t) => {
-        const s = Math.min(4, Math.floor(f * 5));
-        const air = stageVal(AIR, f), rad = stageVal(RAD, f), sh = shade[s];
+        const { s, w } = blend(f);
+        const air = stageVal(AIR, f), rad = stageVal(RAD, f), sh = shade[s], sh2 = shade[Math.min(4, s + 1)];
         for (let k = 0; k < N; k++) {
           const kd = C.kind[k];
           const sunGain = kd === 0 ? 21 : kd === 1 ? 19 : kd === 5 ? 18 : kd === 4 ? 12 : kd === 3 ? 13 : 12;
-          const shaded = Math.max(sh[k], C.tree[k] > 0.4 ? 0.9 : 0);
+          const shaded = Math.max(lerp(sh[k], sh2[k], w), C.tree[k] > 0.4 ? 0.9 : 0);
           const x = X(k % RW), z = Z((k / RW) | 0);
           const pet = air + rad * sunGain * (1 - 0.92 * shaded) + 1.2 * (fbm(x / 9 + t * 0.2, z / 9) - 0.5);
           set(d, k, PAL.heat[cls(pet, edges)], C.house[k] ? 0 : 0.84);
@@ -282,12 +287,13 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
     const ACC = new Float32Array(N);
     const AIR = [30, 24, 16, 9, 20]; // °F
     const WIND = [8, 14, 22, 32, 10]; // mph, open ground
+    const SNOWFALL = [0, 0, 0.2, 1, 0];
     const SNOW: RGB = [252, 253, 255];
     const edges = [0, 10, 20, 30];
     return {
       paint: (d, f, t, dt) => {
-        const s = Math.min(4, Math.floor(f * 5));
         if (f < 0.02) ACC.fill(0);
+        const fall = stageVal(SNOWFALL, f);
         const T = stageVal(AIR, f), W = stageVal(WIND, f);
         for (let k = 0; k < N; k++) {
           const kd = C.kind[k];
@@ -296,7 +302,7 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
           const v = Math.max(3.1, W * open * (1 - 0.7 * wake[k]) * (1 - 0.3 * C.tree[k]) * (0.85 + 0.3 * fbm((x - t * 20 * CD.x) / 40, (z - t * 20 * CD.z) / 40)));
           const p = v ** 0.16;
           const wc = 35.74 + 0.6215 * T - 35.75 * p + 0.4275 * T * p;
-          if (s === 3 && !C.house[k]) ACC[k] = Math.min(1, ACC[k] + dt * (0.04 + 0.16 * Math.max(C.leeS[k], wake[k])));
+          if (fall > 0.05 && !C.house[k]) ACC[k] = Math.min(1, ACC[k] + dt * fall * (0.04 + 0.16 * Math.max(C.leeS[k], wake[k])));
           const c = PAL.cold[cls(wc, edges)];
           set(d, k, mix(c, SNOW, ACC[k] * 0.9), C.house[k] ? 0.35 + 0.6 * ACC[k] : 0.8);
         }
@@ -308,7 +314,9 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
     // radar pixels (about 6 m): dense on hard surfaces, sparse on lawns and the hillside, few under trees
     const PX = 3;
     const bowl = { x: mine.x + 38, z: mine.z - 16, r: 58 };
-    const RATE = [-5, -8, -11, -16, -9]; // mm a year at the bowl's centre, as the estimate firms up pass by pass
+    // mm a year at the bowl's centre: the estimate firms up pass by pass and the settling speeds up. Ground does not
+    // spring back, so the last stage keeps the faster rate and simply goes on being watched.
+    const RATE = [-4, -7, -10, -14, -15];
     const edges = [-10, -2, 2, 10];
     const keep = new Uint8Array(N), noise = new Float32Array(N);
     for (let j = 0; j < RH; j += PX)
@@ -411,8 +419,11 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
   const zone = new Float32Array(N);
   for (let k = 0; k < N; k++) {
     const x = X(k % RW), z = Z((k / RW) | 0);
-    const dm = Math.max(Math.abs(x - mine.x) - mine.w / 2, Math.abs(z - mine.z) - mine.d / 2, 0);
-    zone[k] = !C.house[k] && (Math.abs(dm - 1.5) < 0.6 || Math.abs(dm - 9.1) < 0.7 || Math.abs(dm - 30.5) < 0.8) ? 1 : 0;
+    // the 5, 30 and 100 ft zones as rounded, dashed rings (round 6: square outlines read as a glitch)
+    const ex = Math.max(Math.abs(x - mine.x) - mine.w / 2, 0), ez = Math.max(Math.abs(z - mine.z) - mine.d / 2, 0);
+    const dm = Math.hypot(ex, ez), ang = Math.atan2(z - mine.z, x - mine.x);
+    const ring = Math.abs(dm - 1.5) < 0.6 || Math.abs(dm - 9.1) < 0.6 || Math.abs(dm - 30.5) < 0.7;
+    zone[k] = !C.house[k] && ring && Math.sin(ang * (dm < 3 ? 8 : dm < 12 ? 16 : 36)) > -0.2 ? 1 : 0;
   }
   return {
     front,
@@ -421,7 +432,8 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
     paint: (d, f, t) => {
       const s = Math.min(4, Math.floor(f * 5));
       const nw = now(f);
-      const smoke = [0, 0.25, 0.55, 0.85, 0.08][s];
+      const smoke = stageVal([0, 0.25, 0.55, 0.85, 0.08], f);
+      const glow = s < 3 ? 1 : s === 3 ? 1 - smooth(0.75, 1, f * 5 - 3) : 0;
       front.length = 0;
       for (let k = 0; k < N; k++) {
         const h = H[k];
@@ -431,9 +443,10 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
         }
         if (h <= nw) {
           const age = nw - h;
-          if (s < 4 && age < 0.28) {
+          if (glow > 0.02 && age < 0.28) {
             const x = X(k % RW), z = Z((k / RW) | 0);
-            set(d, k, mix(HOT2, HOT, fbm(x / 3 + t * 3, z / 3)), 0.97);
+            const c = PAL.fire[Math.min(5, Math.floor(h))];
+            set(d, k, mix(c, mix(HOT2, HOT, fbm(x / 3 + t * 3, z / 3)), glow), 0.84 + 0.13 * glow);
             if (front.length < 600 && (k & 3) === 0) front.push(k);
           } else {
             const c = PAL.fire[Math.min(5, Math.floor(h))];
@@ -443,7 +456,7 @@ export function makeField(mode: Mode, C: Cells, houses: House[], trees: Tree[], 
         }
         const x = X(k % RW), z = Z((k / RW) | 0);
         const sm = smoke * smooth(0.32, 0.72, fbm((x - t * 14) / 50, (z + t * 4) / 40));
-        if (zone[k]) set(d, k, mix([184, 72, 31], SMOKE, sm * 0.6), 0.75);
+        if (zone[k]) set(d, k, mix([40, 32, 30], SMOKE, sm * 0.6), 0.55);
         else set(d, k, SMOKE, 0.7 * sm);
       }
     },

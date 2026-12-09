@@ -560,3 +560,13 @@ footer { padding: 44px 0 28px; }
   .sa3d-legend.hz-key { left: 8px; right: 8px; max-width: none; }
   .hz-sw > span { font-size: 10px; }
 }
+
+/* round 6: every tab the same, taller panel; squarer maps */
+.fd-art .sa3d-stage { aspect-ratio: 1 / 1; }
+@media (min-width: 1001px) {
+  .fd-panel { height: 790px; }
+  .fd-panel > .fd-hz, .fd-panel > .fd-over { height: 100%; }
+  .fd-side, .fd-changed { overflow-y: auto; min-height: 0; padding-right: 6px; scrollbar-width: thin; }
+  .fd-over { align-items: stretch; }
+  .fd-tiles { align-content: start; }
+}

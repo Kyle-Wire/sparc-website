@@ -30,7 +30,7 @@ const SCENE_ES: StormSceneWords = {
 type Tab = "overview" | HubKey;
 
 function stageName(copy: HubCopy, h: HubHazard) {
-  return (h.key === "fire" ? copy.fireStages : copy.stages)[h.stage];
+  return copy.hazStages[h.key][h.stage];
 }
 
 function Thumb({ h }: { h: HubHazard }) {
@@ -72,7 +72,7 @@ function Overview({ copy, go }: { copy: HubCopy; go: (t: Tab) => void }) {
 }
 
 function HazardPanel({ copy, h, sceneLabel }: { copy: HubCopy; h: HubHazard; sceneLabel: string }) {
-  const names = h.key === "fire" ? copy.fireStages : copy.stages;
+  const names = copy.hazStages[h.key];
   return (
     <div className="fd-hz" style={{ ["--hc" as string]: h.color } as React.CSSProperties}>
       <div className="fd-art">

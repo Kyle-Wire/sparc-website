@@ -100,7 +100,6 @@ const config: NextConfig = {
       // 25 Nov 2026: How it works became the landing page and the map moved
       // to /map (Kyle). Temporary, so it can be undone without browsers
       // caching it. Old "/?lat=..&lon=.." map links keep working.
-      { source: "/how-it-works", destination: "/", permanent: false },
       // 9 Dec 2026: Storm Ahead became Field Station, the home hub (Kyle's pick).
       { source: "/storm-ahead", destination: "/field-station", permanent: false },
       { source: "/es/storm-ahead", destination: "/es/field-station", permanent: false },

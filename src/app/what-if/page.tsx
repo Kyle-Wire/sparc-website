@@ -4,6 +4,7 @@ import { withPage } from "@/lib/seo";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { SamplePlayground } from "@/components/playground/SamplePlayground";
+import { Journey } from "@/components/marketing/Journey";
 
 // What If: the sample playground on its own page (Kyle, 2 Dec 2026: "im
 // starting to think we just have a 'What If' page", in the bar between Field
@@ -44,6 +45,7 @@ export default function WhatIfPage() {
             </p>
           </div>
         </Section>
+        <Journey current="whatif" />
       </main>
       <Footer />
     </>

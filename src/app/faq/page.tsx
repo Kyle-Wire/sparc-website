@@ -6,11 +6,12 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { REPORT, RUSH, checkoutEnabled, formatPrice, rushEnabled } from "@/lib/payments";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/faq", {
   title: "Questions",
   description:
-    "What the house report is, how it differs from a home inspection and a flood zone, how sure its findings are, what it will never say, and what happens after you order.",
+    "What the Field Kit is, how it differs from a home inspection and a flood zone, how sure its findings are, what it will never say, and what happens after you order.",
 });
 // Price, delivery days and refund terms show only when checkout is on, read
 // from src/lib/payments/catalog.ts, so this page and the Terms cannot drift.
@@ -297,7 +298,7 @@ export default function FaqPage() {
       <PageHero
         kicker="questions · straight answers"
         title="Before you decide."
-        lead="What the house report is, what it is not, and what happens after you order. If your question is not here, ask us."
+        lead="What the Field Kit is, what it is not, and what happens after you order. If your question is not here, ask us."
         accent="var(--flood)"
       />
       <Section kicker="before you buy" title="What you get.">
@@ -310,6 +311,7 @@ export default function FaqPage() {
           <Link href="/contact">contact form</Link>. A person reads every message.
         </p>
       </Section>
+        <Journey />
       </main>
       <Footer />
     </>

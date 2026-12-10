@@ -7,6 +7,7 @@ import { AUDIENCES } from "@/lib/audiences";
 // indexable (no robots noindex) and true today; robots.ts keeps the rest out.
 const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/how-it-works", priority: 0.7, changeFrequency: "monthly" },
   { path: "/map", priority: 0.9, changeFrequency: "weekly" },
   { path: "/field-station", priority: 0.7, changeFrequency: "monthly" },
   { path: "/es/field-station", priority: 0.5, changeFrequency: "monthly" },

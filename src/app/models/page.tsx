@@ -7,6 +7,7 @@ import type * as React from "react";
 import type { Route } from "next";
 import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES } from "@/lib/model-pages";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/models", {
   title: "The models",
@@ -152,6 +153,8 @@ export default function ModelsPage() {
           <Link href="/map" className="btn">Look up the public record</Link>
         </div>
       </Section>
+
+        <Journey />
 
       </main>
 

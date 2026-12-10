@@ -6,6 +6,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { BlockViewer } from "@/components/example/BlockViewer";
 import { LAYERS, NOT_SAID, SAMPLE_A } from "@/lib/example/sample-a";
 import "@/styles/example.css";
+import { Journey } from "@/components/marketing/Journey";
 
 // A complete worked example: one block, every layer, the way a buyer gets it.
 // Sample A (PHL-POC-001, South Street) in the report's layout from concept B,
@@ -138,6 +139,7 @@ export default function ExamplePage() {
             </p>
           </div>
         </section>
+        <Journey current="kit" />
       </main>
       <Footer />
     </>

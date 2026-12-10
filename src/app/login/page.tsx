@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: Props) {
       <PageHero
         kicker="sign in"
         title="Welcome back."
-        lead="Your account holds your house reports: where each order is, and the finished report to download. Looking up a place never needs one."
+        lead="Your account holds your Field Kit reports: where each order is, and the finished report to download. Looking up a place never needs one."
         accent="var(--purple)"
       />
       <Section>

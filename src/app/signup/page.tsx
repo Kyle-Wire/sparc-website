@@ -20,7 +20,7 @@ export default async function SignupPage({ searchParams }: Props) {
       <PageHero
         kicker="create account"
         title="Create an account."
-        lead="An account is where your house reports live. Email and a password; we send one link to confirm the email. Looking up a place never needs one."
+        lead="An account is where your Field Kit reports live. Email and a password; we send one link to confirm the email. Looking up a place never needs one."
         accent="var(--crimson)"
       />
       <Section>

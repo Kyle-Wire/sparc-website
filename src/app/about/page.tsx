@@ -7,6 +7,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { AboutScene } from "@/components/about/AboutScene";
 import { ModelLimit } from "@/components/marketing/ModelLimit";
 import { COMPANY, COMPANY_LEGAL, EMAIL_PRIMARY, FOUNDED_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/about", {
   title: "About",
@@ -219,6 +220,7 @@ export default function AboutPage() {
             </p>
           </div>
         </section>
+        <Journey />
       </main>
 
       <Footer />

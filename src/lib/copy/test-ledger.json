@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-08",
- "as_of_words": "8 Dec 2026",
- "fingerprint": "1ebc679a0702",
+ "as_of": "2026-12-09",
+ "as_of_words": "9 Dec 2026",
+ "fingerprint": "93c622f6dbc2",
  "pdf": "/downloads/sparc-test-history.pdf",
  "hazards": [
   {
@@ -57,36 +57,36 @@
     "key": "benchmark",
     "words": "Checked against public benchmarks",
     "real_world": {
-     "decided": 3,
+     "decided": 4,
      "pass": 1,
      "partial": 0,
-     "fail": 2
+     "fail": 3
     }
    },
    "latest": {
-    "id": "wall-check-r3",
-    "test": "River-flood wall check: Rock River, Iowa, June 2024 (held-out town)",
-    "result": "wet buildings found 7 of 9 and median miss 0.19 m pass; the one marked building stayed dry and the bias is -0.28 m",
-    "gate": "at least 80 % of marked buildings wet; at most 20 % of dry buildings wetted; at least 75 % of wet buildings found; median miss at most 0.30 m and bias within 0.20 m (FLOOD-WALLS-PLAN rules A to D)",
+    "id": "rt3-gauges-2d",
+    "test": "FloodSim 2D at random USGS gauges, setup checked before scoring (RT-3), intermediate look",
+    "result": "intermediate look at 23 gauges (stopped early by Kyle, under 30 so no verdict by rule): median miss 0.54 m, mean +0.82 m (model high), 48 % over 0.60 m; every row fails",
+    "gate": "median miss at most 0.30 m, mean within 0.20 m, at most 20 % of sites over 0.60 m, at least 30 sites",
     "verdict": "fail",
     "verdict_words": "missed its mark",
-    "date": "2026-12-01",
-    "date_words": "1 Dec 2026"
+    "date": "2026-12-07",
+    "date_words": "7 Dec 2026"
    },
    "running": [
     {
      "id": "rt2-gauges-2d",
      "test": "FloodSim 2D at 40 random USGS gauges, steady high flows (RT-2)",
-     "since": "2026-12-03"
+     "since": "2026-12-05"
     }
    ],
    "counts": {
-    "pass": 6,
-    "fail": 7,
+    "pass": 7,
+    "fail": 11,
     "partial": 2,
     "open": 2
    },
-   "tests": 17
+   "tests": 22
   },
   {
    "id": "ground",
@@ -118,9 +118,9 @@
    "running": [],
    "counts": {
     "pass": 8,
-    "fail": 5,
+    "fail": 6,
     "partial": 0,
-    "open": 1
+    "open": 0
    },
    "tests": 14
   },
@@ -187,14 +187,20 @@
     "date": "2026-12-01",
     "date_words": "1 Dec 2026"
    },
-   "running": [],
+   "running": [
+    {
+     "id": "a42-m6-test",
+     "test": "Cycle 1 candidate M6 against M5 on 10 fresh fires (A42, drawn by seed, never opened); one look",
+     "since": "2026-12-06"
+    }
+   ],
    "counts": {
-    "pass": 5,
-    "fail": 3,
+    "pass": 6,
+    "fail": 5,
     "partial": 2,
-    "open": 0
+    "open": 1
    },
-   "tests": 10
+   "tests": 14
   }
  ],
  "tests": [
@@ -622,11 +628,33 @@
    "kind": "real-world",
    "held_out": true,
    "buyer": true,
-   "date": "2026-12-03",
+   "date": "2026-12-05",
    "verdict": "open",
-   "result": "running on our workstation; verdict due 4 Dec",
+   "result": "stopped at its stop rule with no verdict: 9 of 25 filed sites could not be scored (setup faults); no level compared; replaced by RT-3",
    "gate": "median miss at most 0.30 m, mean within 0.20 m, at most 20 % of sites over 0.60 m, at least 30 sites",
-   "note": "Round 4's pass rule unchanged. The registration is hashed before any gauge is drawn.",
+   "note": "",
+   "retired": null,
+   "history": [
+    {
+     "date": "2026-12-03",
+     "verdict": "open",
+     "result": "running on our workstation; verdict due 4 Dec",
+     "note": "Round 4's pass rule unchanged. The registration is hashed before any gauge is drawn."
+    }
+   ]
+  },
+  {
+   "model": "flood",
+   "id": "rt3-gauges-2d",
+   "test": "FloodSim 2D at random USGS gauges, setup checked before scoring (RT-3), intermediate look",
+   "kind": "real-world",
+   "held_out": true,
+   "buyer": true,
+   "date": "2026-12-07",
+   "verdict": "fail",
+   "result": "intermediate look at 23 gauges (stopped early by Kyle, under 30 so no verdict by rule): median miss 0.54 m, mean +0.82 m (model high), 48 % over 0.60 m; every row fails",
+   "gate": "median miss at most 0.30 m, mean within 0.20 m, at most 20 % of sites over 0.60 m, at least 30 sites",
+   "note": "20 of 23 read high; the three low sites are the steepest. Scored sites are now spent.",
    "retired": null,
    "history": []
   },
@@ -657,6 +685,66 @@
    "result": "candidate 0.99 m vs current 0.29 m: the section channel carve (F1b) lowered both rivers 0.8-1.0 m and overshot; F1 and F2 dropped, F3/F4/F6/F7 kept (0.29 m, no change); no held-out look; cycle 1 closed by Kyle 8 Dec",
    "gate": "candidate pooled median miss no worse than the current model by more than 0.05 m; drop a fix whose removal improves it by more than 0.05 m",
    "note": "Spent (DEV) sites, not held out. A first rehearsal with the old carve passed (0.292 vs 0.293) but the carve barely touched the channel (tool fault).",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "flood",
+   "id": "c2-g1-probe",
+   "test": "Cycle 2 fast-loop probe: G1 flight-day hidden channel (BED-3 at 0.1 x Q2, section carve) on 4 spent DEV rivers (CO, SD, WV, NY), against RT-3 configuration A",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "DROP: median |error| 0.79 -> 0.73 m (gain 0.06); no site worse; carve removed about the bed deficit (NY -0.38, WV -0.12), ~1.1 m high remains",
+   "gate": "keep if median |error| falls >= 0.10 m and no site grows > 0.30 m (FloodSim benchmarks/cycles/c2/FASTLOOP.md)",
+   "note": "DEV data, fast loop (rule 10); not held out",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "flood",
+   "id": "c2-g3-probe",
+   "test": "Cycle 2 fast-loop probe: G3 channel roughness (n 0.035 on the BED-3 bankfull footprint where land cover gave more) on 4 spent DEV rivers (CO, SD, WV, NY), against RT-3 configuration A",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-08",
+   "verdict": "pass",
+   "result": "KEEP: 4-site probe median |error| 0.79 -> 0.47 m; widened to all 10 DEV sites 0.58 -> 0.47 m (gain 0.105, marginal), 8 better, CA 0.10 worse; bridge sites and NY still 0.5-1.1 m high",
+   "gate": "keep if median |error| falls >= 0.10 m and no site grows > 0.30 m (FloodSim benchmarks/cycles/c2/FASTLOOP.md amendment P2)",
+   "note": "DEV data, fast loop (rule 10); not held out; gain marginal, not yet an intermediate-exam candidate",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "flood",
+   "id": "c2-g32-probe",
+   "test": "Cycle 2 fast-loop probe: G2 bridge scour (0.5 x BED-3 bankfull depth below road/rail decks on the stem) on top of G3, at the 4 DEV bridge rivers",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-09",
+   "verdict": "fail",
+   "result": "DROP after 3 of 4: MN no deck crossing (identical), WV +0.43 -> +0.51, NH +0.66 -> +0.68 (scour raises the gauge 1-3 cm); TN not run, pass line unreachable",
+   "gate": "keep if median |error| over the bridge sites falls >= 0.10 m vs G3 and no site grows > 0.30 m (FloodSim benchmarks/cycles/c2/FASTLOOP.md amendment P3)",
+   "note": "DEV data, fast loop (rule 10); not held out",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "flood",
+   "id": "c2-g34-ny-decks",
+   "test": "Cycle 2 fast-loop probe: G4 open the ground under mapped decks (on G3) at NY 04276842, whose gauge reads 83 m above a deck in the model's backwater",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-09",
+   "verdict": "fail",
+   "result": "No change: NY +1.12 -> +1.12 m (gauge levels identical); the deck backwater fell 0.38 -> 0.14 m but never reaches the gauge on a 1.35 % slope. Bridges ruled out at all five high DEV sites",
+   "gate": "keep for a wider look if NY error falls >= 0.10 m vs G3 (FloodSim benchmarks/cycles/c2/FASTLOOP.md amendment P4)",
+   "note": "DEV data, fast loop (rule 10); not held out",
    "retired": null,
    "history": []
   },
@@ -868,17 +956,23 @@
    "kind": "real-world",
    "held_out": true,
    "buyer": false,
-   "date": "2026-12-06",
-   "verdict": "open",
-   "result": "run A died 4 Dec in MintPy inversion (memory) before grading; GPS never read",
-   "gate": "protocol 13 A9, one look, every graded row",
-   "note": "Cycle 1 TEST site (Kyle, 6 Dec): reruns from its finished unwrapping with the cycle 1 candidate, one look. DEV: Pawnee, Las Vegas, Houston, Long Beach, San Francisco. SEALED: Phoenix east valley, Salt Lake Valley, Hampton Roads (untouched until a buyer or public claim).",
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "one look (BR4 A1, cycle 1 candidate): bridge across the Sound fails by one pair (19 of 28 = 67.9 % vs 68 %); station-pair error 5.3 mm/yr marginal; VA1, bias, calibration 11/11, noise and A12 pair pass. Misses sit inside Kitsap (station offsets -10.7 to +7.4), east side all within 2.2",
+   "gate": "protocol BR4 + amendment A1, one look, every graded row",
+   "note": "run 4 Dec stopped by a 16 h flood-guard pause, not memory; resumed from MintPy 8 Dec, Kyle started it. Seattle is now DEV.",
    "retired": null,
    "history": [
     {
      "date": "2026-12-03",
      "verdict": "open",
      "result": "processing on our workstation at low priority"
+    },
+    {
+     "date": "2026-12-06",
+     "verdict": "open",
+     "result": "run A died 4 Dec in MintPy inversion (memory) before grading; GPS never read",
+     "note": "Cycle 1 TEST site (Kyle, 6 Dec): reruns from its finished unwrapping with the cycle 1 candidate, one look. DEV: Pawnee, Las Vegas, Houston, Long Beach, San Francisco. SEALED: Phoenix east valley, Salt Lake Valley, Hampton Roads (untouched until a buyer or public claim)."
     }
    ]
   },
@@ -1262,9 +1356,125 @@
      "result": "U1 (embers light town ground): U2 fails, town front about 3x research pace"
     }
    ]
+  },
+  {
+   "model": "fire",
+   "id": "a42-m6-test",
+   "test": "Cycle 1 candidate M6 against M5 on 10 fresh fires (A42, drawn by seed, never opened); one look",
+   "kind": "real-world",
+   "held_out": true,
+   "buyer": true,
+   "date": "2026-12-06",
+   "verdict": "open",
+   "result": "registered; not yet run",
+   "gate": "kept if house score beats M5 pooled and on two-thirds of fires, and burned-area overlap falls by no more than 0.01 (A52); pass gate G1-G5 reported unchanged",
+   "note": "Pipeline v1.0 cycle 1. Buckets: DEV = 4 calibration + 5 spent blind fires; TEST = A42 (look 1 of 2); SEALED = next 10 of the same draw. Predicted: kept, G3 fails.",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "fire",
+   "id": "a52-rehearsal",
+   "test": "Cycle 1 candidate M6 rehearsed against M5 on three spent fires (Marshall, East Troublesome, Almeda)",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-07",
+   "verdict": "fail",
+   "result": "stopped: house bits 0.633 vs 0.593; overlap 0.23 vs 0.38; East Troublesome shrank to 0.25 of mapped area. Nothing kept; fresh fires still unopened",
+   "gate": "stop if house bits worse than M5, median overlap down > 0.01, or any fire's size error up > 25 % (A52)",
+   "note": "DEV fires, not a held-out test. Curing map caused the spread loss.",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "fire",
+   "id": "a55-rehearsal",
+   "test": "Cycle 2 candidate M6c rehearsed against M5 on three spent fires (Marshall, East Troublesome, Almeda)",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "stopped: house bits 0.602 vs 0.593; overlap 0.382 vs 0.376; fire sizes within limits. Nothing kept; fresh fires still unopened",
+   "gate": "stop if house bits worse than M5, median overlap down > 0.01, or any fire's size error up > 25 % (A52, A55)",
+   "note": "DEV fires, not a held-out test. Spread is fine without the curing map; the loss is on houses, and seed count moves the score more than any fix.",
+   "retired": null,
+   "history": []
+  },
+  {
+   "model": "fire",
+   "id": "fl6-density",
+   "test": "Fast loop FL6: town-density house term (density power and house-to-house exposure), tuned by BO on four spent fires, scored on Almeda, Marshall and East Troublesome",
+   "kind": "real-world",
+   "held_out": false,
+   "buyer": false,
+   "date": "2026-12-10",
+   "verdict": "pass",
+   "result": "density power passes the one-line rule (Almeda house ranking 0.44 to 0.50, controls not worse) but the tuned effect is tiny (0.0017 bits on the tuning fires); house-to-house version rejected (tuning fires worse at every setting)",
+   "gate": "Almeda house AUC up >= 0.05; Marshall and East Troublesome house bits not worse by > 0.005 (FAST-LOOP.md)",
+   "note": "DEV fires, scoring only. A weak pass: a candidate switch for the fast-loop stack, not a result. The compressor's density signal does not transfer between fires.",
+   "retired": null,
+   "history": []
   }
  ],
  "changes": [
+  {
+   "model": "fire",
+   "hazard": "Fire",
+   "id": "fl6-density",
+   "test": "Fast loop FL6: town-density house term (density power and house-to-house exposure), tuned by BO on four spent fires, scored on Almeda, Marshall and East Troublesome",
+   "date": "2026-12-10",
+   "verdict": "pass",
+   "result": "density power passes the one-line rule (Almeda house ranking 0.44 to 0.50, controls not worse) but the tuned effect is tiny (0.0017 bits on the tuning fires); house-to-house version rejected (tuning fires worse at every setting)",
+   "note": "DEV fires, scoring only. A weak pass: a candidate switch for the fast-loop stack, not a result. The compressor's density signal does not transfer between fires.",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "c2-g32-probe",
+   "test": "Cycle 2 fast-loop probe: G2 bridge scour (0.5 x BED-3 bankfull depth below road/rail decks on the stem) on top of G3, at the 4 DEV bridge rivers",
+   "date": "2026-12-09",
+   "verdict": "fail",
+   "result": "DROP after 3 of 4: MN no deck crossing (identical), WV +0.43 -> +0.51, NH +0.66 -> +0.68 (scour raises the gauge 1-3 cm); TN not run, pass line unreachable",
+   "note": "DEV data, fast loop (rule 10); not held out",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "c2-g34-ny-decks",
+   "test": "Cycle 2 fast-loop probe: G4 open the ground under mapped decks (on G3) at NY 04276842, whose gauge reads 83 m above a deck in the model's backwater",
+   "date": "2026-12-09",
+   "verdict": "fail",
+   "result": "No change: NY +1.12 -> +1.12 m (gauge levels identical); the deck backwater fell 0.38 -> 0.14 m but never reaches the gauge on a 1.35 % slope. Bridges ruled out at all five high DEV sites",
+   "note": "DEV data, fast loop (rule 10); not held out",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "ground",
+   "hazard": "Ground",
+   "id": "m2-seattle",
+   "test": "Our own radar processing (method 2): Seattle",
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "one look (BR4 A1, cycle 1 candidate): bridge across the Sound fails by one pair (19 of 28 = 67.9 % vs 68 %); station-pair error 5.3 mm/yr marginal; VA1, bias, calibration 11/11, noise and A12 pair pass. Misses sit inside Kitsap (station offsets -10.7 to +7.4), east side all within 2.2",
+   "note": "run 4 Dec stopped by a 16 h flood-guard pause, not memory; resumed from MintPy 8 Dec, Kyle started it. Seattle is now DEV.",
+   "seq": 2,
+   "current": true,
+   "change": "verdict open to fail",
+   "buyer": false
+  },
   {
    "model": "flood",
    "hazard": "Flood",
@@ -1280,6 +1490,76 @@
    "buyer": false
   },
   {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "c2-g1-probe",
+   "test": "Cycle 2 fast-loop probe: G1 flight-day hidden channel (BED-3 at 0.1 x Q2, section carve) on 4 spent DEV rivers (CO, SD, WV, NY), against RT-3 configuration A",
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "DROP: median |error| 0.79 -> 0.73 m (gain 0.06); no site worse; carve removed about the bed deficit (NY -0.38, WV -0.12), ~1.1 m high remains",
+   "note": "DEV data, fast loop (rule 10); not held out",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "c2-g3-probe",
+   "test": "Cycle 2 fast-loop probe: G3 channel roughness (n 0.035 on the BED-3 bankfull footprint where land cover gave more) on 4 spent DEV rivers (CO, SD, WV, NY), against RT-3 configuration A",
+   "date": "2026-12-08",
+   "verdict": "pass",
+   "result": "KEEP: 4-site probe median |error| 0.79 -> 0.47 m; widened to all 10 DEV sites 0.58 -> 0.47 m (gain 0.105, marginal), 8 better, CA 0.10 worse; bridge sites and NY still 0.5-1.1 m high",
+   "note": "DEV data, fast loop (rule 10); not held out; gain marginal, not yet an intermediate-exam candidate",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "fire",
+   "hazard": "Fire",
+   "id": "a55-rehearsal",
+   "test": "Cycle 2 candidate M6c rehearsed against M5 on three spent fires (Marshall, East Troublesome, Almeda)",
+   "date": "2026-12-08",
+   "verdict": "fail",
+   "result": "stopped: house bits 0.602 vs 0.593; overlap 0.382 vs 0.376; fire sizes within limits. Nothing kept; fresh fires still unopened",
+   "note": "DEV fires, not a held-out test. Spread is fine without the curing map; the loss is on houses, and seed count moves the score more than any fix.",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "rt3-gauges-2d",
+   "test": "FloodSim 2D at random USGS gauges, setup checked before scoring (RT-3), intermediate look",
+   "date": "2026-12-07",
+   "verdict": "fail",
+   "result": "intermediate look at 23 gauges (stopped early by Kyle, under 30 so no verdict by rule): median miss 0.54 m, mean +0.82 m (model high), 48 % over 0.60 m; every row fails",
+   "note": "20 of 23 read high; the three low sites are the steepest. Scored sites are now spent.",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": true
+  },
+  {
+   "model": "fire",
+   "hazard": "Fire",
+   "id": "a52-rehearsal",
+   "test": "Cycle 1 candidate M6 rehearsed against M5 on three spent fires (Marshall, East Troublesome, Almeda)",
+   "date": "2026-12-07",
+   "verdict": "fail",
+   "result": "stopped: house bits 0.633 vs 0.593; overlap 0.23 vs 0.38; East Troublesome shrank to 0.25 of mapped area. Nothing kept; fresh fires still unopened",
+   "note": "DEV fires, not a held-out test. Curing map caused the spread loss.",
+   "seq": 0,
+   "current": true,
+   "change": "first result",
+   "buyer": false
+  },
+  {
    "model": "ground",
    "hazard": "Ground",
    "id": "m2-seattle",
@@ -1289,9 +1569,37 @@
    "result": "run A died 4 Dec in MintPy inversion (memory) before grading; GPS never read",
    "note": "Cycle 1 TEST site (Kyle, 6 Dec): reruns from its finished unwrapping with the cycle 1 candidate, one look. DEV: Pawnee, Las Vegas, Houston, Long Beach, San Francisco. SEALED: Phoenix east valley, Salt Lake Valley, Hampton Roads (untouched until a buyer or public claim).",
    "seq": 1,
-   "current": true,
+   "current": false,
    "change": "new result",
    "buyer": false
+  },
+  {
+   "model": "fire",
+   "hazard": "Fire",
+   "id": "a42-m6-test",
+   "test": "Cycle 1 candidate M6 against M5 on 10 fresh fires (A42, drawn by seed, never opened); one look",
+   "date": "2026-12-06",
+   "verdict": "open",
+   "result": "registered; not yet run",
+   "note": "Pipeline v1.0 cycle 1. Buckets: DEV = 4 calibration + 5 spent blind fires; TEST = A42 (look 1 of 2); SEALED = next 10 of the same draw. Predicted: kept, G3 fails.",
+   "seq": 0,
+   "current": true,
+   "change": "registered",
+   "buyer": true
+  },
+  {
+   "model": "flood",
+   "hazard": "Flood",
+   "id": "rt2-gauges-2d",
+   "test": "FloodSim 2D at 40 random USGS gauges, steady high flows (RT-2)",
+   "date": "2026-12-05",
+   "verdict": "open",
+   "result": "stopped at its stop rule with no verdict: 9 of 25 filed sites could not be scored (setup faults); no level compared; replaced by RT-3",
+   "note": "",
+   "seq": 1,
+   "current": true,
+   "change": "new result",
+   "buyer": true
   },
   {
    "model": "flood",
@@ -1345,7 +1653,7 @@
    "result": "running on our workstation; verdict due 4 Dec",
    "note": "Round 4's pass rule unchanged. The registration is hashed before any gauge is drawn.",
    "seq": 0,
-   "current": true,
+   "current": false,
    "change": "registered",
    "buyer": true
   },
@@ -1669,160 +1977,6 @@
    "seq": 1,
    "current": true,
    "change": "verdict open to pass",
-   "buyer": true
-  },
-  {
-   "model": "wind",
-   "hazard": "Wind",
-   "id": "gusts-ordinary",
-   "test": "Ordinary storm gusts, cities never seen (first reads)",
-   "date": "2026-11-24",
-   "verdict": "partial",
-   "result": "pass at 8 of 12: Washington, Atlanta, Detroit, Phoenix, Baltimore, Minneapolis, San Diego, Tampa",
-   "note": "Fail: Los Angeles, Riverside, San Francisco, Houston (Houston passes once hurricanes are scored apart)",
-   "seq": 1,
-   "current": true,
-   "change": "new result",
-   "buyer": true
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "night-air",
-   "test": "Night street air temperature, 13 cities each held out whole",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "1.44 K hourly error; official station alone 1.86 K",
-   "note": "Development data: the sensor networks helped build the model",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": true
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "evening-air",
-   "test": "Evening street air temperature, same cities",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "1.48 K against 1.70 K",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": true
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "day-air",
-   "test": "Daytime street air temperature, same cities",
-   "date": "2026-11-24",
-   "verdict": "partial",
-   "result": "1.51 K morning, 1.48 K afternoon; station 1.61 K and 1.43 K",
-   "note": "Level with the station by day, not better",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": true
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "night-pattern",
-   "test": "Which neighbourhoods are warmer at night",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "pattern correlation 0.76 (physics alone 0.62)",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "night-pattern-other-climates",
-   "test": "Night pattern outside temperate climates (Hong Kong, Madrid, Phoenix, Singapore)",
-   "date": "2026-11-24",
-   "verdict": "partial",
-   "result": "physics held in 3 of 4; learned term failed in 2 of 4 and is switched off there",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "energy-books",
-   "test": "Energy books close in every tile and cell",
-   "date": "2026-11-24",
-   "verdict": "pass",
-   "result": "residual about 1e-8 W/m2",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "daily-swing",
-   "test": "Daily swing at the station (studies 1 to 3)",
-   "date": "2026-11-24",
-   "verdict": "fail",
-   "result": "0.7.0 swings 1.18x too wide at Philadelphia; the candidate fix failed the blind four-city rules C-3 and C-4",
-   "note": "Study 4 found the open-country swing about right (0.957); the excess sits at stations near water",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "warm-bias-fix",
-   "test": "Evening and night warm bias fix (studies 4 and 5)",
-   "date": "2026-11-24",
-   "verdict": "open",
-   "result": "mean hourly bias 1.59 K to 0.35 K; RMSE 2.50 K to 1.79 K",
-   "note": "Scored on the 142 held-back stations next",
-   "seq": 0,
-   "current": false,
-   "change": "registered",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "humidity-pattern",
-   "test": "Humidity pattern between stations",
-   "date": "2026-11-24",
-   "verdict": "fail",
-   "result": "no better than assuming stations are alike",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "first result",
-   "buyer": false
-  },
-  {
-   "model": "heat",
-   "hazard": "Heat",
-   "id": "pet-radiant",
-   "test": "Feels-like (PET) against radiant measurements",
-   "date": "2026-11-24",
-   "verdict": "open",
-   "result": "not yet measured; solver matches the reference code and shadows pass analytic tests",
-   "note": "",
-   "seq": 0,
-   "current": true,
-   "change": "registered",
    "buyer": true
   }
  ]

@@ -16,7 +16,7 @@ import { EMAIL_PRIMARY } from "@/lib/brand";
 export const metadata: Metadata = withPage("/next-steps", {
   title: "If your report has hard news",
   description:
-    "What a hard finding in a house report means, who can check it, and the questions to take to each of them.",
+    "What a hard finding in a Field Kit report means, who can check it, and the questions to take to each of them.",
 });
 
 const MEANS: { t: string; b: string }[] = [

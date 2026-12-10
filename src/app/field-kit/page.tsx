@@ -10,6 +10,7 @@ import { LAYERS } from "@/lib/example/sample-a";
 import DATA from "@/lib/copy/samples.json";
 import { REPORT, formatPrice, priceShown, salesMode } from "@/lib/payments";
 import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, FIELD_STATION_FREE_MONTHS } from "@/lib/copy/legal";
+import { Journey } from "@/components/marketing/Journey";
 
 // The SPARC Labs Field Kit, on one page (outside review, 10 Dec 2026; Kyle: "our field kit page could use some
 // work"). Until now the menu's Field Kit opened the worked example (/example) and the offer was pieced together
@@ -244,6 +245,7 @@ export default function FieldKitPage() {
             </div>
           </div>
         </section>
+        <Journey current="kit" />
       </main>
       <Footer />
     </>

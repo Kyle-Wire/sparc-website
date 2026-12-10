@@ -6,10 +6,11 @@ import Image from "next/image";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import DATA from "@/lib/copy/samples.json";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/report/sample", {
   title: "Sample reports",
-  description: "Two real house reports for two Philadelphia rowhouses, addresses withheld: every page, every finding with its range, how sure the findings are, and what a report will never say.",
+  description: "Two real Field Kit reports for two Philadelphia rowhouses, addresses withheld: every page, every finding with its range, how sure the findings are, and what a report will never say.",
 });
 
 // The samples are two real reports built by Climate Home Inspection's own
@@ -233,6 +234,8 @@ export default function SampleReportPage() {
           </Link>
         </div>
       </Section>
+
+        <Journey current="kit" />
 
       </main>
 

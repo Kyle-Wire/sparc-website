@@ -310,7 +310,7 @@ function SpotCard({ slug, matched, spot, onClose }: { slug: string; matched: str
       {spot.status === "done" && <SpotList spot={spot.spot} />}
       <p className="listing-note">
         These records describe the area around the pin. They can&apos;t say how this house itself fares in a storm or a heat
-        wave; the house report models that.
+        wave; the Field Kit models that.
       </p>
       <div className="spot-card-links">
         <Link href={`/place/${slug}` as Route}>

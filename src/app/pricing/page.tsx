@@ -1,3 +1,4 @@
+import { Journey } from "@/components/marketing/Journey";
 import type { Metadata } from "next";
 import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, FIELD_STATION_FREE_MONTHS } from "@/lib/copy/legal";
 import { withPage } from "@/lib/seo";
@@ -255,6 +256,7 @@ function OnSale() {
           the <Link href="/terms/report">Report Purchase Agreement</Link> and the <Link href="/refunds">refund policy</Link>. Questions: {EMAIL_PRIMARY}.
         </p>
       </Section>
+      <Journey />
       </main>
       <Footer />
     </>
@@ -305,6 +307,7 @@ function NotOnSale() {
           or email {EMAIL_PRIMARY}
         </p>
       </Section>
+      <Journey />
       </main>
 
       <Footer />

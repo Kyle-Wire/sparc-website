@@ -67,5 +67,7 @@ export interface NatureProfile {
   whatif: WhatIf[];
   maps: NatureMap[];
   classifier: { name: string; held_out_agreement: number; baseline_agreement: number; classes: string[]; note: string };
+  /** Present when measured lidar heights set the layers and the classifier only says what is alive. */
+  heights?: { source: string; lidar_year: number; photo_year: number; share_of_area_with_lidar_heights: number; note: string };
   credits: string[];
 }

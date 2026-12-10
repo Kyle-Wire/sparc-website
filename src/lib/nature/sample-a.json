@@ -15,32 +15,32 @@
    "name": "Living cover",
    "status": "measured",
    "what": "share of the area under plants, seen from above (tree crowns count over whatever is beneath them)",
-   "value": 10.5,
+   "value": 10.2,
    "unit": "%",
    "detail": [
     {
      "label": "tree",
-     "value": 8.1,
+     "value": 8.0,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 1.6,
+     "value": 0.5,
      "unit": "%"
     },
     {
      "label": "low plants",
-     "value": 0.8,
+     "value": 1.7,
      "unit": "%"
     },
     {
      "label": "roof",
-     "value": 56.7,
+     "value": 56.2,
      "unit": "%"
     },
     {
      "label": "paved or bare ground",
-     "value": 32.9,
+     "value": 33.6,
      "unit": "%"
     },
     {
@@ -50,16 +50,16 @@
     }
    ],
    "typical": {
-    "median": 18.8,
-    "low": 10.8,
-    "high": 25.2,
+    "median": 18.4,
+    "low": 10.6,
+    "high": 24.9,
     "n": 63
    },
    "higher_is_more": true,
-   "method": "Our own land-cover classifier (a small network trained from scratch, with a wide-context branch) on the 60 cm photo.",
+   "method": "Our own land-cover classifier says what is alive on the 60 cm photo; measured lidar heights set the layer and the roofs.",
    "sources": [
     "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)",
-    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used to teach and check the classifier"
+    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used for heights here, and to teach and check the classifier"
    ],
    "limits": "A 60 cm cell is about 2 ft: planters, window boxes and narrow beds are too small to see. Spring photo: late-leafing trees read small."
   },
@@ -73,33 +73,33 @@
    "detail": [
     {
      "label": "tree layer",
-     "value": 8.1,
+     "value": 8.0,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 1.6,
+     "value": 0.5,
      "unit": "%"
     },
     {
      "label": "low plants",
-     "value": 0.8,
+     "value": 1.7,
      "unit": "%"
     }
    ],
    "typical": {
     "median": 2.0,
-    "low": 1.0,
+    "low": 2.0,
     "high": 2.0,
     "n": 63
    },
    "higher_is_more": true,
-   "method": "A layer counts when it covers at least 1% of the area and 4 m². Heights are learned from lidar; the map is read from the photo alone.",
+   "method": "A layer counts when it covers at least 1% of the area and 4 m². Heights are measured by lidar; what is alive is read from the photo.",
    "sources": [
     "USDA NAIP aerial photos, 60 cm, 30 Apr and 10 May 2022 (public domain)",
-    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used to teach and check the classifier"
+    "USGS 3DEP lidar, PA 17 County 2024 project (public domain), used for heights here, and to teach and check the classifier"
    ],
-   "limits": "The shrub layer is the classifier's weakest class. Layers under a tree crown can't be seen from above."
+   "limits": "Layers under a tree crown can't be seen from above. Lidar and photo are from different years."
   },
   {
    "id": "flowering_ground",
@@ -111,7 +111,7 @@
    "detail": [
     {
      "label": "low plants seen from above (the most this could be)",
-     "value": 1263,
+     "value": 2666,
      "unit": "ft²"
     }
    ],
@@ -128,7 +128,7 @@
    "name": "Connection",
    "status": "measured",
    "what": "distance from the area to the nearest habitat patch: half an acre or more of joined-up plants, at least 30% trees",
-   "value": 295,
+   "value": 227,
    "unit": "ft",
    "detail": [
     {
@@ -142,9 +142,9 @@
     }
    ],
    "typical": {
-    "median": 68.9,
+    "median": 0.0,
     "low": 0.0,
-    "high": 178.5,
+    "high": 59.1,
     "n": 63
    },
    "higher_is_more": false,
@@ -159,24 +159,24 @@
    "name": "Rain kept",
    "status": "measured",
    "what": "share of the 10-year, 24-hour rain (123 mm) that does not run off, counting street-tree crowns as paving beneath",
-   "value": 6.0,
+   "value": 5.8,
    "unit": "%",
    "detail": [
     {
      "label": "if every tree stood in open soil",
-     "value": 9.5,
+     "value": 9.3,
      "unit": "%"
     },
     {
      "label": "of the first inch of rain",
-     "value": 22.7,
+     "value": 22.5,
      "unit": "%"
     }
    ],
    "typical": {
-    "median": 5.9,
-    "low": 5.6,
-    "high": 6.9,
+    "median": 6.3,
+    "low": 5.7,
+    "high": 6.8,
     "n": 63
    },
    "higher_is_more": true,
@@ -208,7 +208,7 @@
    "id": "trees_in_beds",
    "change": "Plant 10 trees in open soil; at 25 ft across, each crown covers about 490 ft²",
    "effects": {
-    "living_cover": 3.2,
+    "living_cover": 3.1,
     "rain_kept": 0.0
    },
    "heat": "Shade under the crowns; the heat lab gives the feels-like change.",
@@ -268,7 +268,7 @@
      "colour": "#ddd7ca"
     }
    ],
-   "note": "Land cover read from the 60 cm photo by our own classifier. Tree crowns are drawn where the map says tree; their heights are drawn, not measured."
+   "note": "What is alive is read from the 60 cm photo by our own classifier, and measured lidar heights say which of it is tree. Crown shapes are drawn, not measured."
   },
   {
    "id": "block",
@@ -326,9 +326,9 @@
   }
  ],
  "classifier": {
-  "name": "our own classifier, a small network trained from scratch on open photos and open lidar",
-  "held_out_agreement": 0.863,
-  "baseline_agreement": 0.446,
+  "name": "our own classifier, a small network trained from scratch on open photos and open lidar from 44 US places",
+  "held_out_agreement": 0.845,
+  "baseline_agreement": 0.242,
   "classes": [
    "water",
    "roof",
@@ -337,11 +337,18 @@
    "shrub layer",
    "low plants"
   ],
-  "note": "Trees (IoU 0.70) and roofs (0.75) are its strong classes; the shrub layer (0.22) and low plants (0.46) are weak, so read those two as rough. Trained on about 3.1 km² across five lidar tiles; a fresh-ground exam is still to come."
+  "note": "Those figures are from eight hard places it never saw (desert, farm edge, conifer country). There it is right about what is alive (living cover within about 1 point of lidar at all eight) but often wrong about height (it passed our tree test at 2 of the 8). So on this page the network only says what is alive, and measured lidar heights say which layer it is."
+ },
+ "heights": {
+  "source": "USGS 3DEP lidar, PA 17 County 2024 project",
+  "lidar_year": 2024,
+  "photo_year": 2022,
+  "share_of_area_with_lidar_heights": 100.0,
+  "note": "Where lidar exists the tree, shrub and low-plant layers and the roofs are set by measured lidar height; the network only says what is alive. Photo and lidar were flown 2 years apart: where the lidar is newer, a building put up since the photo can read as a tree."
  },
  "credits": [
   "Aerial photos: USDA National Agriculture Imagery Program (NAIP), 2022.",
-  "Heights for training: USGS 3D Elevation Program lidar.",
+  "Heights: USGS 3D Elevation Program lidar.",
   "Runoff method: USDA NRCS TR-55.",
   "Buildings in the 3D views: as in the house report."
  ]

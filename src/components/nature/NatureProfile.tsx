@@ -159,6 +159,12 @@ export function NatureProfile({ profile, sample }: { profile: Profile; sample: b
             <b>{Math.round(profile.classifier.held_out_agreement * 100)}%</b> of cells; a plain greenness rule gets{" "}
             {Math.round(profile.classifier.baseline_agreement * 100)}%. {profile.classifier.note}
           </p>
+          {profile.heights && (
+            <p>
+              Heights on <b>{Math.round(profile.heights.share_of_area_with_lidar_heights)}%</b> of this area are measured by {profile.heights.source} (
+              {profile.heights.lidar_year}); the photo is from {profile.heights.photo_year}. {profile.heights.note}
+            </p>
+          )}
         </section>
       )}
 

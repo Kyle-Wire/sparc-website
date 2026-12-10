@@ -29,7 +29,7 @@ import * as React from "react";
  *  2. The hatch (--tex-hatch) sits behind the whole panel, and it is the same
  *     hatch that will mean "unvalidated regime" and "not tested" elsewhere.
  *     One texture, one meaning, site-wide: THERE IS NO NUMBER HERE.
- *  3. PLACEHOLDER sits in the panel's own header, at --fs-body, bold, in
+ *  3. LAYOUT ONLY (was PLACEHOLDER until 10 Dec 2026: read as unfinished by an outside reviewer) sits in the panel's own header, at --fs-body, bold, in
  *     full-strength ink. Never in the kicker or meta register -- that register
  *     is where the old disclaimer failed, being both the weakest type in the
  *     system and visually identical to decorative metadata beside it.
@@ -88,7 +88,7 @@ export function Placeholder({
       <div className="ph-head">
         <div className="kicker">{label}</div>
         {/* Not a pill, not muted, not 10px. See rule 3. */}
-        <span className="ph-flag">PLACEHOLDER</span>
+        <span className="ph-flag">LAYOUT ONLY</span>
       </div>
       <div className="ph-body" style={bodyStyle}>
         {children}

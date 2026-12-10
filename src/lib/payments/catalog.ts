@@ -257,6 +257,17 @@ export function salesMode(env: Record<string, string | undefined> = process.env)
   return env.ORDERS_OPEN === "true" && !testKeyInProduction(env) ? "open" : "invite";
 }
 
+/**
+ * Whether the Field Kit's price is printed on public pages. Always in open
+ * sale. While orders are by invitation it stays off unless SHOW_PRICE is
+ * "true" (outside-review mockup, 10 December 2026: the reviewer found the
+ * Field Station price public but the Field Kit's "given in writing", and
+ * asked for $149 to show plainly). Off is the site as it was.
+ */
+export function priceShown(env: Record<string, string | undefined> = process.env): boolean {
+  return salesMode(env) === "open" || env.SHOW_PRICE === "true";
+}
+
 /** The invited emails, lower-cased, from a comma- or whitespace-separated list. */
 export function invitedEmails(env: Record<string, string | undefined> = process.env): Set<string> {
   return new Set(

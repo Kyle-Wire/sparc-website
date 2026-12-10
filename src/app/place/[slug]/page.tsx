@@ -11,7 +11,7 @@ import { GroundCards, Verdicts, VerdictsPending, WindCard } from "@/components/p
 import { landslidesNear, nearestFault, soilAt } from "@/lib/place/ground";
 import { windFrequencyAt } from "@/lib/place/wind";
 import { Questions } from "@/components/place/questions";
-import { OpenQuestion, RecordMeter } from "@/components/place/conversion";
+import { FieldKitInvite, OpenQuestion, RecordMeter } from "@/components/place/conversion";
 import { KM_PER_MILE, parsePlaceSlug } from "@/lib/place/coords";
 import type { NearbyStorm, NearbyStorms } from "@/lib/place/hurricanes";
 import { HURRICANE_CLASSES, RSI_COLORS, inkOn } from "@/lib/place/intensity";
@@ -788,6 +788,8 @@ export default async function PlacePage({ params }: Props) {
           </Suspense>
         </div>
       </section>
+
+      <FieldKitInvite place={slug} />
 
       <section id="sources" className="compact">
         <div className="wrap">

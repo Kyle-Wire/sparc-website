@@ -8,7 +8,7 @@ import { LotBands } from "@/components/commerce/LotBands";
 import { RequestForm } from "@/components/journey/RequestForm";
 import { parsePlaceSlug, placeSlug } from "@/lib/place/coords";
 import { ENGINES, type EngineId } from "@/lib/engines";
-import { REPORT, RUSH, checkoutEnabled, formatPrice, lotSizesEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { REPORT, RUSH, checkoutEnabled, formatPrice, lotSizesEnabled, priceShown, rushEnabled, salesMode } from "@/lib/payments";
 
 // Get a report: one path to the SPARC Labs Field Kit (Kyle, 30 Nov 2026: no
 // "run it yourself", no choosing hazards, every hazard is in the Field Kit).
@@ -51,6 +51,7 @@ export default async function StartPage({ searchParams }: Props) {
   const slug = p ? placeSlug(p) : null;
   const onSale = checkoutEnabled();
   const open = salesMode() === "open";
+  const shown = priceShown();
   const rush = rushEnabled();
   const checkHref = (slug ? `/check?place=${slug}` : "/check") as Route;
   const buyHref = (slug ? `/report/buy?place=${slug}` : "/report/buy") as Route;
@@ -137,6 +138,18 @@ export default async function StartPage({ searchParams }: Props) {
                     {rush
                       ? ` Need it sooner? Rush is within ${RUSH.workingDays} working days for ${formatPrice(RUSH.priceCents)} more, and we drop that fee if we miss the date.`
                       : ""}
+                  </p>
+                </>
+              ) : shown ? (
+                <>
+                  <p>
+                    One price for the home, the same for everyone, set by the size of the lot because a bigger lot needs a
+                    bigger model.
+                  </p>
+                  <LotBands open={false} caption="The Field Kit, by lot size" />
+                  <p>
+                    While we open, orders are by invitation. The report is ready within {REPORT.deliveryDays} working days,
+                    and you pay only when it is ready.
                   </p>
                 </>
               ) : (

@@ -155,13 +155,18 @@
 
 /* ---------- the overview: the grove ---------- */
 .grove { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.grove-card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 0 0 16px; border-radius: 12px; border: 1px solid var(--rule); background: var(--bg-elevated); text-decoration: none; color: var(--ink); overflow: hidden; transition: transform .15s, box-shadow .15s; }
+.grove-card { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 8px; padding: 0 0 16px; border-radius: 12px; border: 1px solid var(--rule); background: var(--bg-elevated); text-decoration: none; color: var(--ink); overflow: hidden; transition: transform .15s, box-shadow .15s; }
 .grove-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .4); }
 .grove-card .model-art { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
 .grove-card h3 { margin: 4px 16px 0; font-size: 24px; letter-spacing: -0.02em; }
 .grove-card h3 small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 8px; }
 .grove-card p { margin: 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .grove-card .grove-go { margin: 4px 16px 0; font-weight: 650; color: var(--gc); }
+.grove-scope { justify-self: start; margin: 6px 16px 0; padding: 3px 9px; border-radius: 999px; font: 600 11px/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; border: 1px solid currentColor; }
+.grove-scope[data-tone="kit"] { color: var(--gc); background: color-mix(in srgb, var(--gc) 10%, transparent); }
+.grove-scope[data-tone="soon"] { color: var(--ink-2); }
+.grove-scope[data-tone="research"] { color: var(--muted); border-style: dashed; }
+.grove-scope[data-tone="check"] { color: #d8c999; margin-left: 0; }
 .grove-card.grove-dark { background: #17150f; color: #f3e7c4; border-color: #4a3f29; }
 .grove-card.grove-dark p { color: #e8dcbc; }
 .grove-card.grove-dark h3 small { color: #d8c999; }
@@ -178,7 +183,7 @@
 /* ---------- Acorn ---------- */
 
 /* ---------- plans ---------- */
-.plans { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.plans { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
 .plan { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg-elevated); }
 .plan.plan-main { border: 2px solid var(--ink); }
 .plan.plan-soon { border-style: dashed; background: var(--paper); }
@@ -570,3 +575,16 @@ footer { padding: 44px 0 28px; }
   .fd-over { align-items: stretch; }
   .fd-tiles { align-content: start; }
 }
+
+/* Field Station: how often each reading updates, and what comes between storms (outside review, 10 Dec 2026). */
+.fs-cadence-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.fs-cadence { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.fs-cadence th, .fs-cadence td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+.fs-cadence thead th { font: 600 11px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
+.fs-cadence tbody th { font-weight: 600; color: var(--ink); width: 34%; }
+.fs-cadence td { color: var(--ink-2); }
+.fs-cadence td.mono { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.fs-quiet { padding: 20px 22px; }
+.fs-quiet h3 { margin: 6px 0 12px; font-size: 19px; }
+.fs-quiet-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 900px) { .fs-cadence-grid { grid-template-columns: 1fr; } .fs-cadence td.mono { white-space: normal; } }

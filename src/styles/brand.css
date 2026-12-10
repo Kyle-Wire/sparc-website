@@ -52,6 +52,8 @@
 .hiw-search { background: var(--white); color: var(--ink); padding: 18px; border-radius: 6px; max-width: 620px; }
 .hiw-search .place-search-help { color: var(--muted); }
 .hiw-check { margin: 14px 0 0; font-size: 15px; color: var(--ban-muted); max-width: 620px; }
+.hiw-second { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 16px 0 0; }
+.hiw-offer { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ban-muted); max-width: 440px; }
 .hiw-check a { color: var(--ban-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .hiw-hero .hiw-small { color: var(--ban-muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; margin-top: 14px; }
 
@@ -302,3 +304,18 @@
 .hs-verdict[data-verdict="partial"] { color: var(--ink-2); }
 .hs-foot { margin: 16px 0 0; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 720px) { .hs-row { grid-template-columns: 1fr; gap: 10px; } .hs-facts { grid-template-columns: 1fr; gap: 2px; } .hs-facts dd { margin-bottom: 8px; } }
+
+/* Place page: the Field Kit invitation after the free record (outside review, 10 Dec 2026). */
+.kit-invite { background: var(--paper-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.kit-invite-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.kit-invite h2 { margin: 10px 0 10px; max-width: 26ch; }
+.kit-invite .lead { max-width: 62ch; }
+.kit-invite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kit-invite-list li { padding: 10px 14px; border-left: 3px solid var(--hz, var(--ink)); background: var(--bg-elevated, #fff); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.kit-invite-list li strong { display: block; color: var(--ink); font-size: 15px; }
+.kit-invite-list li[data-hazard="flood"] { --hz: var(--flood); }
+.kit-invite-list li[data-hazard="heat"] { --hz: var(--heat); }
+.kit-invite-list li[data-hazard="ground"] { --hz: var(--ground); }
+.kit-invite-list li[data-hazard="wind"] { --hz: var(--wind); }
+.kit-invite-list li.kit-invite-meta { border-left-color: transparent; background: transparent; font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-left: 0; }
+@media (max-width: 900px) { .kit-invite-grid { grid-template-columns: 1fr; gap: 20px; } }

@@ -2,7 +2,7 @@
  "schema": "sparc-nature-profile/1",
  "id": "PHL-POC-001",
  "label": "Sample A · South Street block",
- "built": "2026-12-09",
+ "built": "2026-12-10",
  "area": {
   "kind": "sample_square",
   "describe": "a 120 m (394 ft) square at the middle of the block; no house is marked",
@@ -15,17 +15,17 @@
    "name": "Living cover",
    "status": "measured",
    "what": "share of the area under plants, seen from above (tree crowns count over whatever is beneath them)",
-   "value": 10.4,
+   "value": 10.5,
    "unit": "%",
    "detail": [
     {
      "label": "tree",
-     "value": 7.2,
+     "value": 8.1,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 2.4,
+     "value": 1.6,
      "unit": "%"
     },
     {
@@ -35,12 +35,12 @@
     },
     {
      "label": "roof",
-     "value": 56.5,
+     "value": 56.7,
      "unit": "%"
     },
     {
      "label": "paved or bare ground",
-     "value": 33.1,
+     "value": 32.9,
      "unit": "%"
     },
     {
@@ -51,7 +51,7 @@
    ],
    "typical": {
     "median": 18.8,
-    "low": 10.7,
+    "low": 10.8,
     "high": 25.2,
     "n": 63
    },
@@ -73,12 +73,12 @@
    "detail": [
     {
      "label": "tree layer",
-     "value": 7.2,
+     "value": 8.1,
      "unit": "%"
     },
     {
      "label": "shrub layer",
-     "value": 2.4,
+     "value": 1.6,
      "unit": "%"
     },
     {
@@ -89,8 +89,8 @@
    ],
    "typical": {
     "median": 2.0,
-    "low": 2.0,
-    "high": 3.0,
+    "low": 1.0,
+    "high": 2.0,
     "n": 63
    },
    "higher_is_more": true,
@@ -111,7 +111,7 @@
    "detail": [
     {
      "label": "low plants seen from above (the most this could be)",
-     "value": 1306,
+     "value": 1263,
      "unit": "ft²"
     }
    ],
@@ -159,7 +159,7 @@
    "name": "Rain kept",
    "status": "measured",
    "what": "share of the 10-year, 24-hour rain (123 mm) that does not run off, counting street-tree crowns as paving beneath",
-   "value": 6.4,
+   "value": 6.0,
    "unit": "%",
    "detail": [
     {
@@ -169,14 +169,14 @@
     },
     {
      "label": "of the first inch of rain",
-     "value": 23.4,
+     "value": 22.7,
      "unit": "%"
     }
    ],
    "typical": {
-    "median": 6.5,
-    "low": 6.1,
-    "high": 7.4,
+    "median": 5.9,
+    "low": 5.6,
+    "high": 6.9,
     "n": 63
    },
    "higher_is_more": true,
@@ -208,7 +208,7 @@
    "id": "trees_in_beds",
    "change": "Plant 10 trees in open soil; at 25 ft across, each crown covers about 490 ft²",
    "effects": {
-    "living_cover": 3.1,
+    "living_cover": 3.2,
     "rain_kept": 0.0
    },
    "heat": "Shade under the crowns; the heat lab gives the feels-like change.",
@@ -327,8 +327,8 @@
  ],
  "classifier": {
   "name": "our own classifier, a small network trained from scratch on open photos and open lidar",
-  "held_out_agreement": 0.885,
-  "baseline_agreement": 0.419,
+  "held_out_agreement": 0.863,
+  "baseline_agreement": 0.446,
   "classes": [
    "water",
    "roof",
@@ -337,7 +337,7 @@
    "shrub layer",
    "low plants"
   ],
-  "note": "Trees (IoU 0.61) and roofs (0.80) are its strong classes; the shrub layer (0.24) and low plants (0.57) are weak, so read those two as rough. Trained on about 3.1 km² across five lidar tiles; a fresh-ground exam is still to come."
+  "note": "Trees (IoU 0.70) and roofs (0.75) are its strong classes; the shrub layer (0.22) and low plants (0.46) are weak, so read those two as rough. Trained on about 3.1 km² across five lidar tiles; a fresh-ground exam is still to come."
  },
  "credits": [
   "Aerial photos: USDA National Agriculture Imagery Program (NAIP), 2022.",

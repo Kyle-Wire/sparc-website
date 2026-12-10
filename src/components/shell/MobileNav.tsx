@@ -114,7 +114,7 @@ export function MobileNav({
 
         <div className="drawer-cta">
           <Link href="/start" className="btn btn-primary" onClick={close}>
-            Get a report →
+            Get a Field Kit →
           </Link>
         </div>
       </aside>

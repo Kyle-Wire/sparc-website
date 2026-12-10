@@ -5,35 +5,77 @@ import * as React from "react";
 import { COMPANY, FOOT_NOTICE, TAGLINE_LONG, COPYRIGHT_YEAR, OFFICE_CITY, OFFICE_STATE } from "@/lib/brand";
 import { NavUserStatus } from "./NavUserStatus";
 import { MobileNav } from "./MobileNav";
-import { NavModels } from "./NavModels";
+import { NavMenu, type MenuSection } from "./NavMenu";
 import { MODEL_PAGES } from "@/lib/model-pages";
 
 export type NavKey = "home" | "how" | "places" | "models" | "storm" | "example" | "whatif" | "pricing" | "about" | "contact" | "account";
 
 // The menu bar, agreed with Kyle on 25 Nov 2026 (sitemap v2): How it works is
 // the landing page, the map is "Look up a home", Models opens a dropdown of
-// every model (NavModels), and the same bar sits on the map. "Your places"
+// every model (now the Technology menu, NavMenu.tsx), and the same bar sits on the map. "Your places"
 // moved to the footer and the map's own panel.
-const NAV_BEFORE: { href: Route; label: string; key: NavKey }[] = [
-  { href: "/", label: "How it works", key: "how" },
-  { href: "/map", label: "Look up a home", key: "home" },
+// The menu bar since the outside review (10 Dec 2026; Kyle: "I'm open for navigation updates"): three grouped
+// dropdowns and Pricing, with "Get a Field Kit" as the one button. Explore holds the products in Kyle's order
+// (2 and 9 Dec: Field Kit, Field Station, What If) after the free lookup; Technology holds the models and how we
+// test; About holds the company. The logo goes to How it works. Before this, the bar was How it works, Look up a
+// home, Models, Field Kit (the worked example), Field Station, What If, Pricing, About.
+const EXPLORE: MenuSection[] = [
+  {
+    items: [
+      { href: "/map", name: "Look up a home", line: "Free public records for any US block. No account." },
+      { href: "/field-kit" as Route, name: "Field Kit", line: "Our models, run for one home: the report, maps and data." },
+      { href: "/field-station" as Route, name: "Field Station", line: "Your home's dashboard after the report." },
+      { href: "/what-if" as Route, name: "What If", line: "See what a project on the lot would change." },
+      { href: "/example", name: "A block, worked through", line: "One real block in 3D, through every model." },
+    ],
+  },
 ];
-// Kyle, 2 Dec 2026: "Models - Field Kit - What If - Field Station - Pricing -
-// About". Field Kit opens the worked example (/example), the whole Field Kit
-// on one sample block; What If is the sample playground on its own page.
-const NAV_AFTER: { href: Route; label: string; key: NavKey }[] = [
-  { href: "/example", label: "Field Kit", key: "example" },
-  { href: "/field-station" as Route, label: "Field Station", key: "storm" },
-  { href: "/what-if" as Route, label: "What If", key: "whatif" },
-  { href: "/pricing", label: "Pricing", key: "pricing" },
-  { href: "/about", label: "About", key: "about" },
+const TECHNOLOGY: MenuSection[] = [
+  {
+    head: "The models",
+    compact: true,
+    items: [
+      { href: "/models", name: "All the models", tone: "all" },
+      ...MODEL_PAGES.map((m) => ({
+        href: `/models/${m.slug}` as Route,
+        name: m.name,
+        small: m.slug === "bristlecone" ? "the checker" : m.hazard.toLowerCase(),
+        dot: m.slug === "bristlecone" ? "var(--bristle-ring)" : m.color,
+      })),
+    ],
+  },
+  {
+    head: "How we work",
+    items: [
+      { href: "/", name: "How it works", line: "From an address to the report, in three steps." },
+      { href: "/how-we-test", name: "Methods and tests", line: "What each model is tested against, failures included." },
+      { href: "/data", name: "Data sources", line: "Every public source we read, with its date." },
+      { href: "/glossary", name: "Plain glossary", line: "The words in the report, in plain English." },
+    ],
+  },
 ];
-const DRAWER_TOP: { href: Route; label: string }[] = NAV_BEFORE;
-const DRAWER_MODELS: { href: Route; label: string }[] = [
-  { href: "/models", label: "All the models" },
-  ...MODEL_PAGES.map((m) => ({ href: `/models/${m.slug}` as Route, label: `${m.name} · ${m.slug === "bristlecone" ? "the checker" : m.hazard.toLowerCase()}` })),
+const ABOUT: MenuSection[] = [
+  {
+    items: [
+      { href: "/about", name: "About SPARC Labs", line: "Who we are and why we started." },
+      { href: "/about#principles" as Route, name: "Principles", line: "Straight answers, no scare tactics." },
+      { href: "/faq", name: "Questions", line: "What the report is, and what it is not." },
+      { href: "/partners", name: "For agents and inspectors", line: "Working with us on your clients' homes." },
+      { href: "/contact", name: "Contact", line: "A person replies within 2 working days." },
+    ],
+  },
 ];
-const DRAWER_BOTTOM: { href: Route; label: string }[] = [...NAV_AFTER, { href: "/acorn", label: "Acorn sensor · coming soon" }, { href: "/contact", label: "Contact" }];
+const EXPLORE_KEYS: NavKey[] = ["home", "places", "example", "storm", "whatif"];
+const TECH_KEYS: NavKey[] = ["models", "how"];
+const ABOUT_KEYS: NavKey[] = ["about", "contact"];
+
+const asDrawer = (secs: MenuSection[]) => secs.flatMap((s) => s.items.map((m) => ({ href: m.href, label: m.small ? `${m.name} · ${m.small}` : m.name })));
+const DRAWER_GROUPS: { head: string; links: { href: Route; label: string }[] }[] = [
+  { head: "Explore", links: asDrawer(EXPLORE) },
+  { head: "Technology", links: asDrawer(TECHNOLOGY) },
+  { head: "About", links: asDrawer(ABOUT) },
+];
+const DRAWER_BOTTOM: { href: Route; label: string }[] = [{ href: "/pricing", label: "Pricing" }];
 
 // Native aspect ratio of public/sparclabs-logo.png is 3300x2550 ≈ 1.294:1
 const LOGO_ASPECT = 3300 / 2550;
@@ -76,17 +118,12 @@ export function Nav({ active, lang = "en", alt }: { active?: NavKey; lang?: "en"
           <span className="show-mobile"><LogoLockup height={36} /></span>
         </Link>
         <nav className="nav-links" aria-label="Site">
-          {NAV_BEFORE.map((l) => (
-            <Link key={l.key} href={l.href} className={active === l.key ? "active" : ""}>
-              {l.label}
-            </Link>
-          ))}
-          <NavModels active={active === "models"} />
-          {NAV_AFTER.map((l) => (
-            <Link key={l.key} href={l.href} className={active === l.key ? "active" : ""}>
-              {l.label}
-            </Link>
-          ))}
+          <NavMenu id="nav-explore" label="Explore" sections={EXPLORE} active={!!active && EXPLORE_KEYS.includes(active)} />
+          <NavMenu id="nav-tech" label="Technology" sections={TECHNOLOGY} active={!!active && TECH_KEYS.includes(active)} wide />
+          <Link href="/pricing" className={active === "pricing" ? "active" : ""}>
+            Pricing
+          </Link>
+          <NavMenu id="nav-about" label="About" sections={ABOUT} active={!!active && ABOUT_KEYS.includes(active)} />
         </nav>
         <div className="nav-cta nav-cta-desk">
           <LanguageLink lang={lang} alt={alt} />
@@ -94,11 +131,11 @@ export function Nav({ active, lang = "en", alt }: { active?: NavKey; lang?: "en"
         </div>
         <div className="nav-cta nav-cta-mob">
           <Link href="/start" className="btn btn-accent btn-sm nav-get">
-            Get a report
+            Get a Field Kit
           </Link>
           <MobileNav
-            links={DRAWER_TOP}
-            groups={[{ head: "Models", links: DRAWER_MODELS }]}
+            links={[]}
+            groups={DRAWER_GROUPS}
             extraLinks={DRAWER_BOTTOM}
             langLink={lang === "es" ? { href: alt ?? "/", label: "English", lang: "en" } : { href: alt ?? ("/es" as Route), label: "Español", lang: "es" }}
           />
@@ -119,7 +156,8 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
     links: [
       { href: "/map", label: "Look up a home" },
       { href: "/places", label: "Your places" },
-      { href: "/example", label: "The Field Kit, worked through" },
+      { href: "/field-kit" as Route, label: "The Field Kit" },
+      { href: "/example", label: "A block, worked through" },
       { href: "/what-if" as Route, label: "What If" },
       { href: "/pricing", label: "Pricing" },
       { href: "/field-station", label: "Field Station" },

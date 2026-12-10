@@ -58,7 +58,7 @@ const ABOUT: MenuSection[] = [
   {
     items: [
       { href: "/about", name: "About SPARC Labs", line: "Who we are and why we started." },
-      { href: "/about#principles" as Route, name: "Principles", line: "Straight answers, no scare tactics." },
+      { href: "/principles" as Route, name: "Principles", line: "Straight answers, no scare tactics." },
       { href: "/faq", name: "Questions", line: "What the report is, and what it is not." },
       { href: "/partners", name: "For agents and inspectors", line: "Working with us on your clients' homes." },
       { href: "/contact", name: "Contact", line: "A person replies within 2 working days." },
@@ -188,7 +188,7 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
     head: "Company",
     links: [
       { href: "/about", label: "About" },
-      { href: "/about#principles" as Route, label: "Principles" },
+      { href: "/principles" as Route, label: "Principles" },
       { href: "/acorn", label: "Acorn sensor" },
     ],
   },

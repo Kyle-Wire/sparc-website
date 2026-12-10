@@ -27,8 +27,50 @@ export default function WhatIfPage() {
         <PageHero
           kicker="what if"
           title="See what a project would change."
-          lead="These are real back yards on our Philadelphia sample block, with the ground from lidar and the water, heat and wind from our models. Put a project where the water stands and see what changes. Free to play with. After you buy, the flood what-if is built for your own lot where its check passes there. The other tools here are for the sample block."
+          lead="Put a rain garden, a tree, a fence or a shed on real back yards, seen from above, and watch water, heat, wind and fire respond together. Free to play with."
         />
+        <Section kicker="how it works" title="Pick it. Place it. See four things change.">
+          <div className="steps3">
+            <div>
+              <span className="n">01</span>
+              <h3>Pick a project</h3>
+              <p>Rain gardens, drains and barrels. Trees, sails and fences. A shed, new paving, a new slope. Fourteen in all.</p>
+            </div>
+            <div>
+              <span className="n">02</span>
+              <h3>Tap where it goes</h3>
+              <p>On a real patch of our Philadelphia sample block: the ground from lidar, every building at its full height.</p>
+            </div>
+            <div>
+              <span className="n">03</span>
+              <h3>Read the trade-offs</h3>
+              <p>Wind, heat, fire and flood answer side by side. A project that helps one can cost another, and it says so.</p>
+            </div>
+          </div>
+        </Section>
+        <Section sunken kicker="for example" title="Two shade trees: cooler yards, a little more to burn.">
+          <div className="wi-pair">
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/whatif-before.jpg" alt="The sample back yards from above, with the deepest water of a 100-year storm in blue." loading="lazy" />
+              <figcaption>
+                <b>As it is</b>
+                The back yards in a 100-year storm. Water stands deepest in two spots by the back walls.
+              </figcaption>
+            </figure>
+            <figure>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/whatif-after.jpg" alt="The same yards with two shade trees placed." loading="lazy" />
+              <figcaption>
+                <b>With two shade trees</b>
+                Heat reads better. Fire reads worse, because trees near walls add fuel. Wind and water do not change.
+              </figcaption>
+            </figure>
+          </div>
+          <p className="wi-note">
+            Taken from the tool below. Every result is modeled, not measured, and it is a way to compare options, not a design.
+          </p>
+        </Section>
         <Section id="playground">
           <SamplePlayground />
         </Section>

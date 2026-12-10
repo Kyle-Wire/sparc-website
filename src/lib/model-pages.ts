@@ -258,7 +258,7 @@ export const MODEL_PAGES: ModelPage[] = [
       "Whether the house meets a fire code",
     ],
     engine: "FireSim",
-    where: "A research model. Not in reports yet.",
+    where: "In every Field Kit, as the wildfire section.",
   },
   {
     slug: "hurricane",
@@ -291,7 +291,7 @@ export const MODEL_PAGES: ModelPage[] = [
       "When to evacuate or stay",
     ],
     engine: "our own hurricane model",
-    where: "A research model. Not in reports yet.",
+    where: "In Field Station, when a storm is on its way.",
   },
   {
     slug: "bristlecone",

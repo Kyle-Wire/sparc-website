@@ -31,7 +31,7 @@ function Picture({ k }: { k: JourneyKey }) {
         <span>How much is trees, how much pavement?</span>
       </div>
     );
-  const src = k === "kit" ? "/samples/package/plate-flood.webp" : k === "station" ? "/hub/thumb-rain.jpg" : "/home/whatif-block.jpg";
+  const src = k === "kit" ? "/samples/package/plate-flood.webp" : k === "station" ? "/hub/thumb-rain.jpg" : "/home/whatif-after.jpg";
   return (
     <div className="jr-pic" aria-hidden>
       <Image src={src} alt="" width={480} height={300} />

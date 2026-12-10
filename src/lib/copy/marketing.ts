@@ -287,7 +287,7 @@ export const HOME = {
 export type JourneyKey = "lookup" | "kit" | "station" | "whatif";
 export const JOURNEY: readonly { key: JourneyKey; n: string; name: string; href: string; line: string; cta: string }[] = [
   { key: "lookup", n: "01", name: "Look up a block", href: "/map", line: "Every public record for any US block on one page: flood zone, claims, storms, ground and tree cover. No account.", cta: "Look up a home" },
-  { key: "kit", n: "02", name: "The Field Kit", href: "/field-kit", line: "Our flood, heat, ground and wind models, run for one home. Findings first, with ranges, maps and what to check at the house.", cta: "See the Field Kit" },
-  { key: "station", n: "03", name: "Field Station", href: "/field-station", line: "Your home's dashboard after the report: the official word first, what changed, and one thing worth doing.", cta: "See Field Station" },
+  { key: "kit", n: "02", name: "The Field Kit", href: "/field-kit", line: "Six hazards worked out for one home: flood, heat, ground, wind, wildfire, and cold and snow. Findings first, with ranges and maps.", cta: "See the Field Kit" },
+  { key: "station", n: "03", name: "Field Station", href: "/field-station", line: "Your home's dashboard after the report, hurricanes included: the official word first, what changed, and one thing worth doing.", cta: "See Field Station" },
   { key: "whatif", n: "04", name: "What If", href: "/what-if", line: "Sketch a rain garden, a tree or a new shed on the lot, and see what the models say would change.", cta: "Try What If" },
 ];

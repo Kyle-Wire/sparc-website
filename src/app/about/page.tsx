@@ -64,33 +64,7 @@ const PRODUCTS: { name: string; tag: string; body: string; href: Route; cta: str
   },
 ];
 
-const PRINCIPLES = [
-  {
-    t: "We build our own models.",
-    b: "Flood, heat and wind are physics we wrote and test ourselves, run street by street on the block around your house. Ground movement is not a simulation: NASA's radar measures it, and we read it for your block. Not a score licensed from someone else, and not one letter for a whole neighborhood.",
-  },
-  {
-    t: "We tell you straight.",
-    b: "You're an adult making a big decision. Findings come first, in plain words. We say where the models stop once, clearly, and don't bury the answer under it.",
-  },
-  {
-    t: "Measured beats modeled, every time.",
-    b: "Where an agency or a satellite measured something, we show the measurement and say so. A model result carries its range, and a panel with no run behind it shows no numbers.",
-  },
-  {
-    t: "Our tests are open, misses included.",
-    b: "How each model works, what it was tested against and how it did is written down for anyone who wants it. You don't need to read it to use a report, but it's there.",
-    link: { href: "/how-we-test" as Route, label: "How we test" },
-  },
-  {
-    t: "Your address stays yours.",
-    b: "An address is used to find the place and then dropped. Pages, links and maps carry the neighborhood. Only a report someone has asked for is tied to a house, and it stays with them.",
-  },
-  {
-    t: "The public record stays free.",
-    b: "Flood maps, claims records and storm tracks are public, and most people never see them. Putting them on one page for any address is the free part of this site, and it stays free.",
-  },
-];
+
 
 export default function AboutPage() {
   return (
@@ -179,24 +153,15 @@ export default function AboutPage() {
         <section id="principles">
           <div className="wrap">
             <div className="kicker">how we work</div>
-            <h2 style={{ margin: "8px 0 24px" }}>The rules we hold ourselves to.</h2>
-            <ol className="ab-rules">
-              {PRINCIPLES.map((p, i) => (
-                <li key={p.t}>
-                  <span className="ab-num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{p.t}</h3>
-                  <p>
-                    {p.b}
-                    {p.link && (
-                      <>
-                        {" "}
-                        <Link href={p.link.href}>{p.link.label} →</Link>
-                      </>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            <h2 style={{ margin: "8px 0 12px" }}>The rules we hold ourselves to.</h2>
+            <p className="lead" style={{ maxWidth: "60ch" }}>
+              Six of them, short enough to read in a minute and specific enough to hold us to.
+            </p>
+            <p style={{ marginTop: 16 }}>
+              <Link href={"/principles" as Route} className="btn">
+                Read our principles <span className="arrow">→</span>
+              </Link>
+            </p>
           </div>
         </section>
 

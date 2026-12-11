@@ -66,11 +66,11 @@ export const RECEIPTS: QuantityReceipts[] = [
       { verdict: "passed", kind: "solver", evidence: "shown", text: "88 of 94 of the UK Environment Agency's 2D flood benchmark checks, against the spread of the professional packages.", source: "FloodSim/benchmarks/ea/results/score.txt" },
       { verdict: "passed", kind: "solver", evidence: "shown", text: "22 of 22 exact pipe-and-street cases.", source: "FloodSim/benchmarks/gatec/coupled/score.md" },
       { verdict: "passed", kind: "solver", evidence: "shown", text: "Median difference under a centimeter from HEC-RAS (the US Army Corps model) on four of the same benchmark tests.", source: "FloodSim/benchmarks/gatec/results/hecras-ea.json" },
-      { verdict: "failed", kind: "real-world-elsewhere", evidence: "shown", text: "Against measured flood levels in real storms elsewhere, mostly beside rivers, it was off by 0.6 to 0.85 m. Its own bar is 0.15 m.", source: "FloodSim/benchmarks/validation/history.json; FloodSim/docs/ACCEPTANCE.md:49" },
+      { verdict: "failed", kind: "real-world-elsewhere", evidence: "shown", text: "Against measured flood levels in real storms elsewhere, mostly beside rivers, it was off by 2 to 2.8 ft (0.6 to 0.85 m). Its own bar is 6 in (0.15 m).", source: "FloodSim/benchmarks/validation/history.json; FloodSim/docs/ACCEPTANCE.md:49" },
       { verdict: "failed", kind: "real-world-our-places", evidence: "stated", text: "In a Louisiana test tract it put water against almost no house where FEMA paid rain claims.", source: "climate-home-inspection/docs/validation/THIRD-PLACE-NATIONAL.md:64" },
       { verdict: "not-run", kind: "real-world-our-places", evidence: "stated", text: "No flood depth has been measured at any house we report on.", source: `${VS} §1.1` },
     ],
-    next: "F2: score against New York's FloodNet street flood sensors, held out, against the 0.15 m bar.",
+    next: "F2: score against New York's FloodNet street flood sensors, held out, against the 6 in (0.15 m) bar.",
   },
   {
     engine: "heat",
@@ -147,7 +147,7 @@ export const RECEIPTS: QuantityReceipts[] = [
     rungNote: "A research model. It is not part of the report.",
     receipts: [
       { verdict: "passed", kind: "solver", evidence: "shown", text: "Surface fire behavior matches the US Forest Service's worked example digit for digit, and crown fire matches its published table within 2 %.", source: "FireSim/sandbox/REPORT.md; FireSim/tests" },
-      { verdict: "passed", kind: "solver", evidence: "shown", text: "Twelve made-up landscapes with known answers: slope, wind across slope, cell size, more wind and wetter fuel all pass at 10 m cells.", source: "FireSim/sandbox/REPORT.md, cases Y1 to Y5; sandbox/results_synth.json" },
+      { verdict: "passed", kind: "solver", evidence: "shown", text: "Twelve made-up landscapes with known answers: slope, wind across slope, cell size, more wind and wetter fuel all pass at 33 ft (10 m) cells.", source: "FireSim/sandbox/REPORT.md, cases Y1 to Y5; sandbox/results_synth.json" },
       { verdict: "failed", kind: "solver", evidence: "shown", text: "A long, narrow fire's flanks and back come out 13 to 17 % too wide, against a 5 % rule.", source: "FireSim/sandbox/REPORT.md, case S2" },
       { verdict: "not-run", kind: "real-world-elsewhere", evidence: "stated", text: "Not yet scored against a real fire. The rules were written first: tune on four past fires, then six held back blind.", source: "gridzip-lab/physics/PROTOCOL-FIRE.md" },
     ],

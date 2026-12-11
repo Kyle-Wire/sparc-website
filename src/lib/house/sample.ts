@@ -39,7 +39,7 @@ export const SAMPLE_HOUSE: HouseBundle = {
     {
       key: "wind",
       headline: head("air"),
-      line: "At the house, 10 m up, in the strongest tropical storm on record here (Sandy, 2012). Most likely 53 to 82 mph.",
+      line: "At the house, 33 ft (10 m) up, in the strongest tropical storm on record here (Sandy, 2012). Most likely 53 to 82 mph.",
       lab: "soon",
       when: "2027",
     },

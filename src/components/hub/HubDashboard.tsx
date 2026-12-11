@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { splitFigure } from "@/lib/units";
+import { useUnits } from "@/components/system/Units";
 import { StormAheadScene, type StormSceneWords } from "@/components/stormahead/StormAheadScene";
 import { HazardScene } from "@/components/hub/HazardScene";
 import type { HubCopy, HubHazard, HubKey } from "@/lib/copy/hub";
@@ -38,6 +40,12 @@ function Thumb({ h }: { h: HubHazard }) {
   return <img className="fd-thumb" src={h.thumb} alt="" loading="lazy" />;
 }
 
+/** A hazard's big figure in the reader's units (the page converts its other text itself). */
+function BigFigure({ h, lang, as: Tag }: { h: HubHazard; lang: string; as: "span" | "div" }) {
+  const [big, rest] = splitFigure(h.big, h.bigUnit, useUnits(), lang === "es" ? "es" : "en");
+  return <Tag className="fd-big" data-units="off">{big} <small>{rest}</small></Tag>;
+}
+
 function Overview({ copy, go }: { copy: HubCopy; go: (t: Tab) => void }) {
   return (
     <div className="fd-over">
@@ -47,7 +55,7 @@ function Overview({ copy, go }: { copy: HubCopy; go: (t: Tab) => void }) {
             <Thumb h={h} />
             <span className="fd-stage"><i aria-hidden />{stageName(copy, h)}</span>
             <span className="fd-tname">{h.name}</span>
-            <span className="fd-big">{h.big} <small>{h.bigUnit}</small></span>
+            <BigFigure h={h} lang={copy.lang} as="span" />
             <span className="fd-tline">{h.tile}</span>
             <span className="fd-open">{copy.dash.openTab} →</span>
           </button>
@@ -87,7 +95,7 @@ function HazardPanel({ copy, h, sceneLabel }: { copy: HubCopy; h: HubHazard; sce
         <div className="fd-head">
           <span className="fd-stage" style={{ ["--sc" as string]: STAGE_COLORS[h.stage] } as React.CSSProperties}><i aria-hidden />{stageName(copy, h)}</span>
           <h3>{h.name}</h3>
-          <div className="fd-big">{h.big} <small>{h.bigUnit}</small></div>
+          <BigFigure h={h} lang={copy.lang} as="div" />
           {h.key !== "rain" && <p className="fd-sline">{copy.stageLines[h.stage]}</p>}
         </div>
         {h.range && (

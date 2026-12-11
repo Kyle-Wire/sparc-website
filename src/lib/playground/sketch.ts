@@ -550,7 +550,7 @@ export const KINDS: Kind[] = [
           { value: "shed", label: "Shed or garage, one storey (10 ft)" },
         ],
         help: "On your own house the full flood model sets it on a pad 6 in above the highest ground at its walls and slopes the ground away from it.",
-        from: "FloodSim's building presets: single-family 7.5 m, shed 3 m",
+        from: "FloodSim's building presets: single-family 25 ft (7.5 m), shed 10 ft (3 m)",
       },
     ],
     sources: [S.floodsimDesign],

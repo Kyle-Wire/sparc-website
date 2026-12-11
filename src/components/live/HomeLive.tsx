@@ -6,6 +6,7 @@ import type { Tile } from "@/lib/live/view";
 import { LiveChart } from "./LiveChart";
 import { NoteForms } from "./NoteForms";
 import "./live.css";
+import { SplitBig } from "@/components/system/Units";
 
 const COLOUR: Record<Tile["key"], string> = { heat: "var(--heat)", water: "var(--flood)", storm: "var(--accent)", ground: "var(--ground)", wind: "var(--wind)" };
 
@@ -38,7 +39,7 @@ export function HomeLive(p: HomeLiveProps) {
         <div>
           <div className="kicker">Your home, live · {p.label}</div>
           <h2>{p.nowLabel}</h2>
-          {p.area && <p className="lv-sub">Forecasts are for your area ({p.area}), about 2 km across.</p>}
+          {p.area && <p className="lv-sub">Forecasts are for your area ({p.area}), about a mile (2 km) across.</p>}
         </div>
         <div className="lv-chips">
           {p.tiles.filter((t) => t.key === "storm").map((t) => (
@@ -58,10 +59,7 @@ export function HomeLive(p: HomeLiveProps) {
                 {t.tone !== "plain" && <span className={`lv-chip ${t.tone}`}>{t.tone === "quiet" ? "calm" : t.tone === "watch" ? "worth a look" : "act on it"}</span>}
               </div>
               {t.big && (
-                <div className="lv-big">
-                  {t.big}
-                  {t.unit && <span> {t.unit}</span>}
-                </div>
+                <SplitBig className="lv-big" big={t.big} unit={t.unit} />
               )}
               {t.side && <p className="lv-side">{t.side}</p>}
               <p>{t.text}</p>

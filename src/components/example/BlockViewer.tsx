@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type * as THREEtypes from "three";
 import { FLOOD_YARDSTICKS, HEAT_YARDSTICKS, WIND_YARDSTICKS, type LayerId } from "@/lib/example/sample-a";
 import "@/styles/example.css";
+import { rate, u } from "@/lib/units";
 
 // The soft 3D map on /example: Sample A's block, locked overhead with north up,
 // in the four layers of the report. A port of the 3D block viewer that ships in
@@ -367,7 +368,7 @@ export function BlockViewer() {
           let f = hit.faceIndex ?? 0, bi = 0;
           while (bi < tri.length - 1 && f >= tri[bi]) f -= tri[bi++];
           const b = S.buildings[bi];
-          setRead({ head: "A building", value: `About ${Math.round(b.ht * 3.281)} ft tall`, note: b.est ? "No height on record; drawn at 6 m." : `${Math.round(b.ht)} m, from OpenStreetMap.` });
+          setRead({ head: "A building", value: `About ${Math.round(b.ht * 3.281)} ft tall`, note: b.est ? "No height on record; drawn at 20 ft (6 m)." : `From OpenStreetMap (${Math.round(b.ht)} m).` });
           return;
         }
         const j = Math.round(hit.point.x + HX), i = Math.round(hit.point.z + HY);
@@ -394,10 +395,10 @@ export function BlockViewer() {
             : { head: "Wind at head height · Sandy", value: `${WIND_YARDSTICKS[c].cls} of the open wind`, note: WIND_YARDSTICKS[c].what[0].toUpperCase() + WIND_YARDSTICKS[c].what.slice(1) + "." });
         } else {
           const G = groundRef.current;
-          if (!G) setRead({ head: "Ground", value: `${Math.round(dem[q] * 3.281)} ft above sea level`, note: "From the USGS 1 m bare-earth map." });
+          if (!G) setRead({ head: "Ground", value: `${Math.round(dem[q] * 3.281)} ft above sea level`, note: "From the USGS 3 ft (1 m) bare-earth map." });
           else {
             const y = GROUND_KEY[groundCls(G.block)];
-            setRead({ head: "Ground movement · 2016 to 2025", value: y.cls, note: `${y.what[0].toUpperCase() + y.what.slice(1)}: under ${G.block.floor.toFixed(1)} mm (about 1/100 in) a year here. One reading covers the block. This spot is ${Math.round(dem[q] * 3.281)} ft above sea level.` });
+            setRead({ head: "Ground movement · 2016 to 2025", value: y.cls, note: `${y.what[0].toUpperCase() + y.what.slice(1)}: under ${rate(G.block.floor)} here. One reading covers the block. This spot is ${Math.round(dem[q] * 3.281)} ft above sea level.` });
           }
         }
       };
@@ -584,8 +585,8 @@ export function BlockViewer() {
         : layer === "air"
           ? "Wind at head height in the storm of 30 October 2012 (Sandy), blowing from the north-north-east. Open wind above the city: 36 mph average, gusts to 67 mph."
           : ground
-            ? `A satellite radar has measured this ground ${ground.series.t.length} times since ${Math.floor(ground.series.t[0])}. Against the ground around it, the block has not moved by more than the radar can detect here: ${ground.block.floor.toFixed(1)} mm (about 1/100 in) a year.`
-            : "The radar reads the whole block as one number: no movement beyond the ±0.3 mm a year it can detect.";
+            ? `A satellite radar has measured this ground ${ground.series.t.length} times since ${Math.floor(ground.series.t[0])}. Against the ground around it, the block has not moved by more than the radar can detect here: ${rate(ground.block.floor)}.`
+            : u("The radar reads the whole block as one number: no movement beyond the ±0.3 mm a year it can detect.");
 
   return (
     <div className="bv" ref={hostRef}>

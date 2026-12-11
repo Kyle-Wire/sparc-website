@@ -115,7 +115,7 @@ export default function PrivacyPage() {
           <h2 id="address-check" style={h2}>The free address check</h2>
           <p>
             The address check on <a href="/check">/check</a> finds your block from the address, as the search box does,
-            and then works only with the block, rounded to about 110 m by 85 m. It keeps nothing unless you ask for the
+            and then works only with the block, rounded to about 360 by 280 ft (110 by 85 m). It keeps nothing unless you ask for the
             result by email. Then we store your email, the rounded block, the check&apos;s answer, and whether you ticked
             the box asking for one more note when reports open to you or we can cover the place, with the words you
             agreed to. Never the street address. Only the server can read it. The link in that email deletes all of it at
@@ -124,7 +124,7 @@ export default function PrivacyPage() {
           <p>
             We cover homes only for now, so the check also asks OpenStreetMap&apos;s query service (Overpass) what is mapped
             around the block: buildings and the grounds they sit in, such as a campus or a hospital. Overpass receives a box
-            about 260 m across around the rounded block, never the address. To pick the building at your address, your
+            about 850 ft (260 m) across around the rounded block, never the address. To pick the building at your address, your
             browser sends our server the point it found, which is used once in memory and not kept or passed on. If the
             check says the place is not a home, you can write to us about it. That note keeps what you type, your email
             and the rounded block, only to answer you; ask and we delete it. When you order a report, what OpenStreetMap
@@ -237,7 +237,7 @@ export default function PrivacyPage() {
             {onSale && <li>Stripe: saves your card for a report on its checkout page, charges it once when the report is finished, works out sales tax from your billing address, and sends the receipt. It receives your email, billing address and card details there.</li>}
             <li>US Census Bureau: receives an address you search for, from our server.</li>
             <li>komoot (Photon, OpenStreetMap search): receives an address you search for, from our server, only when the Census Bureau does not find it.</li>
-            <li>OpenStreetMap&apos;s Overpass query service: receives a box about 260 m across around the rounded block, from our server, during the address check and when you order. Never the address.</li>
+            <li>OpenStreetMap&apos;s Overpass query service: receives a box about 850 ft (260 m) across around the rounded block, from our server, during the address check and when you order. Never the address.</li>
             <li>FEMA, US Geological Survey, NOAA, the USDA soil survey (NRCS) and the national land cover server (MRLC): the sources of the records and map layers, as described above. A spot you click is sent to them, rounded to about a meter, and not stored.</li>
           </ul>
 

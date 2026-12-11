@@ -329,7 +329,7 @@ function GroundCard({ res }: { res: Lookup<Ground> }) {
       term="ground-height"
     >
       <p>
-        The block&apos;s ground is typically {Math.round(g.blockFt)} ft; across the square kilometer around it the
+        The block&apos;s ground is typically {Math.round(g.blockFt)} ft; across the square kilometer (0.4 sq mi) around it the
         typical figure is {Math.round(g.neighbourhoodFt)} ft. About {lower}% of that area lies lower than the
         block and about {100 - lower}% lies higher.
       </p>
@@ -349,7 +349,7 @@ function CoverCards({ res }: { res: Lookup<LandCover> }) {
   const { canopy, paving } = res.data;
   const aside = (
     <p className="record-aside">
-      An average of the survey&apos;s cells over the block and over the square kilometer around it. Open water
+      An average of the survey&apos;s cells over the block and over the square kilometer (0.4 sq mi) around it. Open water
       counts as neither trees nor paving. The map layer above shows the pattern.
     </p>
   );
@@ -814,7 +814,7 @@ export default async function PlacePage({ params }: Props) {
                   <tr>
                     <td>Flood zones</td>
                     <td>FEMA, National Flood Hazard Layer</td>
-                    <td>The block: a box about 180 m across around the middle of this place</td>
+                    <td>The block: a box about 590 ft (180 m) across around the middle of this place</td>
                   </tr>
                   <tr>
                     <td>Flood insurance claims</td>
@@ -849,12 +849,12 @@ export default async function PlacePage({ params }: Props) {
                   <tr>
                     <td>Tree canopy, paving</td>
                     <td>National Land Cover Database 2021 (MRLC)</td>
-                    <td>The block, and the square kilometer around it; also a map layer</td>
+                    <td>The block, and the square kilometer (0.4 sq mi) around it; also a map layer</td>
                   </tr>
                   <tr>
                     <td>Ground height</td>
                     <td>USGS, 3D Elevation Program</td>
-                    <td>The block, and the square kilometer around it</td>
+                    <td>The block, and the square kilometer (0.4 sq mi) around it</td>
                   </tr>
                   <tr>
                     <td>Census areas, base map</td>

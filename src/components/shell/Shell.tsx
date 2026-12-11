@@ -7,6 +7,7 @@ import { NavUserStatus } from "./NavUserStatus";
 import { MobileNav } from "./MobileNav";
 import { NavModels } from "./NavModels";
 import { MODEL_PAGES } from "@/lib/model-pages";
+import { UnitsToggle } from "@/components/system/Units";
 
 export type NavKey = "home" | "how" | "places" | "models" | "storm" | "example" | "whatif" | "pricing" | "about" | "contact" | "account";
 
@@ -89,6 +90,7 @@ export function Nav({ active, lang = "en", alt }: { active?: NavKey; lang?: "en"
           ))}
         </nav>
         <div className="nav-cta nav-cta-desk">
+          <UnitsToggle lang={lang} />
           <LanguageLink lang={lang} alt={alt} />
           <NavUserStatus />
         </div>
@@ -172,6 +174,10 @@ export function Footer({ lang = "en" }: { lang?: "en" | "es" }) {
             ) : (
               <Link href={"/es" as Route} lang="es" hrefLang="es" className="lang-link foot-lang">En español</Link>
             )}
+            <div className="foot-units">
+              <span>{lang === "es" ? "Unidades" : "Units"}</span>
+              <UnitsToggle lang={lang} />
+            </div>
           </div>
           {FOOT_COLS.map((c) => (
             <nav key={c.head} aria-label={c.head}>

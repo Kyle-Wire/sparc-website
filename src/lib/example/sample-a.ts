@@ -37,7 +37,7 @@ export const SAMPLE_A = {
   name: "Sample A",
   place: "A rowhouse block on South Street, Philadelphia",
   pdf: "/samples/sample-report-a.pdf",
-  block: "A 600 m by 524 m rectangle of the model (about 2,000 by 1,700 ft), 1 m detail",
+  block: "About 2,000 by 1,700 ft (600 by 524 m) of the model, 3 ft (1 m) detail",
 };
 
 export const LAYERS: Layer[] = [
@@ -48,18 +48,18 @@ export const LAYERS: Layer[] = [
     hazard: "Wind",
     headline: "Storm gusts reach about 67 mph.",
     lead:
-      "We took the strongest storms on record near the block, tropical storms, ordinary storms and thunderstorms since 1950, and ran the wind through the streets around the house at 2 m detail.",
+      "We took the strongest storms on record near the block, tropical storms, ordinary storms and thunderstorms since 1950, and ran the wind through the streets around the house at 7 ft (2 m) detail.",
     figures: [
       {
         big: "67 mph",
         small: "30 m/s",
-        what: "gust at the house, 10 m up, in the strongest tropical storm on record here (Sandy, October 2012)",
+        what: "gust at the house, 33 ft (10 m) up, in the strongest tropical storm on record here (Sandy, October 2012)",
         yardstick: "most likely 53 to 82 mph",
         record: "W2",
       },
       {
         big: "53 mph",
-        what: "strongest street gust at head height within 25 m of the house (April 2020 thunderstorm)",
+        what: "strongest street gust at head height within 80 ft (25 m) of the house (April 2020 thunderstorm)",
         yardstick: "between 26 and 60 mph once the model's own street error is carried over",
         record: "W5",
       },
@@ -97,7 +97,7 @@ export const LAYERS: Layer[] = [
       },
       {
         big: "15 %",
-        what: "tree canopy within 100 m of the house",
+        what: "tree canopy within 330 ft (100 m) of the house",
         yardstick: "against 19 % for the neighborhood and 24 % for the city",
         record: "H4",
       },
@@ -143,7 +143,7 @@ export const LAYERS: Layer[] = [
     hazard: "Settling",
     headline: "The ground here is holding still.",
     lead:
-      "Ten years of satellite radar, 2016 to 2025, compared against the ground 500 m to 2 km away, plus the state's map of sinkholes and karst.",
+      "Ten years of satellite radar, 2016 to 2025, compared against the ground from 1,600 ft (500 m) to 1.2 mi (2 km) away, plus the state's map of sinkholes and karst.",
     figures: [
       {
         big: "±0.01 in",
@@ -161,7 +161,7 @@ export const LAYERS: Layer[] = [
       },
       {
         big: "0",
-        what: "recorded karst features within 2 km; not in a karst-prone area",
+        what: "recorded karst features within 1.2 mi (2 km); not in a karst-prone area",
         yardstick: "Pennsylvania DCNR's inventory, which calls itself incomplete",
         record: "G6",
       },

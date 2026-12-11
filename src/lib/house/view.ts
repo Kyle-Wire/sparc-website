@@ -36,7 +36,8 @@ export function updateLines(deliveredAt: string | null): string[] {
 
 const FT = 3.28084;
 const roundFt = (m: number) => Math.round((m * FT) / 5) * 5;
-const size = (v: HouseView) => `${Math.round(v.widthM)} × ${Math.round(v.heightM)} m (${roundFt(v.widthM)} × ${roundFt(v.heightM)} ft)`;
+// US units first (9 Dec 2026); the metric the runner drew it at beside them.
+const size = (v: HouseView) => `${roundFt(v.widthM)} × ${roundFt(v.heightM)} ft (${Math.round(v.widthM)} × ${Math.round(v.heightM)} m)`;
 
 /**
  * One line on what the maps cover (CHI D85). The models run on the whole
@@ -44,7 +45,7 @@ const size = (v: HouseView) => `${Math.round(v.widthM)} × ${Math.round(v.height
  */
 export function viewLine(v: HouseView | undefined): string | null {
   if (!v) return null;
-  if (v.rule === "parcel") return `Your maps cover your lot and 20 m (65 ft) around it, ${size(v)}. The models ran on a wider area so water and wind arrive as they would.`;
+  if (v.rule === "parcel") return `Your maps cover your lot and 65 ft (20 m) around it, ${size(v)}. The models ran on a wider area so water and wind arrive as they would.`;
   if (v.rule === "sample") return `A paid report's maps cover the house, the houses beside it and the street, ${size(v)}. This sample shows the same size of area with no house marked.`;
   return `Your maps cover your house, the houses beside it and the street, ${size(v)}. The models ran on a wider area so water and wind arrive as they would.`;
 }

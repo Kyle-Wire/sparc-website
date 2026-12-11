@@ -99,7 +99,7 @@ export const SIMULATE = {
   items: [
     {
       n: "inundación · simulada",
-      t: "Lluvia sobre un modelo del terreno de 1 m",
+      t: "Lluvia sobre un modelo del terreno de 3 pies (1 m)",
       b: "La lluvia cae sobre el terreno de lidar, los edificios y los bordillos. El agua baja, se estanca y entra a las tuberías, minuto a minuto, en tormentas de diseño y en una tormenta pasada.",
     },
     {

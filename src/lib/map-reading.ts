@@ -109,7 +109,7 @@ export function readPixel(layer: LayerKey, rgba: readonly [number, number, numbe
     case "paving": {
       const map = layer === "canopy" ? CANOPY_MAP : PAVING_MAP;
       const what = layer === "canopy" ? "tree canopy" : "paved or built";
-      if (a < 20) return { text: `No ${layer === "canopy" ? "tree canopy" : "paving"} mapped in this 30 m square`, index: 0 };
+      if (a < 20) return { text: `No ${layer === "canopy" ? "tree canopy" : "paving"} mapped in this 100 ft (30 m) square`, index: 0 };
       // Neighbouring percentages can share a colour, so the reading is "about".
       let best = 1;
       let d = Infinity;
@@ -122,7 +122,7 @@ export function readPixel(layer: LayerKey, rgba: readonly [number, number, numbe
         }
       }
       if (d > 24) return null;
-      return { text: `About ${best}% ${what} in this 30 m square`, index: best };
+      return { text: `About ${best}% ${what} in this 100 ft (30 m) square`, index: best };
     }
     case "landslide": {
       if (a < 20) return { text: "Not rated here" };

@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { Route } from "next";
+import { UnitsToggle } from "@/components/system/Units";
 
 type Item = { href: Route; label: string };
 
@@ -63,6 +64,7 @@ export function MobileNav({
       >
         <div className="drawer-head">
           <span className="kicker">Menu</span>
+          <UnitsToggle lang={langLink?.lang === "en" ? "es" : "en"} />
           {langLink && (
             <Link href={langLink.href} lang={langLink.lang} hrefLang={langLink.lang} className="lang-link drawer-lang" onClick={close}>
               {langLink.label}

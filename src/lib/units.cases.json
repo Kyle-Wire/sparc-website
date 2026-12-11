@@ -1,0 +1,191 @@
+{
+ "about": "Shared unit cases: sparc-website src/lib/units.ts and climate-home-inspection tools/report/units.py must both give `want`. Change both repos together.",
+ "cases": [
+  {
+   "text": "8 to 9 cm pools at the rear in every storm, under the rule's 10 cm.",
+   "system": "us",
+   "lang": "en",
+   "want": "3.1 to 3.5 in pools at the rear in every storm, under the rule's 3.9 in."
+  },
+  {
+   "text": "The nearest water at least 15 cm deep is 17 to 21 m from the house.",
+   "system": "us",
+   "lang": "en",
+   "want": "The nearest water at least 5.9 in deep is 56 to 69 ft from the house."
+  },
+  {
+   "text": "what the satellite can detect here (±0.3 mm a year).",
+   "system": "us",
+   "lang": "en",
+   "want": "what the satellite can detect here (±0.12 in a decade)."
+  },
+  {
+   "text": "-0.4 to 0.4 mm/yr, engine-stated uncertainty",
+   "system": "us",
+   "lang": "en",
+   "want": "-0.16 to 0.16 in a decade, engine-stated uncertainty"
+  },
+  {
+   "text": "is about 67 mph (30 m/s), most likely 53 to 82 mph. On open ground at 2 m, about 52 mph.",
+   "system": "us",
+   "lang": "en",
+   "want": "is about 67 mph (30 m/s), most likely 53 to 82 mph. On open ground at 6.6 ft, about 52 mph."
+  },
+  {
+   "text": "The afternoon gap is small, about 0.7 °C above the city's median.",
+   "system": "us",
+   "lang": "en",
+   "want": "The afternoon gap is small, about 1.3 °F above the city's median."
+  },
+  {
+   "text": "42.5 °C in the sun and 34.8 °C in building shade, about 8 °C apart.",
+   "system": "us",
+   "lang": "en",
+   "want": "109 °F in the sun and 95 °F in building shade, about 14 °F apart."
+  },
+  {
+   "text": "the block's surface runs +0.5 °C against the median",
+   "system": "us",
+   "lang": "en",
+   "want": "the block's surface runs +0.9 °F against the median"
+  },
+  {
+   "text": "103 to 114 °F PET (39.2 to 45.6 °C PET), middle half of days",
+   "system": "us",
+   "lang": "en",
+   "want": "103 to 114 °F PET (39.2 to 45.6 °C PET), middle half of days"
+  },
+  {
+   "text": "-0.9 to 1.8 °F (-0.5 to 1 °C), across scenes",
+   "system": "us",
+   "lang": "en",
+   "want": "-0.9 to 1.8 °F (-0.5 to 1 °C), across scenes"
+  },
+  {
+   "text": "passed within 100 km of this place; Sandy (2012), 30.7 km away",
+   "system": "us",
+   "lang": "en",
+   "want": "passed within 62 mi of this place; Sandy (2012), 19.1 mi away"
+  },
+  {
+   "text": "the 3-second gust 10 m above the ground at the house",
+   "system": "us",
+   "lang": "en",
+   "want": "the 3-second gust 33 ft above the ground at the house"
+  },
+  {
+   "text": "Your maps cover your lot and 20 m (65 ft) around it",
+   "system": "us",
+   "lang": "en",
+   "want": "Your maps cover your lot and 65 ft (20 m) around it"
+  },
+  {
+   "text": "to the nearest water 6 in (15 cm) deep",
+   "system": "us",
+   "lang": "en",
+   "want": "to the nearest water 6 in (15 cm) deep"
+  },
+  {
+   "text": "Rain on a 1 m model of the ground, 30 m squares",
+   "system": "us",
+   "lang": "en",
+   "want": "Rain on a 3 ft model of the ground, 98 ft squares"
+  },
+  {
+   "text": "depth median miss 0.46 m and bias -0.44 m (need 0.30 m, 0.20 m)",
+   "system": "us",
+   "lang": "en",
+   "want": "depth median miss 18 in and bias -17 in (need 12 in, 7.9 in)"
+  },
+  {
+   "text": "median miss 1,228 m; lowered both rivers 0.8-1.0 m",
+   "system": "us",
+   "lang": "en",
+   "want": "median miss 4,030 ft; lowered both rivers 2.6-3.3 ft"
+  },
+  {
+   "text": "a 1 in 100 chance; Sandy 2012 in the city; 3.5 in deep",
+   "system": "us",
+   "lang": "en",
+   "want": "a 1 in 100 chance; Sandy 2012 in the city; 3.5 in deep"
+  },
+  {
+   "text": "band −4 to +4 mm",
+   "system": "us",
+   "lang": "en",
+   "want": "band −0.16 to +0.16 in"
+  },
+  {
+   "text": "-4.3 mm/yr vertical (95 %: -7.5 to -1.1)",
+   "system": "us",
+   "lang": "en",
+   "want": "-1.7 in a decade vertical (95 %: -7.5 to -1.1)"
+  },
+  {
+   "text": "suction 9 psf; storms in 2012 and 2020; 28 of 28",
+   "system": "us",
+   "lang": "en",
+   "want": "suction 9 psf; storms in 2012 and 2020; 28 of 28"
+  },
+  {
+   "text": "No number here at all.",
+   "system": "us",
+   "lang": "en",
+   "want": "No number here at all."
+  },
+  {
+   "text": "entre 8 y 9 cm; 0.3 mm al año; a 30.7 km",
+   "system": "us",
+   "lang": "es",
+   "want": "entre 3.1 y 3.5 pulg; 0.12 pulg por década; a 19.1 mi"
+  },
+  {
+   "text": "Shade feels 20 °F cooler; 109 °F in the sun",
+   "system": "metric",
+   "lang": "en",
+   "want": "Shade feels 11 °C cooler; 43 °C in the sun"
+  },
+  {
+   "text": "6 in (15 cm) deep; 56 ft away; 67 mph (30 m/s); 3.5 in",
+   "system": "metric",
+   "lang": "en",
+   "want": "15 cm (6 in) deep; 17 m away; 30 m/s (67 mph); 8.9 cm"
+  },
+  {
+   "text": "103 to 114 °F PET (39.2 to 45.6 °C PET); within 330 ft; 2 mi",
+   "system": "metric",
+   "lang": "en",
+   "want": "39.2 to 45.6 °C PET (103 to 114 °F PET); within 100 m; 3.2 km"
+  },
+  {
+   "text": "9 cm at the rear; 42.5 °C",
+   "system": "metric",
+   "lang": "en",
+   "want": "9 cm at the rear; 42.5 °C"
+  },
+  {
+   "text": "suction 9 psf; 1 in 100 chance",
+   "system": "metric",
+   "lang": "en",
+   "want": "suction 0.43 kPa; 1 in 100 chance"
+  },
+  {
+   "text": "RMSE 0.61 to 0.85 m; 1.51 K morning; a box about 180 meters across; 120 × 120 m; about 110 by 85 m",
+   "system": "us",
+   "lang": "en",
+   "want": "RMSE 2 to 2.8 ft; 2.72 °F morning; a box about 590 ft across; 390 × 390 ft; about 360 by 280 ft"
+  },
+  {
+   "text": "395 × 395 ft (120 × 120 m); about 360 by 280 ft (110 by 85 m); bias 0.32 K; 3 in pools by the wall",
+   "system": "metric",
+   "lang": "en",
+   "want": "120 × 120 m (395 × 395 ft); about 110 by 85 m (360 by 280 ft); bias 0.32 K; 7.6 cm pools by the wall"
+  },
+  {
+   "text": "La sombra se siente 20 °F más fresca; 6 pulg (15 cm)",
+   "system": "metric",
+   "lang": "es",
+   "want": "La sombra se siente 11 °C más fresca; 15 cm (6 pulg)"
+  }
+ ]
+}

@@ -16,7 +16,8 @@
  * The detail, misses and history included, is in the PDF, one link away.
  */
 import type { EngineId } from "./engines";
-import DATA from "./copy/test-ledger.json";
+import RAW from "./copy/test-ledger.json";
+import { u } from "./units";
 
 export type Verdict = "pass" | "fail" | "partial" | "open";
 
@@ -44,6 +45,19 @@ export interface LedgerTest {
   note: string;
   history: { date: string; verdict: Verdict; result: string; note?: string }[];
 }
+
+/** The ledger's words in US units (9 Dec 2026): the records are metric ("median miss 0.46 m"); the site reads
+ *  "18 in". Only the wording changes; ids, dates and verdicts are as published. */
+/** "-4.3 mm/yr vertical (95 %: -7.5 to -1.1)": the bare range is in the same unit, so it is converted with it. */
+const unitless = (s: string) => s.replace(/(\d(?:\.\d+)?) (mm\/yr|m|cm)\b([^()]*)\((95 %: [−\-\d.]+ to [−\-\d.]+)\)/, "$1 $2$3($4 $2)");
+const WORDS = new Set(["result", "gate", "note", "test", "tested_against", "words"]);
+function inUS<T>(x: T, key = ""): T {
+  if (typeof x === "string") return (WORDS.has(key) ? u(unitless(x)) : x) as T;
+  if (Array.isArray(x)) return x.map((v) => inUS(v, key)) as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, inUS(v, k)])) as T;
+  return x;
+}
+const DATA = inUS(RAW);
 
 export const LEDGER = DATA as unknown as {
   as_of: string;

@@ -220,7 +220,7 @@ const LAYERS: { id: LayerId; name: string; note: string; group: "Flood" | "Groun
   {
     id: "landslide",
     name: "Landslide susceptibility",
-    note: "USGS, 2024: how prone the slopes are, from yellow (lower) to red (higher), at 90 m. About the area, not the lot.",
+    note: "USGS, 2024: how prone the slopes are, from yellow (lower) to red (higher), in squares about 300 ft (90 m) across. About the area, not the lot.",
     group: "Ground",
   },
   {

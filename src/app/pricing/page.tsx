@@ -7,7 +7,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero, Section } from "@/components/marketing/page-shell";
 import { EMAIL_PRIMARY } from "@/lib/brand";
 import { LotBands } from "@/components/commerce/LotBands";
-import { PORTFOLIO, REPORT, RUSH, formatPrice, lotSizesEnabled, portfolioEnabled, rushEnabled, salesMode } from "@/lib/payments";
+import { PORTFOLIO, REPORT, RUSH, formatPrice, lotSizesEnabled, portfolioEnabled, priceShown, rushEnabled, salesMode } from "@/lib/payments";
 
 export const metadata: Metadata = withPage("/pricing", {
   title: "Pricing",
@@ -132,7 +132,7 @@ const FIELD_KIT_LINES = [
 // The three plans (Kyle, 2 Dec 2026: "just be Field Kit, Field Station, Acorn Coming Soon"): the SPARC Labs Field
 // Kit report; Field Station (Kyle, 9 Dec 2026: $10 a month, or $96 a year, first 3 months free with a report;
 // figures from src/lib/copy/legal/context.ts); and Acorn, marked coming soon. No sensor price: nothing is built yet.
-function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number }; lotsOpen?: boolean }) {
+function Plans({ price, deliveryDays, rush, lotsOpen, open = Boolean(price) }: { price?: string; deliveryDays?: number; rush?: { price: string; days: number }; lotsOpen?: boolean; open?: boolean }) {
   return (
     <div className="plans">
       <div className="plan plan-main">
@@ -165,7 +165,7 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
           </p>
         ) : null}
         <div className="plan-go row" style={{ gap: 8, flexWrap: "wrap" }}>
-          <Link href={price ? "/report/buy" : "/start"} className="btn btn-accent">Get a report <span className="arrow">→</span></Link>
+          <Link href={open ? "/report/buy" : "/start"} className="btn btn-accent">Get a report <span className="arrow">→</span></Link>
           <Link href="/report/sample" className="btn">See a sample</Link>
           <Link href="/check" className="btn btn-ghost">Check your address, free</Link>
         </div>
@@ -190,19 +190,18 @@ function Plans({ price, deliveryDays, rush, lotsOpen }: { price?: string; delive
           <Link href="/field-station" className="btn">How Field Station works</Link>
         </div>
       </div>
-      <div className="plan plan-soon">
-        <div className="kicker">coming soon</div>
-        <h3>Acorn</h3>
-        <ul>
-          <li>A small sensor for your own yard</li>
-          <li>Rain, wind and heat measured at your house</li>
-          <li>Works with the Field Kit and Field Station</li>
-        </ul>
-        <div className="plan-go">
-          <Link href="/acorn" className="btn btn-ghost">Meet Acorn</Link>
-        </div>
-      </div>
     </div>
+  );
+}
+
+// Acorn moved off the plan row (outside review, 10 Dec 2026: keep future products secondary until they are
+// ready). It keeps one line under the plans and its footer link.
+function AcornLine() {
+  return (
+    <p style={{ marginTop: 16, fontSize: 14, lineHeight: 1.7, color: "var(--muted)", maxWidth: 760 }}>
+      Coming later: <Link href="/acorn">Acorn</Link>, a small sensor for your own yard that works with the Field Kit and
+      Field Station.
+    </p>
   );
 }
 
@@ -230,6 +229,7 @@ function OnSale() {
           rush={rushEnabled() ? { price: formatPrice(RUSH.priceCents), days: RUSH.workingDays } : undefined}
           lotsOpen={lotSizesEnabled()}
         />
+        <AcornLine />
         <p style={{ marginTop: 20, fontSize: 14, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760 }}>
           The public record for any US address stays free, with no account: FEMA flood zones, claims nearby, storm
           tracks, sinkholes and more. <Link href="/map">Look up a home</Link>.
@@ -262,6 +262,7 @@ function OnSale() {
 }
 
 function NotOnSale() {
+  const shown = priceShown();
   return (
     <>
       <Nav active="pricing" />
@@ -269,19 +270,28 @@ function NotOnSale() {
       <PageHero
         kicker="pricing · by invitation"
         title="The public record is free. The SPARC Labs Field Kit is paid."
-        lead="Looking up what is on record costs nothing and needs no account. Our own models, run for one house, are the paid part. Reports are by invitation while we open, and the price is given to you in writing."
+        lead={
+          shown
+            ? `Looking up what is on record costs nothing and needs no account. Our own models, run for one house, are the paid part: ${formatPrice(REPORT.priceCents)} for a home, the same for everyone. Reports are by invitation while we open.`
+            : "Looking up what is on record costs nothing and needs no account. Our own models, run for one house, are the paid part. Reports are by invitation while we open, and the price is given to you in writing."
+        }
         accent="var(--amber)"
       />
 
       <Section kicker="plans" title="One report for the house. Field Station to keep watching it.">
-        <Plans />
+        {shown ? (
+          <Plans price={formatPrice(REPORT.priceCents)} deliveryDays={REPORT.deliveryDays} lotsOpen={false} open={false} />
+        ) : (
+          <Plans />
+        )}
+        <AcornLine />
       </Section>
 
       <Section sunken kicker="by invitation" title="Ask for an invitation.">
         <p style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink-2)", maxWidth: 760, margin: "0 0 20px" }}>
           We are opening to a few buyers a week, so every report gets our full attention. Tell us the address and
           your inspection deadline. We check that our models cover the place before anything is agreed, and the
-          price and delivery date are given to you in writing. You pay only when the report is ready.
+          {shown ? "delivery date is" : "price and delivery date are"} given to you in writing. You pay only when the report is ready.
         </p>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
           <Link href="/start" className="btn btn-accent">

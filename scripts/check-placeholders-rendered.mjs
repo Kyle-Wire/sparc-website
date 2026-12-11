@@ -107,10 +107,10 @@ for (const file of pages) {
         context: text.slice(0, 160),
       });
     }
-    if (!/\bPLACEHOLDER\b/.test(text)) {
+    if (!/\bLAYOUT ONLY\b/.test(text)) {
       failures.push({
         page: relative(ROOT, file).split(sep).join("/"),
-        tokens: ["(no PLACEHOLDER flag in the rendered header)"],
+        tokens: ["(no LAYOUT ONLY flag in the rendered header)"],
         context: text.slice(0, 160),
       });
     }

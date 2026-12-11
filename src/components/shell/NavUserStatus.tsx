@@ -88,7 +88,7 @@ export function NavUserStatus() {
   if (!email) {
     return (
       <Link href="/start" className="btn btn-accent btn-sm nav-get">
-        Get a report <span className="arrow">→</span>
+        Get a Field Kit <span className="arrow">→</span>
       </Link>
     );
   }

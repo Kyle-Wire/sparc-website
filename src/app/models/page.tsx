@@ -33,10 +33,28 @@ export const metadata: Metadata = withPage("/models", {
 // described in their finished form (Kyle, 23 Nov 2026: no temporary
 // "validation ongoing" wording).
 
+// Where each model sits in what we sell (outside review, 10 Dec 2026: say on every card whether it is in the
+// $149 Field Kit). Scope only, never a test result: those stay on /how-we-test.
+const SCOPE: Record<string, { word: string; tone: "kit" | "soon" | "research" | "check" }> = {
+  flood: { word: "In every Field Kit", tone: "kit" },
+  heat: { word: "In every Field Kit", tone: "kit" },
+  ground: { word: "In every Field Kit", tone: "kit" },
+  wind: { word: "In every Field Kit", tone: "kit" },
+  wildfire: { word: "Coming to the Field Kit", tone: "soon" },
+  hurricane: { word: "Research · not in reports", tone: "research" },
+  bristlecone: { word: "Checks the others", tone: "check" },
+};
+
 /** A grove card's title, line and link. */
 function groveText(m: (typeof MODEL_PAGES)[number]) {
+  const scope = SCOPE[m.slug];
   return (
     <>
+      {scope && (
+        <span className="grove-scope" data-tone={scope.tone}>
+          {scope.word}
+        </span>
+      )}
       <h3>
         {m.name}
         <small>{m.slug === "bristlecone" ? "the checker" : m.hazard.toLowerCase()}</small>

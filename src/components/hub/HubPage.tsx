@@ -60,6 +60,38 @@ export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode })
           </div>
         </section>
 
+        {copy.cadence && (
+          <section aria-labelledby="fs-cadence-h">
+            <div className="wrap">
+              <div className="kicker">{copy.cadence.kicker}</div>
+              <h2 id="fs-cadence-h" style={{ margin: "8px 0 10px" }}>{copy.cadence.h2}</h2>
+              <p className="fs-pbody" style={{ maxWidth: 760, margin: "0 0 18px" }}>{copy.cadence.lead}</p>
+              <div className="fs-cadence-grid">
+                <table className="fs-cadence">
+                  <thead>
+                    <tr>{copy.cadence.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {copy.cadence.rows.map((r) => (
+                      <tr key={r.what}>
+                        <th scope="row">{r.what}</th>
+                        <td>{r.how}</td>
+                        <td className="mono">{r.src}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="card fs-quiet">
+                  <div className="kicker">{copy.cadence.quietKicker}</div>
+                  <h3>{copy.cadence.quietH2}</h3>
+                  <ul className="mp-tells">{copy.cadence.quiet.map((x) => <li key={x}>{x}</li>)}</ul>
+                  <p className="fs-quiet-note">{copy.cadence.note}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section>
           <div className="wrap mp-two">
             <div>

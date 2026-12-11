@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
 import { Landing } from "@/components/marketing/Landing";
 import * as EN from "@/lib/copy/marketing";
-import { REPORT, formatPrice, salesMode } from "@/lib/payments";
+import { REPORT, formatPrice, priceShown, salesMode } from "@/lib/payments";
 
 // The landing page. Until 25 Nov 2026 the home page was the map and this page
 // lived at /how-it-works. Kyle, 25 Nov 2026, after showing the site to a
@@ -34,8 +34,11 @@ export const metadata: Metadata = { ...landingMeta, description: EN.HERO.lead, a
 // floating fluid cell in the logo").
 
 export default function LandingPage() {
-  // The price line shows only in open sale, the same switch as /pricing (ORDERS_OPEN).
+  // The price line follows priceShown(): open sale, or SHOW_PRICE while by invitation.
   // This page is static, so the switch is read when the site is built.
-  const offer = salesMode() === "open" ? { price: formatPrice(REPORT.priceCents), days: REPORT.deliveryDays } : undefined;
+  // Outside review (10 Dec 2026): with SHOW_PRICE on, the price also shows while orders are by invitation.
+  const offer = priceShown()
+    ? { price: formatPrice(REPORT.priceCents), days: REPORT.deliveryDays, invite: salesMode() !== "open" }
+    : undefined;
   return <Landing copy={{ ...EN, UI: EN.LANDING_UI }} offer={offer} />;
 }

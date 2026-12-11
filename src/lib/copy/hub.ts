@@ -93,6 +93,18 @@ export type HubCopy = {
   voice: { kicker: string; h2: string; tells: string[]; neverKicker: string; never: string[] };
   price: { kicker: string; h2: string; body: string; reminderTitle: string; reminderFrom: string; reminder: string };
   acorn: { b: string; link: string };
+  /** How often each kind of reading updates, and what comes between storms (outside review, 10 Dec 2026). English first; Spanish to follow. */
+  cadence?: {
+    kicker: string;
+    h2: string;
+    lead: string;
+    head: [string, string, string];
+    rows: { what: string; how: string; src: string }[];
+    quietKicker: string;
+    quietH2: string;
+    quiet: string[];
+    note: string;
+  };
 };
 
 const C = { rain: "var(--flood)", wind: "var(--wind)", fire: "var(--fire)", heat: "var(--heat)", cold: "var(--flood)", ground: "var(--ground)" };
@@ -279,6 +291,33 @@ export const HUB_EN: HubCopy = {
     reminder: "Keep it for $10 a month or $96 a year, or do nothing and it simply stops. Your report stays yours either way.",
   },
   acorn: { b: "Coming next: with an Acorn sensor in your yard, Field Station reads rain, wind, heat and water at your own house.", link: "Meet Acorn" },
+  cadence: {
+    kicker: "how often it updates",
+    h2: "Not everything moves at the same speed.",
+    lead: "Alerts can change in minutes; the ground changes over years. Each reading updates on its publisher's clock, and Field Station says which clock beside it.",
+    head: ["What", "How often", "From"],
+    rows: [
+      { what: "Official alerts, watches and evacuation orders", how: "As they are issued. We read them every 10 minutes and show them word for word.", src: "NWS · your county" },
+      { what: "Rain on radar during a storm", how: "Every few minutes while it rains", src: "NOAA radar" },
+      { what: "River and tide gauges", how: "Usually every 15 minutes to an hour, as the gauge reports", src: "USGS · NOAA" },
+      { what: "Forecast wind, heat and cold for your block", how: "Several times a day, as the forecast is updated", src: "NWS forecast grid" },
+      { what: "Fires and satellite heat spots", how: "Several times a day, as satellites pass over", src: "NIFC · NASA FIRMS" },
+      { what: "How dry the plants around you are", how: "Once a day", src: "gridMET" },
+      { what: "The ground under the house", how: "About every 6 days, with each radar pass; a change is shown only once later passes confirm it", src: "ESA Sentinel-1" },
+      { what: "Your report's findings", how: "Fixed. They change only with a correction or one of your 12 months of updates, and say what changed and why", src: "Your Field Kit" },
+    ],
+    quietKicker: "between storms",
+    quietH2: "Most weeks nothing happens. Here is what you still get.",
+    quiet: [
+      "A short note at the start of each season: what usually matters at your house in the months ahead, from your own report",
+      "What changed since your report, one line each time a reading moves, with its source",
+      "Each new satellite reading of the ground, with whether anything changed",
+      "In fire country, how dry the plants around the block are against past years",
+      "One thing worth doing this season, from your report's list of what to check at the house",
+      "A dated record of every alert and change for your house, kept for as long as you subscribe",
+    ],
+    note: "Messages have not started yet. Your free months start the day they do.",
+  },
 };
 
 export const HUB_ES: HubCopy = {

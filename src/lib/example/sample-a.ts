@@ -11,7 +11,7 @@
 // Record ids are kept on each figure so the page can be re-checked against the
 // records whenever the report is rebuilt.
 
-export type LayerId = "air" | "surface" | "street" | "ground" | "cold";
+export type LayerId = "air" | "surface" | "street" | "ground" | "cold" | "fire";
 
 export interface Figure {
   big: string;
@@ -200,6 +200,44 @@ export const LAYERS: Layer[] = [
       },
     ],
     level: "Limited evidence for the sun and snow model; the airport's winters are measured.",
+  },
+  // Wildfire (11 Dec 2026). Records WF1, WF3, WF4 and WF6 read from CHI branch claude/project-thread-012nch
+  // (f7e7e68, CHI PR 239). No fire score anywhere: the section reports what the maps and records show.
+  {
+    id: "fire",
+    n: "06",
+    name: "The fuel",
+    hazard: "Wildfire",
+    headline: "The Forest Service maps no wildland fire reaching here. The wall you share matters most.",
+    lead:
+      "We read the Forest Service's wildfire maps at the house, every mapped fire within 25 miles, the ground's slope, daily fire weather since 1979, and the trees and buildings in three rings around the walls.",
+    figures: [
+      {
+        big: "Not exposed",
+        what: "is how the US Forest Service maps this spot for wildland fire, embers included",
+        yardstick: "a fire that starts in town, in a house or a yard, is not part of that map",
+        record: "WF1",
+      },
+      {
+        big: "8.9 mi",
+        what: "to the nearest mapped fire, Woodland Loop in 2017, about 5 acres",
+        yardstick: "0 mapped fires within 5 miles, 1 within 10 and 4 within 25",
+        record: "WF3",
+      },
+      {
+        big: "49 %",
+        what: "of the open ground from 5 to 30 ft of the house is under tree canopy",
+        yardstick: "0 % within 5 ft and 26 % from 30 to 100 ft; another building touches the house",
+        record: "WF6",
+      },
+      {
+        big: "Feb to Aug",
+        what: "holds 83 % of this place's driest-tenth days since 1979, with May the peak",
+        yardstick: "measured against this place's own record, so it shows when, not how severe against a dry western place",
+        record: "WF4",
+      },
+    ],
+    level: "Limited evidence for the Forest Service's exposure map; the fire record, the weather and the rings are measured.",
   },
 ];
 

@@ -142,7 +142,7 @@ export const AFTER = {
   kicker: "after you move in",
   title: "Then see what a project would change, before you spend on it.",
   lead:
-    "The block record helps you find a house. The house report helps you decide on one. After you buy, the same models can show what a project around the house would change, before you spend on it.",
+    "The block record helps you find a house. The Field Kit helps you decide on one. After you buy, the same models can show what a project around the house would change, before you spend on it.",
   items: [
     {
       n: "in the report",
@@ -169,7 +169,7 @@ export const STEPS = {
   items: [
     { n: "01", t: "Type an address", b: "Any address in the US. We find the block and forget the house number." },
     { n: "02", t: "Read the record", b: "Flood, heat, ground and wind, as the agencies publish them, each with where it came from." },
-    { n: "03", t: "Ask the models, if you want", b: "The house report runs our own models around one property. Read the sample before you decide." },
+    { n: "03", t: "Ask the models, if you want", b: "The Field Kit runs our own models around one property. Read the sample before you decide." },
   ],
 };
 
@@ -218,10 +218,10 @@ export const CLOSER = {
  *  what the record cannot say, and that the report models it
  *  (docs/design/map-first-brief.md s.7 rule 3). */
 export const OPEN_QUESTION: Record<"flood" | "heat" | "ground" | "wind", string> = {
-  flood: "The flood map shows the zone. It can't say where water goes around this house in a hard storm. The house report models that, with its range.",
-  heat: "Land cover shows trees and pavement. It can't say how warm the street air stays here on a summer night. The house report models that, with its range.",
-  ground: "Fault and landslide maps show what's nearby. They can't say whether the ground under this block moves differently from the ground around it. The house report reads that from satellite radar, with its range.",
-  wind: "FEMA counts storms for the whole tract. It can't say how wind moves between these buildings. The house report models that, with its range.",
+  flood: "The flood map shows the zone. It can't say where water goes around this house in a hard storm. The Field Kit models that, with its range.",
+  heat: "Land cover shows trees and pavement. It can't say how warm the street air stays here on a summer night. The Field Kit models that, with its range.",
+  ground: "Fault and landslide maps show what's nearby. They can't say whether the ground under this block moves differently from the ground around it. The Field Kit reads that from satellite radar, with its range.",
+  wind: "FEMA counts storms for the whole tract. It can't say how wind moves between these buildings. The Field Kit models that, with its range.",
 };
 
 /** The record meter at the top of a place page (endowed progress, honestly counted). */
@@ -231,3 +231,63 @@ export const METER = {
   open: (n: number) => `${n} questions only a model can answer`,
   openLink: "What the report adds",
 };
+
+// ---------------------------------------------------------------------------
+// The home page, rethought for clarity (10 Dec 2026; Kyle: "the landing page just feels like it's not broken up
+// well, and it just feels like a lot of info to try and digest ... no fear mongering, but we're also realistic
+// about changes that are coming"). One idea per screen, in this order: the question (hero), what is free right
+// now, one real block shown through four layers, the four steps and what each costs, what you can count on, one
+// action. The longer explanation (a lookup against a simulation, each engine in a line, what happens after you
+// move in) moved to its own page, /how-it-works. Same rules as the top of this file.
+export const HOME = {
+  hero: {
+    lead:
+      "Rain, heat, wind and the ground itself don't stop at the property line. Look up any US block's public record, free. " +
+      "Then, if you want, have our models take a closer look at one home.",
+  },
+  free: {
+    kicker: "free, right now",
+    title: "Every block has a past. Read yours in a minute.",
+    lead: "Eight questions, answered from public records that were never built for someone choosing a home. All of it, on one page, with the source on every line.",
+    cta: "Look up a block",
+    sources: "Every source, with its date",
+  },
+  explore: {
+    kicker: "one real block · four layers",
+    title: "A map gives a block one label. Here is what a block actually does.",
+    lead: "A real block in Philadelphia, run through our models the way a Field Kit is made. Pick a layer.",
+    record: "The public record",
+    ours: "What you are looking at",
+    answer: "The answer for this home",
+    // What the free record holds for each layer, said generally (never a claim about this block).
+    layers: {
+      street: { tab: "Flood", tag: "simulated", record: "A flood map gives a block its zone.", view: "Where water collects in a 100-year, 24-hour rainstorm, at its deepest moment." },
+      surface: { tab: "Heat", tag: "simulated", record: "Land cover maps show the trees and the pavement.", view: "How hot it feels outdoors at 3 pm on the hottest day of July 2025: sun, shade, wind and humidity together." },
+      ground: { tab: "Ground", tag: "measured", record: "Fault and landslide maps show what is nearby.", view: "Ten years of satellite radar, read for this block against the ground around it." },
+      air: { tab: "Wind", tag: "simulated", record: "FEMA counts storms for the whole tract.", view: "Wind at head height between the buildings, in the storm of 30 October 2012 (Sandy)." },
+    },
+    walk: "Walk through this block in 3D",
+    sample: "Read the sample report",
+    note: "Sample A. The address is withheld and no house is marked.",
+  },
+  path: {
+    kicker: "start free · go as deep as you like",
+    title: "Four steps. Stop at any one.",
+    lead: "Each step is useful on its own. Nothing is held back to push you to the next.",
+  },
+  count: {
+    kicker: "what you can count on",
+    title: "Storms and summers are changing. Straight answers help more than scary ones.",
+    lead: "Many blocks were built for milder weather than they get now. That is a reason to know your ground, not a reason to panic. Most of what we find is ordinary, and much of it can be worked with.",
+  },
+  more: "The longer version: how it works",
+};
+
+/** The four steps, used on the home page and as the same closing strip on every main page. */
+export type JourneyKey = "lookup" | "kit" | "station" | "whatif";
+export const JOURNEY: readonly { key: JourneyKey; n: string; name: string; href: string; line: string; cta: string }[] = [
+  { key: "lookup", n: "01", name: "Look up a block", href: "/map", line: "Every public record for any US block on one page: flood zone, claims, storms, ground and tree cover. No account.", cta: "Look up a home" },
+  { key: "kit", n: "02", name: "The Field Kit", href: "/field-kit", line: "Six hazards worked out for one home: flood, heat, ground, wind, wildfire, and cold and snow. Findings first, with ranges and maps.", cta: "See the Field Kit" },
+  { key: "station", n: "03", name: "Field Station", href: "/field-station", line: "Your home's dashboard after the report, hurricanes included: the official word first, what changed, and one thing worth doing.", cta: "See Field Station" },
+  { key: "whatif", n: "04", name: "What If", href: "/what-if", line: "Sketch a rain garden, a tree or a new shed on the lot, and see what the models say would change.", cta: "Try What If" },
+];

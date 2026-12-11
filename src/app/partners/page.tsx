@@ -105,7 +105,7 @@ const WORKFLOW: Card[] = [
 const STEPS = [
   { n: "1", t: "Apply", b: "Tell us who you are and where you work. A person reads every application." },
   { n: "2", t: "Get your link", b: "Once approved you get your link, a QR code, the handout, and a page that tells you when a client who said yes has their report." },
-  { n: "3", t: "Your client looks", b: "The link opens the free address check. If they want the house report, they order it themselves." },
+  { n: "3", t: "Your client looks", b: "The link opens the free address check. If they want the Field Kit, they order it themselves." },
   { n: "4", t: "You hear it's ready", b: "Only if your client ticks the box: their first name and the day the report is ready. Never what it says." },
 ];
 

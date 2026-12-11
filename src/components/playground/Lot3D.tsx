@@ -124,10 +124,11 @@ export function Lot3D(p: Props) {
   const stage = React.useRef<HTMLDivElement>(null);
   const ctx = React.useRef<Ctx | null>(null);
   const [ok, setOk] = React.useState<boolean | null>(null);
-  const [view, setView] = React.useState<"angle" | "overhead" | "plan">("angle");
+  const [view, setView] = React.useState<"angle" | "overhead" | "plan">("overhead");
   const [imgReady, setImgReady] = React.useState(false);
   // real yards sit inside rows of houses three stories tall: the model opens with the buildings cut low so the yards show
-  const [low, setLow] = React.useState(true);
+  // Kyle, 10 Dec 2026: every map opens from above with buildings at full height, like the report's block maps.
+  const [low, setLow] = React.useState(false);
   const props = React.useRef(p);
   React.useEffect(() => {
     props.current = p;
@@ -748,9 +749,9 @@ export function Lot3D(p: Props) {
       {flat && p.flat}
       {ok !== false && (
         <div className="l3-views" role="group" aria-label="View">
-          {(["angle", "overhead", "plan"] as const).map((v) => (
+          {(["overhead", "angle", "plan"] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-              {v === "angle" ? "3D" : v === "overhead" ? "From above" : "Plan"}
+              {v === "angle" ? "Angled" : v === "overhead" ? "From above" : "Plan"}
             </button>
           ))}
           <button type="button" className="l3-layer" aria-pressed={p.layer} onClick={() => p.onLayer(!p.layer)}>

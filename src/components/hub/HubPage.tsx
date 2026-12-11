@@ -1,3 +1,4 @@
+import { Journey } from "@/components/marketing/Journey";
 import type * as React from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -118,6 +119,7 @@ export function HubPage({ copy, top }: { copy: HubCopy; top?: React.ReactNode })
             </p>
           </div>
         </section>
+        {!es && <Journey current="station" />}
       </main>
       <Footer />
     </>

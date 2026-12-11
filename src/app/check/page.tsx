@@ -15,7 +15,7 @@ import "@/components/coverage/coverage.css";
 export const metadata: Metadata = withPage("/check", {
   title: "Can we cover your house? Free address check",
   description:
-    "Type an address and see, in a few seconds, whether we can make a SPARC Labs house report for it, with one line from the public record. Free, no sign-up.",
+    "Type an address and see, in a few seconds, whether we can make a SPARC Labs Field Kit for it, with one line from the public record. Free, no sign-up.",
 });
 
 type Props = { searchParams: Promise<{ place?: string }> };

@@ -48,7 +48,7 @@ const TECHNOLOGY: MenuSection[] = [
   {
     head: "How we work",
     items: [
-      { href: "/", name: "How it works", line: "From an address to the report, in three steps." },
+      { href: "/how-it-works" as Route, name: "How it works", line: "A lookup against a simulation, and the steps from an address to a report." },
       { href: "/how-we-test", name: "Methods and tests", line: "What each model is tested against, failures included." },
       { href: "/data", name: "Data sources", line: "Every public source we read, with its date." },
       { href: "/glossary", name: "Plain glossary", line: "The words in the report, in plain English." },
@@ -59,7 +59,7 @@ const ABOUT: MenuSection[] = [
   {
     items: [
       { href: "/about", name: "About SPARC Labs", line: "Who we are and why we started." },
-      { href: "/about#principles" as Route, name: "Principles", line: "Straight answers, no scare tactics." },
+      { href: "/principles" as Route, name: "Principles", line: "Straight answers, no scare tactics." },
       { href: "/faq", name: "Questions", line: "What the report is, and what it is not." },
       { href: "/partners", name: "For agents and inspectors", line: "Working with us on your clients' homes." },
       { href: "/contact", name: "Contact", line: "A person replies within 2 working days." },
@@ -168,7 +168,7 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
   {
     head: "How it works",
     links: [
-      { href: "/", label: "How it works" },
+      { href: "/how-it-works" as Route, label: "How it works" },
       { href: "/models", label: "The models" },
       { href: "/how-we-test", label: "Methods and tests" },
       { href: "/data", label: "Data sources" },
@@ -190,7 +190,7 @@ const FOOT_COLS: { head: string; links: { href: Route; label: string }[] }[] = [
     head: "Company",
     links: [
       { href: "/about", label: "About" },
-      { href: "/about#principles" as Route, label: "Principles" },
+      { href: "/principles" as Route, label: "Principles" },
       { href: "/acorn", label: "Acorn sensor" },
     ],
   },

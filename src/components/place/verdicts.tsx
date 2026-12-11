@@ -85,7 +85,7 @@ export function Verdicts(props: {
       </ul>
       <p className="verdicts-foot">
         About the area around this block, from public agencies. How a house here fares is what the{" "}
-        <Link href={{ pathname: "/start", query: { place: props.slug } }}>house report</Link> models (
+        <Link href={{ pathname: "/start", query: { place: props.slug } }}>Field Kit</Link> models (
         <Link href="/report/sample">sample</Link>).
       </p>
     </section>

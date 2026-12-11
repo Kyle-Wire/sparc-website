@@ -9,6 +9,7 @@ import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES, modelPage } from "@/lib/model-pages";
 import { hazardForSlug } from "@/lib/test-ledger";
 import { LatestTestLine } from "@/components/marketing/HazardStatus";
+import { Journey } from "@/components/marketing/Journey";
 
 // One page per model (Kyle, 25 Nov 2026). Order: the name and a fun overview
 // graphic, how it works in four steps, what it tells you about a house beside
@@ -149,6 +150,7 @@ export default async function ModelPageRoute({ params }: Props) {
             </div>
           </div>
         </section>
+        <Journey />
       </main>
       <Footer />
     </>

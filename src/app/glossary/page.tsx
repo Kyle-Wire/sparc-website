@@ -3,6 +3,7 @@ import { withPage } from "@/lib/seo";
 import Link from "next/link";
 import { Nav, Footer } from "@/components/shell/Shell";
 import { PageHero } from "@/components/marketing/page-shell";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/glossary", {
   title: "Plain glossary",
@@ -254,6 +255,7 @@ export default function GlossaryPage() {
           </div>
         </div>
       </section>
+        <Journey />
       </main>
       <Footer />
     </>

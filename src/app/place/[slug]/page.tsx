@@ -732,7 +732,7 @@ export default async function PlacePage({ params }: Props) {
           </h2>
           <p className="lead">
             Faults, landslides and the soil around the block, from USGS and the USDA soil survey. How the ground moves
-            against its surroundings, read from satellite radar, is planned for the house report.
+            against its surroundings, read from satellite radar, is part of the Field Kit.
           </p>
           <div className="shelf">
             <ShelfHead name="On record" state="free" />

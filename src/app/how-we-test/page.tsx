@@ -18,6 +18,7 @@ import {
   type TestKind,
   type TestRow,
 } from "@/lib/copy/test-runs";
+import { Journey } from "@/components/marketing/Journey";
 
 // How we test: one dated run of every test suite and benchmark, as it came
 // out. Every figure is in src/lib/copy/test-runs.ts, which names the command
@@ -218,6 +219,8 @@ export default function HowWeTestPage() {
           <strong>A screening tool.</strong> Not an engineering study, and not for engineering decisions.
         </p>
       </Section>
+
+        <Journey />
 
       </main>
 

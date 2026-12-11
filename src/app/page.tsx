@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
-import { Landing } from "@/components/marketing/Landing";
+import { Home } from "@/components/marketing/Home";
 import * as EN from "@/lib/copy/marketing";
 import { REPORT, formatPrice, priceShown, salesMode } from "@/lib/payments";
 
@@ -40,5 +40,7 @@ export default function LandingPage() {
   const offer = priceShown()
     ? { price: formatPrice(REPORT.priceCents), days: REPORT.deliveryDays, invite: salesMode() !== "open" }
     : undefined;
-  return <Landing copy={{ ...EN, UI: EN.LANDING_UI }} offer={offer} />;
+  // Rethought for clarity, 10 Dec 2026: six short screens (components/marketing/Home.tsx). The long explanation
+  // moved to /how-it-works. /es keeps the earlier layout until the Spanish words are written.
+  return <Home offer={offer} />;
 }

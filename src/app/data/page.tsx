@@ -6,6 +6,7 @@ import { PageHero } from "@/components/marketing/page-shell";
 import tracks from "@/data/hurricane-tracks.manifest.json";
 import { tableNote } from "@/lib/place/tables";
 import { OPENFEMA_STATEMENT } from "@/lib/place/openfema";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/data", {
   title: "Data sources",
@@ -196,6 +197,7 @@ export default function DataPage() {
           </div>
         </div>
       </section>
+        <Journey />
       </main>
       <Footer />
     </>

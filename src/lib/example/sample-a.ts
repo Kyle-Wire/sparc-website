@@ -11,7 +11,7 @@
 // Record ids are kept on each figure so the page can be re-checked against the
 // records whenever the report is rebuilt.
 
-export type LayerId = "air" | "surface" | "street" | "ground";
+export type LayerId = "air" | "surface" | "street" | "ground" | "cold";
 
 export interface Figure {
   big: string;
@@ -167,6 +167,39 @@ export const LAYERS: Layer[] = [
       },
     ],
     level: "Moderately supported: measured from space at a scale that fits the statement.",
+  },
+  // Cold and snow (Kyle, 10 Dec 2026: "cold and snow needs to be a model that we show as well"). The winter
+  // section is an extra in the report (CHI D61), with no cover headline rule of its own, so the headline here
+  // restates record X3. Records X1, X3 and X5 read from CHI main 35cf314 on 10 Dec 2026.
+  {
+    id: "cold",
+    n: "05",
+    name: "The cold",
+    hazard: "Cold and snow",
+    headline: "Over half the ground by the house gets no January sun.",
+    lead:
+      "We traced the January sun across every roof, wall and yard on the block, carried the winter's cold wind to each outside wall, and let a storm's snow drift and the plows pile it, using 29 winters of records from Philadelphia International Airport.",
+    figures: [
+      {
+        big: "56 %",
+        what: "of the ground within 40 ft (12 m) of the house gets no direct sun on 15 January",
+        yardstick: "against 31 % across the block; snow and ice melt last where the sun never reaches",
+        record: "X3",
+      },
+      {
+        big: "20 in",
+        what: "plow bank at the curb near the house after 10.7 in of snow in a day",
+        yardstick: "a snowfall like that comes about one winter in five here; about 42 in after the record 22.5 in (19 Dec 2009)",
+        record: "X5",
+      },
+      {
+        big: "56 days",
+        what: "in a typical winter, the air at the airport crossed freezing and back",
+        yardstick: "winters 1996-97 to 2024-25; each crossing lets water in a crack freeze and widen it",
+        record: "X1",
+      },
+    ],
+    level: "Limited evidence for the sun and snow model; the airport's winters are measured.",
   },
 ];
 

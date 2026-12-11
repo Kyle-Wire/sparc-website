@@ -10,6 +10,7 @@ import { LAYERS } from "@/lib/example/sample-a";
 import DATA from "@/lib/copy/samples.json";
 import { REPORT, formatPrice, priceShown, salesMode } from "@/lib/payments";
 import { FIELD_STATION_MONTH, FIELD_STATION_YEAR, FIELD_STATION_FREE_MONTHS } from "@/lib/copy/legal";
+import { Journey } from "@/components/marketing/Journey";
 
 // The SPARC Labs Field Kit, on one page (outside review, 10 Dec 2026; Kyle: "our field kit page could use some
 // work"). Until now the menu's Field Kit opened the worked example (/example) and the offer was pieced together
@@ -29,6 +30,8 @@ const HAZARDS: { id: string; name: string; engine: string; line: string }[] = [
   { id: "heat", name: "Heat", engine: "Ginkgo", line: "How shade, trees, pavement and buildings change the street air and how hot it feels outdoors, in sun and in shade." },
   { id: "ground", name: "Ground movement", engine: "Yew", line: "Whether the ground under the house moves differently from the ground around it, from ten years of satellite radar." },
   { id: "wind", name: "Wind", engine: "Poplar", line: "How the buildings around the house speed up or shelter storm gusts, from decades of station records and a model of the block." },
+  { id: "fire", name: "Wildfire", engine: "Ash", line: "What the land around the house gives a fire to work with: past fires nearby, the slope, how dry the plants run through the year, and what stands close to the walls." },
+  { id: "cold", name: "Cold and snow", engine: "winter", line: "Where ice lingers out of the January sun, which walls take the cold wind, and where snow drifts and plow banks pile up after a storm." },
 ];
 
 const GET: { k: string; b: string; s: string }[] = [
@@ -66,7 +69,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Is wildfire included?",
-    a: "Wildfire is coming to the Field Kit for homes that wildfire can reach. It is added free to your report when it comes, within your 12 months of updates.",
+    a: "Yes. Every Field Kit has a wildfire section, for every address: past fires nearby, the slope, how dry the plants run, and what stands close to the walls.",
   },
   {
     q: "How sure are the findings?",
@@ -91,7 +94,7 @@ export default function FieldKitPage() {
         <PageHero
           kicker={shown ? `the SPARC Labs Field Kit · ${price} for a home` : "the SPARC Labs Field Kit"}
           title="Know how the land around a home behaves, before you buy it."
-          lead="Our own flood, heat, ground movement and wind models, run for the streets around one home. Findings first, each with its range and the evidence behind it, then what to check at the house. A report you can read in an evening and keep."
+          lead="Flood, heat, ground movement, wind, wildfire, and cold and snow, worked out for the streets around one home. Findings first, each with its range and the evidence behind it, then what to check at the house. A report you can read in an evening and keep."
           accent="var(--flood)"
         />
 
@@ -107,7 +110,7 @@ export default function FieldKitPage() {
           </Link>
         </div>
 
-        <Section kicker="what's in every field kit" title="Four hazards, one home, every time.">
+        <Section kicker="what's in every field kit" title="Six hazards, one home, every time.">
           <div className="fk-hazards">
             {HAZARDS.map((h) => (
               <div key={h.id} className="fk-hazard" data-hazard={h.id}>
@@ -119,7 +122,7 @@ export default function FieldKitPage() {
             ))}
           </div>
           <p className="fk-note">
-            You don&apos;t choose hazards: every Field Kit runs every model we offer for homes. Wildfire joins for homes it can reach.{" "}
+            You don&apos;t choose hazards: every Field Kit covers all six. Hurricanes are followed live in <Link href="/field-station">Field Station</Link>, when one is on its way.{" "}
             <Link href="/models">Meet the models</Link>.
           </p>
         </Section>
@@ -153,7 +156,7 @@ export default function FieldKitPage() {
 
         <Section sunken kicker="how findings are shown" title="The answer first, then how we know and how sure we are.">
           <p className="fk-lead">
-            Every finding is laid out the same way. These are Sample A&apos;s four, as printed.
+            Every finding is laid out the same way. These are Sample A&apos;s, as printed.
           </p>
           <div className="fk-findings">
             {LAYERS.map((l) => {
@@ -244,6 +247,7 @@ export default function FieldKitPage() {
             </div>
           </div>
         </section>
+        <Journey current="kit" />
       </main>
       <Footer />
     </>

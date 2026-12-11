@@ -7,6 +7,7 @@ import type * as React from "react";
 import type { Route } from "next";
 import { ModelArt } from "@/components/models/ModelArt";
 import { MODEL_PAGES } from "@/lib/model-pages";
+import { Journey } from "@/components/marketing/Journey";
 
 export const metadata: Metadata = withPage("/models", {
   title: "The models",
@@ -40,8 +41,8 @@ const SCOPE: Record<string, { word: string; tone: "kit" | "soon" | "research" | 
   heat: { word: "In every Field Kit", tone: "kit" },
   ground: { word: "In every Field Kit", tone: "kit" },
   wind: { word: "In every Field Kit", tone: "kit" },
-  wildfire: { word: "Coming to the Field Kit", tone: "soon" },
-  hurricane: { word: "Research · not in reports", tone: "research" },
+  wildfire: { word: "In every Field Kit", tone: "kit" },
+  hurricane: { word: "In Field Station", tone: "soon" },
   bristlecone: { word: "Checks the others", tone: "check" },
 };
 
@@ -75,7 +76,7 @@ export default function ModelsPage() {
       <PageHero
         kicker="the models"
         title="What the public record can’t tell you."
-        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighborhood. Four are in the house report today: flood, heat, ground movement and wind. The wildfire and hurricane models are research, not in reports yet. A seventh model checks the others."
+        lead="A flood zone is a line on a map. It doesn’t say where the water goes on your street in a hard storm, how warm the block stays on a July night, or whether the ground under it moves differently from the ground around it. That takes a model of the neighborhood. Every Field Kit covers six hazards: flood, heat, ground movement, wind, wildfire, and cold and snow. Our hurricane model works in Field Station, when a storm is on its way. One more model checks the others."
         accent="var(--flood)"
       />
 
@@ -152,6 +153,8 @@ export default function ModelsPage() {
           <Link href="/map" className="btn">Look up the public record</Link>
         </div>
       </Section>
+
+        <Journey />
 
       </main>
 

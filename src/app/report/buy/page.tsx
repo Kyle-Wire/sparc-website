@@ -27,7 +27,7 @@ import "@/components/commerce/commerce.css";
 import "@/components/coverage/coverage.css";
 
 export const metadata: Metadata = {
-  title: "Order the house report",
+  title: "Order the Field Kit",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

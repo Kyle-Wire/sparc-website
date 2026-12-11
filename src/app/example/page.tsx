@@ -6,6 +6,7 @@ import { Nav, Footer } from "@/components/shell/Shell";
 import { BlockViewer } from "@/components/example/BlockViewer";
 import { LAYERS, NOT_SAID, SAMPLE_A } from "@/lib/example/sample-a";
 import "@/styles/example.css";
+import { Journey } from "@/components/marketing/Journey";
 
 // A complete worked example: one block, every layer, the way a buyer gets it.
 // Sample A (PHL-POC-001, South Street) in the report's layout from concept B,
@@ -26,6 +27,7 @@ const HAZARD_COLOUR: Record<string, string> = {
   surface: "var(--heat)",
   street: "var(--flood)",
   ground: "var(--ground)",
+  cold: "var(--cold)",
 };
 
 export default function ExamplePage() {
@@ -38,8 +40,7 @@ export default function ExamplePage() {
             <div className="kicker">The SPARC Labs Field Kit, worked through · {SAMPLE_A.name} · South Street, Philadelphia</div>
             <h1>How your land works.</h1>
             <p className="lead">
-              One real block, run through every model we have, the same way a paid report is made. Four layers, top to
-              bottom: the air, the surface, the street and the ground. Each opens with its answer. The address is withheld
+              One real block, run through every model we have, the same way a paid report is made. Five layers: the air, the surface, the street, the ground, and the cold. Each opens with its answer. The address is withheld
               and no house is marked.
             </p>
             <div className="ex-answers">
@@ -138,6 +139,7 @@ export default function ExamplePage() {
             </p>
           </div>
         </section>
+        <Journey current="kit" />
       </main>
       <Footer />
     </>

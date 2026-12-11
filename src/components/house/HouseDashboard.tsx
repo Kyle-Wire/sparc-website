@@ -46,6 +46,7 @@ export function HouseDashboard({
   planKey,
   playgroundHref = null,
   liveHref = null,
+  natureHref = null,
   shareHref,
 }: {
   house: HouseBundle;
@@ -59,6 +60,8 @@ export function HouseDashboard({
   playgroundHref?: string | null;
   /** The live page: today's forecasts at the house and its record. */
   liveHref?: string | null;
+  /** The nature profile; null while the feature is off or the house has no profile file. */
+  natureHref?: string | null;
   /** The share page; absent where sharing isn't offered. */
   shareHref?: string | null;
 }) {
@@ -117,6 +120,17 @@ export function HouseDashboard({
             <p>What it feels like outside, the rivers and tides nearby, official alerts and Field Station, the ground under the block, and your house&apos;s record.</p>
           </div>
           <span className="btn btn-sm">Open live →</span>
+        </Link>
+      )}
+
+      {natureHref && (
+        <Link href={natureHref as Route} className="hx-card hx-play">
+          <div>
+            <div className="kicker">Nature on the lot</div>
+            <h3>How does your ground live alongside plants and wildlife?</h3>
+            <p>Six measured parts, from living cover to the rain your lot keeps, each beside what is typical for your block, and what would change them.</p>
+          </div>
+          <span className="btn btn-sm">Open nature →</span>
         </Link>
       )}
 

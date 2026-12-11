@@ -8,6 +8,7 @@
  *   <user_id>/<order_id>-whatif-engine.js    FloodSim's emulator + cascade code (CHI page.mjs engineScript)
  *   <user_id>/<order_id>-playground.json     the home playground (src/lib/playground/types.ts)
  *   <user_id>/<order_id>-home.json           the home record's state (CHI home.json, src/lib/live/record.ts)
+ *   <user_id>/<order_id>-nature.json       the nature profile (CHI tools/nature, src/lib/nature/types.ts)
  *   catalog/projects.json                    the project catalog (CHI configs/projects/catalog.json)
  *
  * The engine is a private file, not part of this public repo: FloodSim's code
@@ -25,3 +26,5 @@ export const playgroundPath = (userId: string, orderId: string) => `${userId}/${
 export const HOME_SUFFIX = "-home.json";
 export const homePath = (userId: string, orderId: string) => `${userId}/${orderId}${HOME_SUFFIX}`;
 export const CATALOG_PATH = "catalog/projects.json";
+export const NATURE_SUFFIX = "-nature.json";
+export const naturePath = (userId: string, orderId: string) => `${userId}/${orderId}${NATURE_SUFFIX}`;

@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { Nav, Footer } from "@/components/shell/Shell";
+import { natureEnabled } from "@/lib/nature/flag";
 import "@/components/house/house.css";
 
 const TABS: { key: string; href: string; label: string }[] = [
@@ -12,8 +13,12 @@ const TABS: { key: string; href: string; label: string }[] = [
   { key: "profile", href: "/example/account?view=profile", label: "Profile" },
 ];
 
+// Shown only while the nature profile is switched on (src/lib/nature/flag.ts).
+const NATURE_TAB = { key: "nature", href: "/example/account/nature", label: "Nature" };
+
 /** The public demo of the paid account, shown with Sample A. */
 export function DemoShell({ active, children }: { active: string; children: React.ReactNode }) {
+  const tabs = natureEnabled() ? [...TABS.slice(0, 3), NATURE_TAB, ...TABS.slice(3)] : TABS;
   return (
     <>
       <Nav />
@@ -29,7 +34,7 @@ export function DemoShell({ active, children }: { active: string; children: Reac
               they change. This one is a sample: a real South Street row house, with its address and its map left out.
             </p>
             <nav className="hx-tabs" aria-label="Demo pages" style={{ marginTop: 18, borderBottom: 0 }}>
-              {TABS.map((t) => (
+              {tabs.map((t) => (
                 <Link key={t.key} href={t.href as Route} aria-current={t.key === active ? "page" : undefined}>
                   {t.label}
                 </Link>

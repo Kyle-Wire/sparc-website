@@ -1,3 +1,4 @@
+import { natureEnabled } from "@/lib/nature/flag";
 import type { Metadata } from "next";
 import { withPage } from "@/lib/seo";
 import { HouseDashboard } from "@/components/house/HouseDashboard";
@@ -89,6 +90,7 @@ export default async function DemoAccount({ searchParams }: { searchParams: Prom
         labHref="/example/account/playground"
         playgroundHref="/example/account/playground"
         liveHref="/example/account/live"
+        natureHref={natureEnabled() ? "/example/account/nature" : null}
         downloads={[
           { label: "House report, 21 pages (PDF)", href: SAMPLE_A.pdf },
           { label: "The block in 3D, every layer", href: "/example" },

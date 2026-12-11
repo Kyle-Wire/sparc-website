@@ -5,7 +5,9 @@
  */
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/supabase/server";
 import { EMPTY_PROFILE, type Profile } from "./profile";
-import { CATALOG_PATH, homePath, housePath, playgroundPath, whatifEnginePath, whatifModelPath } from "./paths";
+import { CATALOG_PATH, homePath, housePath, naturePath, playgroundPath, whatifEnginePath, whatifModelPath } from "./paths";
+import { natureProfile } from "@/lib/nature/view";
+import type { NatureProfile } from "@/lib/nature/types";
 import { homeState, type HomeState } from "@/lib/live/record";
 import { geocodeAddress } from "@/lib/place/census";
 import { roundPoint } from "@/lib/live/parse";
@@ -99,6 +101,11 @@ async function bucketJson(path: string): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+/** The house's nature profile the runner uploaded, or null. Read only when the feature is on (src/lib/nature/flag.ts). */
+export async function natureFile(userId: string, orderId: string): Promise<NatureProfile | null> {
+  return natureProfile(await bucketJson(naturePath(userId, orderId)));
 }
 
 /** The home record's state the runner uploaded (home.json), or null. */
